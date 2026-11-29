@@ -1611,5 +1611,9 @@
   "legalEnglishOnly": "Dieser Text liegt nur auf Deutsch und Englisch vor. Er wird auf Englisch angezeigt.",
   "@legalEnglishOnly": {
     "description": "Above a legal text when the app language has no translation of it."
+  },
+  "tripPlatformUnknown": "Gleis noch nicht bekannt: Anzeige am Bahnhof beachten",
+  "@tripPlatformUnknown": {
+    "description": "In trip details where the user gets on or off a train, S-Bahn or U-Bahn and VRR has no platform for it (seen: early-morning RE1 at Bochum Hbf)."
   }
 }

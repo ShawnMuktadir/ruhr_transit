@@ -130,7 +130,7 @@ class _PlainStops extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        StopRow(leg.origin, mode: leg.mode),
+        StopRow(leg.origin, mode: leg.mode, getsOnOrOff: true),
         if (leg.intermediateStops.isNotEmpty)
           _ExpandToggle(
             label: AppLocalizations.of(
@@ -141,7 +141,7 @@ class _PlainStops extends StatelessWidget {
                 StopRow(stop, mode: leg.mode, compact: true),
             ],
           ),
-        StopRow(leg.destination, mode: leg.mode),
+        StopRow(leg.destination, mode: leg.mode, getsOnOrOff: true),
       ],
     );
   }
@@ -454,6 +454,7 @@ class _TimelineStop extends StatelessWidget {
               compact: compact,
               muted: muted,
               tag: tag,
+              getsOnOrOff: tag != null,
             ),
           ),
         ],
@@ -676,10 +677,23 @@ class StopRow extends StatelessWidget {
     this.compact = false,
     this.muted = false,
     this.tag,
+    this.getsOnOrOff = false,
     super.key,
   });
 
   final TripStop stop;
+
+  /// Where the user boards or gets off. There a missing platform is said,
+  /// not left out: VRR sometimes has none for a train (seen: RE1 at Bochum
+  /// Hbf at 05:03), and the user must not think it was forgotten.
+  final bool getsOnOrOff;
+
+  /// Rail stops always have a platform; buses and trams often have none.
+  static const _railModes = {
+    TransportMode.train,
+    TransportMode.suburbanTrain,
+    TransportMode.subway,
+  };
 
   /// Of the leg, so a bus stop gets "Steig" instead of "Gleis".
   final TransportMode? mode;
@@ -741,6 +755,17 @@ class StopRow extends StatelessWidget {
                       platform: stop.platform,
                       plannedPlatform: stop.plannedPlatform,
                       mode: mode,
+                    ),
+                  )
+                else if (getsOnOrOff && _railModes.contains(mode))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      AppLocalizations.of(context).tripPlatformUnknown,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ),
               ],
