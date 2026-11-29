@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
+import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/translate.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 
@@ -81,12 +82,17 @@ class _NoticeTile extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-            Text(notice.title),
+            Text(notice.title, textDirection: germanText),
           ],
         ),
         subtitle: subtitle == null
             ? null
-            : Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+            : Text(
+                subtitle,
+                textDirection: germanText,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
         trailing: hasMore ? const Icon(Icons.chevron_right) : null,
         onTap: hasMore ? () => _showFullText(context) : null,
       ),
@@ -141,15 +147,27 @@ class _NoticeSheet extends StatelessWidget {
             Semantics(
               header: true,
               container: true,
-              child: Text(notice.title, style: theme.textTheme.titleLarge),
+              child: Text(
+                notice.title,
+                textDirection: germanText,
+                style: theme.textTheme.titleLarge,
+              ),
             ),
             if (summary != null) ...[
               const SizedBox(height: 8),
-              Text(summary, style: theme.textTheme.titleSmall),
+              Text(
+                summary,
+                textDirection: germanText,
+                style: theme.textTheme.titleSmall,
+              ),
             ],
             if (notice.text.isNotEmpty) ...[
               const SizedBox(height: 16),
-              SelectableText(notice.text, style: theme.textTheme.bodyLarge),
+              SelectableText(
+                notice.text,
+                textDirection: germanText,
+                style: theme.textTheme.bodyLarge,
+              ),
             ],
             const SizedBox(height: 8),
             TranslateButton(

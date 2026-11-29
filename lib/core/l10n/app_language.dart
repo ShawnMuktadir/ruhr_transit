@@ -29,6 +29,7 @@ abstract final class AppLanguages {
     AppLanguage('en', 'English'),
     AppLanguage('ar', 'العربية'),
     AppLanguage('es', 'Español'),
+    AppLanguage('tr', 'Türkçe'),
     AppLanguage('uk', 'Українська'),
   ];
 

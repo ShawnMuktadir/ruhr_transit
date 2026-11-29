@@ -414,7 +414,8 @@ class _DepartureTile extends StatelessWidget {
     final onTap = _onTap(context, reminders, isSet);
     final notes = [
       if (departure.isCancelled) l10n.departureCancelled,
-      ...departure.notes,
+      // German, so isolated in the Arabic layout.
+      for (final note in departure.notes) note.isolatedIn(context),
     ];
     final theme = Theme.of(context);
     final destination = Column(

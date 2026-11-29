@@ -115,6 +115,34 @@ void main() {
     );
   });
 
+  // Seen on the phone in Arabic: ".Rolltreppe außer Betrieb", the full stop
+  // at the wrong end. The German notice keeps left to right; the link asks
+  // for Arabic.
+  testWidgets('in Arabic a notice stays German, left to right, into Arabic', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        const Scaffold(
+          body: SingleChildScrollView(child: TripNoticesSection([liftNotice])),
+        ),
+        locale: 'ar',
+      ),
+    );
+    await tester.tap(find.byType(ExpansionTile));
+    await tester.pumpAndSettle();
+    final title = find.text(liftNotice.title);
+    expect(tester.widget<Text>(title).textDirection, TextDirection.ltr);
+
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ترجمة'));
+    await tester.pump();
+
+    final link = Uri.parse(opened.single).queryParameters;
+    expect((link['sl'], link['tl']), ('de', 'ar'));
+  });
+
   testWidgets('a ride translates its notes', (tester) async {
     tester.view
       ..physicalSize = const Size(1080, 6000)

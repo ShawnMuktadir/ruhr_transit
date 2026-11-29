@@ -163,14 +163,20 @@ void main() {
     expect(find.text('Dark'), findsOneWidget, reason: 'shown as the value');
   });
 
-  testWidgets('the language menu offers all five languages', (tester) async {
+  testWidgets('the language menu offers all six languages', (tester) async {
     await pumpSettings(tester);
     expect(find.text('English'), findsOneWidget);
 
     await tester.tap(find.text('Language'));
     await tester.pumpAndSettle();
 
-    for (final name in ['Deutsch', 'العربية', 'Español', 'Українська']) {
+    for (final name in [
+      'Deutsch',
+      'العربية',
+      'Español',
+      'Türkçe',
+      'Українська',
+    ]) {
       expect(find.text(name), findsOneWidget, reason: name);
     }
     expect(find.text('English'), findsNWidgets(2), reason: 'value and item');
