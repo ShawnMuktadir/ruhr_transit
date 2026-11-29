@@ -18,3 +18,8 @@ extension PlaceName on String {
 /// the way the text reads.
 String routeArrow(BuildContext context) =>
     Directionality.of(context) == TextDirection.rtl ? '←' : '→';
+
+/// VRR's notices and delay reasons are German paragraphs: always laid out
+/// left to right, also in the Arabic layout, so their full stops and the
+/// "…" of a shortened text stay at the end.
+const germanText = TextDirection.ltr;

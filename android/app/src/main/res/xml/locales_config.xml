@@ -7,5 +7,6 @@
     <locale android:name="en" />
     <locale android:name="ar" />
     <locale android:name="es" />
+    <locale android:name="tr" />
     <locale android:name="uk" />
 </locale-config>

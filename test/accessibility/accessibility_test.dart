@@ -583,10 +583,10 @@ void main() {
     }
   }
 
-  // Spanish and Ukrainian run longer than German, Arabic runs right to
+  // Spanish, Turkish and Ukrainian run longer than German, Arabic runs right to
   // left: every screen at its tightest, 360 dp and text ×2. Screens reached
   // by tapping German labels are covered in German above.
-  for (final locale in ['ar', 'es', 'uk']) {
+  for (final locale in ['ar', 'es', 'tr', 'uk']) {
     for (final MapEntry(key: name, value: build) in screens.entries) {
       if (reach.containsKey(name)) continue;
       checkScreen(

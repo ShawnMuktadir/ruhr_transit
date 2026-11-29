@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Bir duraktan sonraki kalkışlar</string>
+    <string name="widget_choose_stop">Uygulamada bir durak seçin: kalkışlarını açın, sonra menüyü</string>
+    <string name="widget_open_app">Güncel kalkış yok. Güncellemek için uygulamayı açın.</string>
+    <string name="widget_updated_at">Güncellendi: %1$s</string>
+    <string name="widget_cancelled">İptal edildi</string>
+</resources>

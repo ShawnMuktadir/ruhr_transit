@@ -1,0 +1,2 @@
+/* Shown when the app first asks for the location. */
+"NSLocationWhenInUseUsageDescription" = "RuhrTransit, yakınınızdaki durakları bulmak, bulunduğunuz yerden sefer planlamak ve oradaki hava durumunu göstermek için konumunuzu kullanır.";
