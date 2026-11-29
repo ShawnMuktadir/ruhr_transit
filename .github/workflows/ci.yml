@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # "Run workflow" on the Actions page, e.g. for a fresh unsigned .ipa.
+  workflow_dispatch:
 
 jobs:
   analyze-and-test:
@@ -53,6 +55,25 @@ jobs:
       # TestFlight.
       - name: Build for iPhone
         run: flutter build ios --release --no-codesign
+
+      # The same build as an unsigned .ipa, for installing on an iPhone
+      # from Windows with Sideloadly, which signs it with the user's Apple
+      # ID (see docs-notes/sideloading.md). An .ipa is a zip with the app
+      # in a Payload folder.
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p build/ipa-unsigned/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa-unsigned/Payload/
+          cd build/ipa-unsigned
+          zip -qry RuhrTransit-unsigned.ipa Payload
+          ls -lh RuhrTransit-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-ipa
+          path: build/ipa-unsigned/RuhrTransit-unsigned.ipa
+          retention-days: 14
+          if-no-files-found: error
 
       # The simulator runs only debug builds.
       - name: Build for the simulator
