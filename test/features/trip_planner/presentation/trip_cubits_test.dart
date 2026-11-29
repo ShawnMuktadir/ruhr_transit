@@ -428,6 +428,62 @@ void main() {
       expect((cubit.state as TripResultsLoaded).journeys, [withWalk]);
     });
 
+    // Seen live 2026-11-29: ICE 548 at 16:27 twice, "timetable only" and
+    // live with +6; the timetable copy claimed a train at 16:27.
+    group('a train EFA sends twice', () {
+      Journey ice({required bool live}) => Journey([
+        TransitLeg(
+          line: 'ICE 548',
+          direction: 'Köln Hbf',
+          origin: TripStop(
+            name: 'Bochum Hbf',
+            plannedTime: DateTime.utc(2026, 11, 2, 7, 40),
+            estimatedTime: live ? DateTime.utc(2026, 11, 2, 7, 46) : null,
+          ),
+          destination: TripStop(
+            name: 'Essen Hbf',
+            plannedTime: DateTime.utc(2026, 11, 2, 7, 51),
+            estimatedTime: live ? DateTime.utc(2026, 11, 2, 7, 57) : null,
+          ),
+          isRealtime: live,
+        ),
+      ]);
+
+      test('shows it once, live, from one answer', () async {
+        final timetable = ice(live: false);
+        final live = ice(live: true);
+        repository.replies = [
+          Ok([directS1, timetable, live, laterRe11]),
+        ];
+
+        await cubit.load();
+
+        expect((cubit.state as TripResultsLoaded).journeys, [
+          directS1,
+          live,
+          laterRe11,
+        ]);
+      });
+
+      test('a live copy from later trips replaces the timetable one', () async {
+        final timetable = ice(live: false);
+        final live = ice(live: true);
+        repository.replies = [
+          Ok([directS1, timetable]),
+          Ok([live, laterRe11]),
+          const Ok([]),
+        ];
+
+        await cubit.load();
+
+        expect((cubit.state as TripResultsLoaded).journeys, [
+          directS1,
+          live,
+          laterRe11,
+        ]);
+      });
+    });
+
     test('failed later trips keep the list and report the failure', () async {
       repository.replies = [
         Ok([directS1]),
