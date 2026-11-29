@@ -149,6 +149,69 @@ void main() {
     );
   });
 
+  group('a replacement train', () {
+    final replacement = Journey([
+      TransitLeg(
+        line: 'RE1',
+        mode: TransportMode.train,
+        direction: 'Hamm (Westf) Hbf',
+        origin: TripStop(name: 'Bochum Hbf', plannedTime: _utc(4, 3)),
+        destination: TripStop(name: 'Kamen', plannedTime: _utc(4, 29)),
+        isRealtime: true,
+        isChangedRun: true,
+      ),
+    ]);
+
+    testWidgets('is marked in the results, also for screen readers', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final repository = FakeTripRepository()
+        ..replies = [
+          Ok([replacement, directS1]),
+        ];
+      await tester.pumpWidget(
+        _app(
+          BlocProvider(
+            create: (_) => TripResultsCubit(
+              repository,
+              _query,
+              now: () => DateTime.utc(2026, 11, 2, 4),
+            )..load(),
+            child: const TripResultsView(query: _query),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Changed run'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('RE1.*Changed run')), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('trip details say why the platform may be missing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          JourneyDetailsPage(journey: replacement, query: _query, runs: null),
+        ),
+      );
+
+      expect(
+        find.text(
+          'Changed run: differs from the timetable, platforms may be '
+          'missing or different',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Platform not known yet: check the station display'),
+        findsNWidgets(2),
+      );
+    });
+  });
+
   testWidgets('a shared trip names the old platform too', (tester) async {
     late String text;
     await tester.pumpWidget(

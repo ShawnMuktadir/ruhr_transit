@@ -73,6 +73,7 @@ Departure _mapDeparture(Map<String, Object?> json) {
     // `realtimeStatus` contains TRIP_CANCELLED only sometimes; this flag is
     // the reliable one.
     isCancelled: json['isCancelled'] == true,
+    isChangedRun: readEfaChangedRun(json['realtimeStatus']),
     notes: readEfaRealtimeNotes(json['hints']),
     runKey: mapEfaRunKey(transportation, json['location'], plannedTime),
   );

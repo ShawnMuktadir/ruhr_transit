@@ -252,6 +252,27 @@ void main() {
     );
   });
 
+  test('marks a ride on a run that differs from the timetable', () {
+    final journeys = mapTripResponse({
+      'journeys': [
+        {
+          'legs': [
+            {
+              ...ride('RE1', '2026-11-30T04:03:00Z', '2026-11-30T04:29:00Z'),
+              'realtimeStatus': ['EXTRA_STOPS', 'DEVIATION'],
+            },
+          ],
+        },
+        {
+          'legs': [ride('RE1', '2026-11-30T05:03:00Z', '2026-11-30T05:29:00Z')],
+        },
+      ],
+    });
+
+    expect([for (final j in journeys) j.hasChangedRun], [true, false]);
+    expect((journeys.first.legs.single as TransitLeg).isChangedRun, isTrue);
+  });
+
   test('a walk without its own duration takes the time between stops', () {
     final journeys = mapTripResponse({
       'journeys': [

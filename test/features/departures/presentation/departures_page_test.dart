@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/line_badge.dart';
+import 'package:ruhr_transit/features/departures/domain/departure.dart';
 import 'package:ruhr_transit/features/departures/domain/departure_board.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_cubit.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
@@ -164,6 +166,28 @@ void main() {
       find.bySemanticsLabel(
         RegExp(r'Platform change: Platform 3 \(U\) instead of 4 \(U\)'),
       ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  // Seen at Bochum Hbf for 05:03: the RE1 to Hamm cancelled and a
+  // replacement train without a platform.
+  testWidgets('marks a changed run, also for screen readers', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final replacement = Departure(
+      line: 'RE1',
+      mode: TransportMode.train,
+      destination: 'Hamm (Westf.) Hbf',
+      plannedTime: DateTime.utc(2026, 10, 25, 17, 30),
+      isChangedRun: true,
+    );
+    repository.autoReply = Ok([delayedRe16, replacement]);
+    await pumpPage(tester);
+
+    expect(find.text('Changed run'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Train RE1, Hamm .*, Changed run$')),
       findsOneWidget,
     );
     semantics.dispose();

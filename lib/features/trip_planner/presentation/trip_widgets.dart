@@ -168,6 +168,7 @@ String journeySummary(BuildContext context, Journey journey) {
     if (journey.hasWarning) l10n.noticeAffectsTrip,
     if (journey.platformChanges case final changes when changes.isNotEmpty)
       l10n.tripPlatformChanges(changes.length),
+    if (journey.hasChangedRun) l10n.changedRun,
     if (journey.isTimetableOnly) l10n.tripTimetableOnly,
   ].join(', ');
   return l10n.tripSummary(

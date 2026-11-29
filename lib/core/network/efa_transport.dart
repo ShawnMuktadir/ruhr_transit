@@ -64,6 +64,16 @@ List<String> readEfaRealtimeNotes(Object? hints) {
   }.toList();
 }
 
+/// Whether EFA marks the run as not the timetable's: an added train, for
+/// example in place of a cancelled one (`EXTRA_TRIP`), extra stops
+/// (`EXTRA_STOPS`) or another route (`DEVIATION`). VRR often has no
+/// platforms for such runs.
+bool readEfaChangedRun(Object? realtimeStatus) =>
+    realtimeStatus is List<Object?> &&
+    realtimeStatus.any(_changedRunStatus.contains);
+
+const _changedRunStatus = {'EXTRA_TRIP', 'EXTRA_STOPS', 'DEVIATION'};
+
 /// A stop name, trimmed and with single spaces: EFA sometimes sends two
 /// ("Bochum  Gesundheitscampus"). Null when missing or empty.
 String? readEfaStopName(Object? json) => switch (json) {

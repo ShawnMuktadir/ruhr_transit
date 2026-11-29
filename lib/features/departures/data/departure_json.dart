@@ -37,6 +37,7 @@ Map<String, Object?> departureToJson(Departure departure) => {
   'platform': departure.platform,
   'plannedPlatform': departure.plannedPlatform,
   'isCancelled': departure.isCancelled,
+  'isChangedRun': departure.isChangedRun,
   'notes': departure.notes,
 };
 
@@ -61,6 +62,7 @@ Departure departureFromJson(Object? json) {
       platform: _optionalString(json['platform']),
       plannedPlatform: _optionalString(json['plannedPlatform']),
       isCancelled: json['isCancelled'] == true,
+      isChangedRun: json['isChangedRun'] == true,
       notes: switch (json['notes']) {
         final List<Object?> notes => List.unmodifiable(
           notes.whereType<String>(),

@@ -283,6 +283,16 @@ class _RideTile extends StatelessWidget {
               ),
             ],
           ),
+          if (leg.isChangedRun)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                l10n.changedRunDetail,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ),
           const SizedBox(height: 8),
           RideStops(leg, runs: runs, now: now),
           for (final note in leg.notes)

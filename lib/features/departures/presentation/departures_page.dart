@@ -413,7 +413,10 @@ class _DepartureTile extends StatelessWidget {
     final isSet = reminders?.reminderForDeparture(departure, stop) != null;
     final onTap = _onTap(context, reminders, isSet);
     final notes = [
-      if (departure.isCancelled) l10n.departureCancelled,
+      if (departure.isCancelled)
+        l10n.departureCancelled
+      else if (departure.isChangedRun)
+        l10n.changedRun,
       // German, so isolated in the Arabic layout.
       for (final note in departure.notes) note.isolatedIn(context),
     ];
@@ -545,6 +548,7 @@ String _departureSummary(BuildContext context, Departure departure) {
       l10n.departureLate(delay)
     else if (delay < 0)
       l10n.departureEarly(-delay),
+    if (departure.isChangedRun && !departure.isCancelled) l10n.changedRun,
     ?platformSpokenLabel(
       l10n,
       departure.platform,
