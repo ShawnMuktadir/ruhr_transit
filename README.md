@@ -13,7 +13,8 @@ texts (see [Release](#release)).
 ## Features
 
 **Departures**
-- Live board for any stop, with delays, cancellations and platform changes
+- Live board for any stop, with delays, cancellations, platform changes and
+  changed runs such as replacement trains
 - Stops near you, as a list or on a map, filtered by type of transport
 - A home-screen widget with the next departures of one chosen stop
 

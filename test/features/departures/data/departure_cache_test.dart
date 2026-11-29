@@ -87,7 +87,23 @@ void main() {
       expect(departure.estimatedTime, isNull);
       expect(departure.platform, isNull);
       expect(departure.isCancelled, isFalse);
+      expect(departure.isChangedRun, isFalse);
       expect(departure.notes, isEmpty);
+    });
+
+    test('keeps a changed run', () {
+      final departure = departureFromJson(
+        departureToJson(
+          Departure(
+            line: 'RE1',
+            destination: 'Hamm (Westf.) Hbf',
+            plannedTime: DateTime.utc(2026, 11, 30, 4, 3),
+            isChangedRun: true,
+          ),
+        ),
+      );
+
+      expect(departure.isChangedRun, isTrue);
     });
 
     test('a missing required field is a FormatException', () {

@@ -113,6 +113,18 @@ void main() {
       expect(departure.notes, isEmpty);
     });
 
+    // Seen for Bochum Hbf at 05:03: the RE1 to Hamm cancelled, and a
+    // replacement train with no platform at any stop.
+    test('marks a run that differs from the timetable', () {
+      Departure withStatus(List<String> status) =>
+          _single({..._event(), 'realtimeStatus': status});
+
+      expect(withStatus(['EXTRA_STOPS', 'DEVIATION']).isChangedRun, isTrue);
+      expect(withStatus(['EXTRA_TRIP']).isChangedRun, isTrue);
+      expect(withStatus(['MONITORED']).isChangedRun, isFalse);
+      expect(_single(_event()).isChangedRun, isFalse);
+    });
+
     test('drops duplicate and empty notes', () {
       const hint = {'type': 'RTIncidentCall', 'content': 'Signalstörung'};
       final departure = _single(

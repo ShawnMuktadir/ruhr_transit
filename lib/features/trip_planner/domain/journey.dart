@@ -43,6 +43,10 @@ class Journey {
     return rides.isNotEmpty && rides.every((ride) => !ride.isRealtime);
   }
 
+  /// Whether a ride is not the timetable's run, e.g. a replacement train.
+  bool get hasChangedRun =>
+      legs.whereType<TransitLeg>().any((ride) => ride.isChangedRun);
+
   /// Where a ride boards or ends at another platform than the timetable's,
   /// in travel order.
   List<TripStop> get platformChanges => [
@@ -135,6 +139,7 @@ final class TransitLeg extends Leg {
     this.originId,
     this.destinationId,
     this.isRealtime = false,
+    this.isChangedRun = false,
     this.transferSteps = const [],
     this.transferPaths = const [],
     super.notices,
@@ -163,6 +168,10 @@ final class TransitLeg extends Leg {
 
   /// VRR has live data for this ride (`realtimeStatus: MONITORED`).
   final bool isRealtime;
+
+  /// Not the timetable's run, e.g. a replacement train; see
+  /// `readEfaChangedRun`.
+  final bool isChangedRun;
 
   /// The way from getting off to boarding the next ride when no walk leg
   /// lies in between: EFA puts a change inside a station on the ride

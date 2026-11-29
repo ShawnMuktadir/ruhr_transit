@@ -116,6 +116,7 @@ Leg _mapLeg(Object? json) {
       final List<Object?> status => status.contains('MONITORED'),
       _ => json['isRealtimeControlled'] == true,
     },
+    isChangedRun: readEfaChangedRun(json['realtimeStatus']),
     path: readGeoPath(json['coords']),
     transferSteps: _mapWalkSteps(json['pathDescriptions']),
     transferPaths: _mapStationPaths(json['footPathInfo']),

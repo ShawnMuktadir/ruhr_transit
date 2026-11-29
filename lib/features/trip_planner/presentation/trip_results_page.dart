@@ -229,6 +229,13 @@ class _JourneyCard extends StatelessWidget {
                         style: theme.textTheme.bodySmall,
                       ),
                       PlatformChangeNote(journey),
+                      if (journey.hasChangedRun)
+                        Text(
+                          l10n.changedRun,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.error,
+                          ),
+                        ),
                       if (journey.isTimetableOnly)
                         Text(
                           l10n.tripTimetableOnly,

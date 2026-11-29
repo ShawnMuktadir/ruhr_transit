@@ -1615,5 +1615,13 @@
   "tripPlatformUnknown": "Gleis noch nicht bekannt: Anzeige am Bahnhof beachten",
   "@tripPlatformUnknown": {
     "description": "In trip details where the user gets on or off a train, S-Bahn or U-Bahn and VRR has no platform for it (seen: early-morning RE1 at Bochum Hbf)."
+  },
+  "changedRun": "Geänderte Fahrt",
+  "@changedRun": {
+    "description": "Tag on a departure or trip whose run VRR marks as changed (realtimeStatus EXTRA_TRIP, EXTRA_STOPS or DEVIATION), e.g. a replacement train for a cancelled one."
+  },
+  "changedRunDetail": "Geänderte Fahrt: weicht vom Fahrplan ab, Gleise können fehlen oder abweichen",
+  "@changedRunDetail": {
+    "description": "Under a ride in trip details whose run VRR marks as changed. Such runs often have no platforms in VRR data."
   }
 }

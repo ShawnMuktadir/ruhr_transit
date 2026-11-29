@@ -12,6 +12,7 @@ class Departure {
     this.platform,
     this.plannedPlatform,
     this.isCancelled = false,
+    this.isChangedRun = false,
     this.notes = const [],
     this.runKey,
   });
@@ -44,6 +45,10 @@ class Departure {
   final String? plannedPlatform;
 
   final bool isCancelled;
+
+  /// Not the timetable's run, e.g. a replacement train; see
+  /// `readEfaChangedRun`.
+  final bool isChangedRun;
 
   /// Realtime reasons for disruptions, e.g. "Verspätung eines vorausfahrenden
   /// Zuges". Only in German; EFA does not translate them.
