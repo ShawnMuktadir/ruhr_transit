@@ -54,7 +54,7 @@ class TripResultsCubit extends Cubit<TripResultsState> {
     if (isClosed) return;
     switch (result) {
       case Ok(value: final journeys):
-        emit(TripResultsLoaded(_withoutDeparted(journeys)));
+        emit(TripResultsLoaded(_unique(_withoutDeparted(journeys))));
         await _fillUp();
       // A newer request replaced this one and will set the state.
       case Err(failure: CancelledFailure()):
@@ -121,14 +121,13 @@ class TripResultsCubit extends Cubit<TripResultsState> {
     if (isClosed) return 0;
     switch (result) {
       case Ok(value: final later):
-        final known = {for (final j in current.journeys) _key(j)};
         // EFA may send journeys again, also ones that have left by now.
-        final added = [
-          for (final journey in _withoutDeparted(later))
-            if (!known.contains(_key(journey))) journey,
-        ];
-        emit(TripResultsLoaded([...current.journeys, ...added]));
-        return added.length;
+        final journeys = _unique([
+          ...current.journeys,
+          ..._withoutDeparted(later),
+        ]);
+        emit(TripResultsLoaded(journeys));
+        return journeys.length - current.journeys.length;
       case Err(failure: CancelledFailure()):
         return 0;
       case Err(:final failure):
@@ -162,6 +161,27 @@ class TripResultsCubit extends Cubit<TripResultsState> {
       for (final journey in journeys)
         if (!journey.departure.time.isBefore(earliest)) journey,
     ];
+  }
+
+  /// Each journey once, in order. EFA sends some long-distance trains twice
+  /// in one answer, a live copy and a timetable-only one (seen live
+  /// 2026-11-29: ICE 548 at 16:27 "timetable only" and at 16:27 +6); of
+  /// two copies the one with live data stays, in the first one's place.
+  static List<Journey> _unique(List<Journey> journeys) {
+    final index = <String, int>{};
+    final unique = <Journey>[];
+    for (final journey in journeys) {
+      switch (index[_key(journey)]) {
+        case final i?:
+          if (unique[i].isTimetableOnly && !journey.isTimetableOnly) {
+            unique[i] = journey;
+          }
+        case null:
+          index[_key(journey)] = unique.length;
+          unique.add(journey);
+      }
+    }
+    return unique;
   }
 
   /// Journeys have no ID; the same lines at the same planned times are the
