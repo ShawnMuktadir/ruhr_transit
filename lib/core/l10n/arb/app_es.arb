@@ -293,5 +293,6 @@
   "settingsGeneral": "General",
   "settingsPersonal": "Personal",
   "accessibilityFollows": "Lo que la app tiene en cuenta",
-  "legalEnglishOnly": "Este texto solo existe en alemán e inglés. Se muestra en inglés."
+  "legalEnglishOnly": "Este texto solo existe en alemán e inglés. Se muestra en inglés.",
+  "tripPlatformUnknown": "Vía aún no conocida: consulta la pantalla de la estación"
 }

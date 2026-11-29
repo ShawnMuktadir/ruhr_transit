@@ -293,5 +293,6 @@
   "settingsGeneral": "عام",
   "settingsPersonal": "شخصي",
   "accessibilityFollows": "ما يراعيه التطبيق",
-  "legalEnglishOnly": "هذا النص متاح باللغتين الألمانية والإنجليزية فقط. يُعرض بالإنجليزية."
+  "legalEnglishOnly": "هذا النص متاح باللغتين الألمانية والإنجليزية فقط. يُعرض بالإنجليزية.",
+  "tripPlatformUnknown": "الرصيف غير معروف بعد: راجع شاشة المحطة"
 }

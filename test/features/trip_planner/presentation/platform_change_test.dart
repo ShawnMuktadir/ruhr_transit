@@ -112,6 +112,43 @@ void main() {
     expect(find.text('Platform 16'), findsOneWidget);
   });
 
+  // Seen on the iPhone: Bochum Hbf to Kamen at 05:03, the RE1 had no
+  // platform in VRR's data, and trip details just showed none.
+  testWidgets('a train without a platform says so where you get on and off', (
+    tester,
+  ) async {
+    final noPlatform = Journey([
+      TransitLeg(
+        line: 'RE1',
+        mode: TransportMode.train,
+        direction: 'Hamm (Westf) Hbf',
+        origin: TripStop(name: 'Bochum Hbf', plannedTime: _utc(4, 3)),
+        destination: TripStop(name: 'Kamen Bf', plannedTime: _utc(4, 26)),
+        intermediateStops: [
+          TripStop(name: 'Dortmund Hbf', plannedTime: _utc(4, 15)),
+        ],
+      ),
+      TransitLeg(
+        line: '541',
+        mode: TransportMode.bus,
+        direction: 'Kamen Mitte',
+        origin: TripStop(name: 'Kamen Bf', plannedTime: _utc(4, 35)),
+        destination: TripStop(name: 'Kamen Markt', plannedTime: _utc(4, 40)),
+      ),
+    ]);
+    await tester.pumpWidget(
+      _app(JourneyDetailsPage(journey: noPlatform, query: _query, runs: null)),
+    );
+    await tester.tap(find.text('1 stop in between'));
+    await tester.pumpAndSettle();
+
+    // Bochum and Kamen for the train; not the stop in between, not the bus.
+    expect(
+      find.text('Platform not known yet: check the station display'),
+      findsNWidgets(2),
+    );
+  });
+
   testWidgets('a shared trip names the old platform too', (tester) async {
     late String text;
     await tester.pumpWidget(
