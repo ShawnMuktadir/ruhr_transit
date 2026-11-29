@@ -171,6 +171,9 @@ The full checklist, including VRR production access, is in
 [docs-notes/play-console.md](docs-notes/play-console.md). Store texts are in
 [docs-notes/store-listing.md](docs-notes/store-listing.md). iPhone builds go to TestFlight
 through GitHub Actions, no Mac needed: see [docs-notes/testflight.md](docs-notes/testflight.md).
+For your own iPhone without a developer account, every CI run also attaches an
+unsigned .ipa to install from Windows with Sideloadly: see
+[docs-notes/sideloading.md](docs-notes/sideloading.md).
 
 Create the upload key once. Keep the file and passwords outside the repository,
 and back them up:
