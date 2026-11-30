@@ -530,6 +530,161 @@ void main() {
       expect(cubit.state, isA<TripResultsLoading>());
     });
 
+    group('earlier trips', () {
+      // 08:00 is ride(30); the clock is well before it.
+      final eight = TripQuery(
+        from: bochumHbf,
+        to: dortmundHbf,
+        time: DepartAt(DateTime.utc(2026, 11, 2, 8)),
+      );
+      late TripResultsCubit departAt;
+
+      setUp(() {
+        now = DateTime.utc(2026, 11, 2, 6);
+        departAt = TripResultsCubit(repository, eight, now: () => now);
+      });
+      tearDown(() => departAt.close());
+
+      TripResultsLoaded loaded() => departAt.state as TripResultsLoaded;
+
+      /// ride(minute) is line RE<minute>; each call makes a new journey.
+      List<String> lines() => [
+        for (final journey in loaded().journeys)
+          (journey.legs.single as TransitLeg).line,
+      ];
+
+      /// Loads ride(30) and ride(40); the automatic fill finds nothing.
+      Future<void> search(List<Result<List<Journey>>> earlier) async {
+        repository.replies = [
+          Ok([ride(30), ride(40)]),
+          const Ok([]),
+          ...earlier,
+        ];
+        await departAt.load();
+      }
+
+      test('are not offered when leaving now', () async {
+        await cubit.load();
+        final asked = repository.queries.length;
+
+        expect(cubit.canLoadEarlier, isFalse);
+        expect(await cubit.loadEarlier(), 0);
+        expect(repository.queries, hasLength(asked));
+      });
+
+      test('arrive a minute before the first one and go on top', () async {
+        await search([
+          Ok([ride(10), ride(0), ride(30)]),
+        ]);
+
+        expect(await departAt.loadEarlier(), 2);
+
+        // ride(30) arrives 08:15.
+        expect(
+          repository.queries.last.time,
+          isA<ArriveBy>().having(
+            (t) => t.time.toUtc(),
+            'time',
+            DateTime.utc(2026, 11, 2, 8, 14),
+          ),
+        );
+        expect(lines(), ['RE0', 'RE10', 'RE30', 'RE40']);
+        expect(loaded().earlierCount, 2);
+        expect(loaded().noEarlier, isFalse);
+      });
+
+      test('can be asked for again, further back each time', () async {
+        await search([
+          Ok([ride(20)]),
+          Ok([ride(5)]),
+        ]);
+
+        await departAt.loadEarlier();
+        await departAt.loadEarlier();
+
+        // ride(20) arrives 08:05.
+        expect(
+          repository.queries.last.time,
+          isA<ArriveBy>().having(
+            (t) => t.time.toUtc(),
+            'time',
+            DateTime.utc(2026, 11, 2, 8, 4),
+          ),
+        );
+        expect(lines(), ['RE5', 'RE20', 'RE30', 'RE40']);
+        expect(loaded().earlierCount, 2);
+      });
+
+      test(
+        'leave out what left already and say when nothing is left',
+        () async {
+          await search([
+            Ok([ride(0)]),
+          ]);
+          // ride(0) left at 07:30.
+          now = DateTime.utc(2026, 11, 2, 7, 35);
+
+          expect(await departAt.loadEarlier(), 0);
+
+          expect(lines(), ['RE30', 'RE40']);
+          expect(loaded().noEarlier, isTrue);
+        },
+      );
+
+      test('leave out a faster one leaving after the first one', () async {
+        await search([
+          Ok([ride(10), ride(35)]),
+        ]);
+
+        await departAt.loadEarlier();
+
+        expect(lines(), ['RE10', 'RE30', 'RE40']);
+      });
+
+      test('a failure keeps the list and can be retried', () async {
+        await search([
+          const Err(NetworkFailure()),
+          Ok([ride(10)]),
+        ]);
+
+        await departAt.loadEarlier();
+        expect(loaded().earlierFailure, isA<NetworkFailure>());
+        expect(loaded().isLoadingEarlier, isFalse);
+        expect(lines(), ['RE30', 'RE40']);
+
+        await departAt.loadEarlier();
+        expect(lines(), ['RE10', 'RE30', 'RE40']);
+        expect(loaded().earlierFailure, isNull);
+      });
+
+      test('wait while later trips load, and the other way round', () async {
+        await search([]);
+        final asked = repository.queries.length;
+        final pending = repository.pending = Completer();
+
+        final later = departAt.loadLater();
+        expect(await departAt.loadEarlier(), 0);
+        pending.complete(const Ok([]));
+        await later;
+
+        expect(repository.queries, hasLength(asked + 1));
+      });
+    });
+
+    test('later trips the user asked for say when there are none', () async {
+      repository.replies = [
+        Ok([directS1]),
+        // The automatic fill finds nothing new: no note for that.
+        Ok([directS1]),
+      ];
+      await cubit.load();
+      expect((cubit.state as TripResultsLoaded).noLater, isFalse);
+
+      await cubit.loadLater();
+
+      expect((cubit.state as TripResultsLoaded).noLater, isTrue);
+    });
+
     test('results after the page closed are ignored', () async {
       final pending = repository.pending = Completer<Result<List<Journey>>>();
       final load = cubit.load();

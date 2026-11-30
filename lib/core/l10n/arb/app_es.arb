@@ -296,5 +296,9 @@
   "legalEnglishOnly": "Este texto solo existe en alemán e inglés. Se muestra en inglés.",
   "tripPlatformUnknown": "Vía aún no conocida: consulta la pantalla de la estación",
   "changedRun": "Viaje modificado",
-  "changedRunDetail": "Viaje modificado: no sigue el horario, las vías pueden faltar o ser otras"
+  "changedRunDetail": "Viaje modificado: no sigue el horario, las vías pueden faltar o ser otras",
+  "tripEarlier": "Viajes anteriores",
+  "tripNoEarlier": "No se encontraron viajes anteriores",
+  "tripNoLater": "No se encontraron viajes posteriores",
+  "tripEarlierAdded": "{count, plural, one{1 viaje anterior añadido arriba} other{{count} viajes anteriores añadidos arriba}}"
 }

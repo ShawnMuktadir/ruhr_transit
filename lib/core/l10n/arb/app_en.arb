@@ -296,5 +296,9 @@
   "legalEnglishOnly": "This text is available in German and English only. It is shown in English.",
   "tripPlatformUnknown": "Platform not known yet: check the station display",
   "changedRun": "Changed run",
-  "changedRunDetail": "Changed run: differs from the timetable, platforms may be missing or different"
+  "changedRunDetail": "Changed run: differs from the timetable, platforms may be missing or different",
+  "tripEarlier": "Earlier trips",
+  "tripNoEarlier": "No earlier trips found",
+  "tripNoLater": "No later trips found",
+  "tripEarlierAdded": "{count, plural, one{1 earlier trip added above} other{{count} earlier trips added above}}"
 }

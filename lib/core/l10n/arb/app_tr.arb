@@ -296,5 +296,9 @@
   "legalEnglishOnly": "Bu metin yalnızca Almanca ve İngilizce mevcuttur. İngilizce gösterilmektedir.",
   "tripPlatformUnknown": "Peron henüz belli değil: istasyondaki ekrana bakın",
   "changedRun": "Değiştirilmiş sefer",
-  "changedRunDetail": "Değiştirilmiş sefer: tarifeden farklı, peronlar eksik veya farklı olabilir"
+  "changedRunDetail": "Değiştirilmiş sefer: tarifeden farklı, peronlar eksik veya farklı olabilir",
+  "tripEarlier": "Önceki seferler",
+  "tripNoEarlier": "Önceki sefer bulunamadı",
+  "tripNoLater": "Sonraki sefer bulunamadı",
+  "tripEarlierAdded": "{count, plural, other{{count} önceki sefer yukarıya eklendi}}"
 }

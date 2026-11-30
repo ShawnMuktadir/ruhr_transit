@@ -457,6 +457,122 @@ void main() {
       expect(find.text('Timetable only'), findsOneWidget);
     });
 
+    group('earlier trips', () {
+      final half = TripQuery(
+        from: bochumHbf,
+        to: dortmundHbf,
+        time: DepartAt(DateTime.utc(2026, 11, 2, 7, 30)),
+      );
+
+      /// Searches from 07:30, which finds RE11 at 07:37; the automatic fill
+      /// finds nothing more. [earlier] answers "earlier trips".
+      Future<void> pumpFrom730(
+        WidgetTester tester,
+        List<Result<List<Journey>>> earlier,
+      ) async {
+        repository.replies = [
+          Ok([laterRe11]),
+          const Ok([]),
+          ...earlier,
+        ];
+        await tester.pumpWidget(
+          app(
+            BlocProvider(
+              create: (_) => TripResultsCubit(
+                repository,
+                half,
+                now: () => DateTime.utc(2026, 11, 2, 7),
+              )..load(),
+              child: TripResultsView(query: half),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      Finder line(String name) => find.textContaining(name, findRichText: true);
+
+      testWidgets('are not offered when leaving now', (tester) async {
+        await pumpResults(tester);
+
+        expect(find.text('Earlier trips'), findsNothing);
+        expect(find.text('Later trips'), findsOneWidget);
+      });
+
+      testWidgets('go on top without moving the trips on screen', (
+        tester,
+      ) async {
+        await pumpFrom730(tester, [
+          Ok([directS1]),
+        ]);
+        final button = tester.getTopLeft(find.text('Earlier trips'));
+        final before = tester.getTopLeft(line('RE11'));
+        expect(button.dy, lessThan(before.dy));
+
+        await tester.tap(find.text('Earlier trips'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(tester.getTopLeft(line('RE11')), before);
+        // Above, to scroll to.
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
+        await tester.pumpAndSettle();
+        expect(
+          tester.getTopLeft(line('S1')).dy,
+          lessThan(tester.getTopLeft(line('RE11')).dy),
+        );
+        expect(find.text('Earlier trips'), findsOneWidget);
+      });
+
+      testWidgets('show a spinner while loading', (tester) async {
+        await pumpFrom730(tester, []);
+        final pending = repository.pending = Completer();
+
+        await tester.tap(find.text('Earlier trips'));
+        await tester.pump();
+
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        pending.complete(const Ok([]));
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+      });
+
+      testWidgets('say when there are none, and stop asking', (tester) async {
+        await pumpFrom730(tester, [const Ok([])]);
+
+        await tester.tap(find.text('Earlier trips'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.text('No earlier trips found'), findsOneWidget);
+        final button = tester.widget<OutlinedButton>(
+          find.ancestor(
+            of: find.text('Earlier trips'),
+            matching: find.byWidgetPredicate((w) => w is OutlinedButton),
+          ),
+        );
+        expect(button.onPressed, isNull);
+      });
+
+      testWidgets('a failure says why and keeps the button', (tester) async {
+        await pumpFrom730(tester, [const Err(NetworkFailure())]);
+
+        await tester.tap(find.text('Earlier trips'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.byType(SnackBar), findsOneWidget);
+        final button = tester.widget<OutlinedButton>(
+          find.ancestor(
+            of: find.text('Earlier trips'),
+            matching: find.byWidgetPredicate((w) => w is OutlinedButton),
+          ),
+        );
+        expect(button.onPressed, isNotNull);
+      });
+    });
+
     testWidgets('a card without live data says so, also to TalkBack', (
       tester,
     ) async {

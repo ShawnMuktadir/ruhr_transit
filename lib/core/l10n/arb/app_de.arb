@@ -1623,5 +1623,26 @@
   "changedRunDetail": "Geänderte Fahrt: weicht vom Fahrplan ab, Gleise können fehlen oder abweichen",
   "@changedRunDetail": {
     "description": "Under a ride in trip details whose run VRR marks as changed. Such runs often have no platforms in VRR data."
+  },
+  "tripEarlier": "Frühere Verbindungen",
+  "@tripEarlier": {
+    "description": "Button at the top of the trip results that loads trips before the first one shown."
+  },
+  "tripNoEarlier": "Keine früheren Verbindungen gefunden",
+  "@tripNoEarlier": {
+    "description": "Shown under the disabled earlier trips button when the last try found no earlier trip that can still be taken."
+  },
+  "tripNoLater": "Keine späteren Verbindungen gefunden",
+  "@tripNoLater": {
+    "description": "Shown under the later trips button when the last try found no new trip."
+  },
+  "tripEarlierAdded": "{count, plural, one{1 frühere Verbindung oben eingefügt} other{{count} frühere Verbindungen oben eingefügt}}",
+  "@tripEarlierAdded": {
+    "description": "Screen reader announcement after earlier trips were put above the list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
