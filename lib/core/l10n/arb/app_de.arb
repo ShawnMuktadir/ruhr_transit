@@ -1626,7 +1626,7 @@
   },
   "tripNoEarlier": "Keine früheren Verbindungen gefunden",
   "@tripNoEarlier": {
-    "description": "Shown under the disabled earlier trips button when the last try found no earlier trip that can still be taken."
+    "description": "Shown under the disabled earlier trips button when VRR found nothing more before the first trip shown."
   },
   "tripNoLater": "Keine späteren Verbindungen gefunden",
   "@tripNoLater": {
@@ -1656,5 +1656,9 @@
   "tripNoLongerOffered": "Diese Verbindung wird nicht mehr angeboten. Die Liste ist aktualisiert.",
   "@tripNoLongerOffered": {
     "description": "Message after tapping a trip from outdated results when the new search no longer has it (for example, it has left)."
+  },
+  "tripDeparted": "Abgefahren",
+  "@tripDeparted": {
+    "description": "On a trip card among the earlier trips that has already left, judged by its expected departure; the card is shown in grey."
   }
 }

@@ -22,6 +22,7 @@ final class TripResultsLoaded extends TripResultsState {
     this.isLoadingLater = false,
     this.laterFailure,
     this.noLater = false,
+    this.refreshFailure,
   });
 
   /// By departure, earliest first.
@@ -53,6 +54,10 @@ final class TripResultsLoaded extends TripResultsState {
   /// The last "later trips" the user asked for found nothing new.
   final bool noLater;
 
+  /// Set when searching again failed; the journeys shown before stay, with
+  /// their [fetchedAt], so it is clear how old they are.
+  final Failure? refreshFailure;
+
   /// A copy with the given changes. Loading flags and failures are one-off,
   /// so they are cleared unless given again; the rest is kept.
   TripResultsLoaded copyWith({
@@ -64,6 +69,7 @@ final class TripResultsLoaded extends TripResultsState {
     bool isLoadingLater = false,
     Failure? laterFailure,
     bool? noLater,
+    Failure? refreshFailure,
   }) => TripResultsLoaded(
     journeys ?? this.journeys,
     fetchedAt: fetchedAt,
@@ -74,6 +80,7 @@ final class TripResultsLoaded extends TripResultsState {
     isLoadingLater: isLoadingLater,
     laterFailure: laterFailure,
     noLater: noLater ?? this.noLater,
+    refreshFailure: refreshFailure,
   );
 }
 

@@ -303,5 +303,6 @@
   "liveUpcoming": "Posición en directo disponible poco antes de la salida",
   "liveEnded": "Este viaje ha terminado",
   "liveUnavailable": "Posición en directo no disponible para este viaje",
-  "tripNoLongerOffered": "Este viaje ya no se ofrece. La lista está actualizada."
+  "tripNoLongerOffered": "Este viaje ya no se ofrece. La lista está actualizada.",
+  "tripDeparted": "Ya salió"
 }

@@ -469,6 +469,30 @@ void main() {
         );
       });
 
+      testWidgets('a failed refresh keeps the list and says why', (
+        tester,
+      ) async {
+        repository.replies = [
+          Ok([directS1, withWalk]),
+          const Ok([]),
+          const Err(TimeoutFailure()),
+        ];
+        await pumpResults(tester);
+
+        await tester.tap(find.byIcon(Icons.refresh));
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.textContaining('S1', findRichText: true), findsOneWidget);
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(
+          find.text(
+            'The timetable service is not responding. Please try again.',
+          ),
+          findsOneWidget,
+        );
+      });
+
       testWidgets('a trip that has left meanwhile does not open', (
         tester,
       ) async {
@@ -542,11 +566,43 @@ void main() {
 
       Finder line(String name) => find.textContaining(name, findRichText: true);
 
-      testWidgets('are not offered when leaving now', (tester) async {
+      testWidgets('leaving now, a train just missed shows as departed', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        // Left at 06:50, before the clock's 07:00.
+        final missed = Journey([
+          TransitLeg(
+            line: 'RE99',
+            direction: 'Hamm',
+            origin: TripStop(
+              name: 'Bochum Hbf',
+              plannedTime: DateTime.utc(2026, 11, 2, 6, 50),
+            ),
+            destination: TripStop(
+              name: 'Dortmund Hbf',
+              plannedTime: DateTime.utc(2026, 11, 2, 7, 2),
+            ),
+          ),
+        ]);
+        repository.replies = [
+          Ok([directS1, withWalk]),
+          const Ok([]),
+          Ok([missed]),
+        ];
         await pumpResults(tester);
+        await tester.pump();
 
-        expect(find.text('Earlier trips'), findsNothing);
-        expect(find.text('Later trips'), findsOneWidget);
+        await tester.tap(find.text('Earlier trips'));
+        await tester.pump();
+        await tester.pump();
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
+        await tester.pumpAndSettle();
+
+        expect(line('RE99'), findsOneWidget);
+        expect(find.text('Departed'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp(r'^Departed, ')), findsOneWidget);
+        semantics.dispose();
       });
 
       testWidgets('go on top without moving the trips on screen', (

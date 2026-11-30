@@ -11,6 +11,7 @@ import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
+import 'package:ruhr_transit/core/widgets/now_builder.dart';
 import 'package:ruhr_transit/core/widgets/optional_provider.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/core/widgets/when_shown_again.dart';
@@ -100,17 +101,23 @@ class TripResultsView extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: l10n.refresh,
-            onPressed: cubit.load,
+            onPressed: cubit.refresh,
           ),
         ],
       ),
       body: BlocConsumer<TripResultsCubit, TripResultsState>(
         listenWhen: (_, state) =>
             state is TripResultsLoaded &&
-            (state.laterFailure ?? state.earlierFailure) != null,
+            (state.laterFailure ??
+                    state.earlierFailure ??
+                    state.refreshFailure) !=
+                null,
         listener: (context, state) {
           final loaded = state as TripResultsLoaded;
-          final failure = (loaded.laterFailure ?? loaded.earlierFailure)!;
+          final failure =
+              (loaded.laterFailure ??
+              loaded.earlierFailure ??
+              loaded.refreshFailure)!;
           ScaffoldMessenger.of(
             context,
           ).showMessage(failureMessage(l10n, failure));
@@ -226,64 +233,77 @@ class _JourneyListState extends State<_JourneyList> {
     final searched = state.journeys.sublist(state.earlierCount);
     final busy = state.isLoadingEarlier || state.isLoadingLater;
     final theme = Theme.of(context);
-    return RefreshIndicator(
-      onRefresh: cubit.load,
-      // Pulling down from the top of the earlier trips, not the center.
-      notificationPredicate: (notification) => notification.depth == 0,
-      child: CustomScrollView(
-        controller: _controller,
-        center: _center,
-        // Pull to refresh needs the list to scroll even when it is short.
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          // Built from the center upwards: the first child is the lowest.
-          SliverList.list(
-            children: [
-              for (final journey in earlier.reversed)
-                _JourneyCard(journey, query: widget.query),
-              if (cubit.canLoadEarlier)
+    // Rebuilt every 30 seconds, so a journey that leaves while the list is
+    // open is marked as departed.
+    return NowBuilder(
+      every: const Duration(seconds: 30),
+      now: cubit.now,
+      builder: (context, _) => RefreshIndicator(
+        onRefresh: cubit.refresh,
+        // Pulling down from the top of the earlier trips, not the center.
+        notificationPredicate: (notification) => notification.depth == 0,
+        child: CustomScrollView(
+          controller: _controller,
+          center: _center,
+          // Pull to refresh needs the list to scroll even when it is short.
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            // Built from the center upwards: the first child is the lowest.
+            SliverList.list(
+              children: [
+                for (final journey in earlier.reversed)
+                  _JourneyCard(
+                    journey,
+                    query: widget.query,
+                    departed: cubit.hasLeft(journey),
+                  ),
                 _MoreControl(
                   label: l10n.tripEarlier,
                   icon: Icons.expand_less,
                   isLoading: state.isLoadingEarlier,
-                  // Asking again finds nothing new: time only moves on.
+                  // VRR had nothing more before the first one shown.
                   onPressed: busy || state.noEarlier ? null : _loadEarlier,
                   note: state.noEarlier ? l10n.tripNoEarlier : null,
                 ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Text(
-                  l10n.departuresUpdatedAt(
-                    formatClockTime(context, state.fetchedAt),
-                  ),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SliverList.list(
-            key: _center,
-            children: [
-              for (final journey in searched)
-                _JourneyCard(journey, query: widget.query),
-              if (state.isLoadingLater)
                 Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: AppLoader(message: widget.wait),
-                )
-              else
-                _MoreControl(
-                  label: l10n.tripLater,
-                  icon: Icons.expand_more,
-                  onPressed: busy ? null : cubit.loadLater,
-                  note: state.noLater ? l10n.tripNoLater : null,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Text(
+                    l10n.departuresUpdatedAt(
+                      formatClockTime(context, state.fetchedAt),
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        ],
+              ],
+            ),
+            SliverList.list(
+              key: _center,
+              children: [
+                for (final journey in searched)
+                  _JourneyCard(
+                    journey,
+                    query: widget.query,
+                    departed: cubit.hasLeft(journey),
+                  ),
+                if (state.isLoadingLater)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: AppLoader(message: widget.wait),
+                  )
+                else
+                  _MoreControl(
+                    label: l10n.tripLater,
+                    icon: Icons.expand_more,
+                    onPressed: busy ? null : cubit.loadLater,
+                    note: state.noLater ? l10n.tripNoLater : null,
+                  ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -341,10 +361,26 @@ class _MoreControl extends StatelessWidget {
 }
 
 class _JourneyCard extends StatelessWidget {
-  const _JourneyCard(this.journey, {required this.query});
+  const _JourneyCard(
+    this.journey, {
+    required this.query,
+    this.departed = false,
+  });
 
   final Journey journey;
   final TripQuery query;
+
+  /// Has left already (shown among earlier trips): marked, and in grey so
+  /// it does not read as one to take. Grey keeps each colour's brightness,
+  /// so the contrast stays as it was.
+  final bool departed;
+
+  static const _greyscale = ColorFilter.matrix([
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0, 0, 0, 1, 0, //
+  ]);
 
   /// Opens the journey's details, from a new search when the results are
   /// outdated, so its times and delays are current.
@@ -387,86 +423,120 @@ class _JourneyCard extends StatelessWidget {
           onLongPress: () =>
               JourneyShareSheet.show(context, journey, query: query),
           child: Semantics(
-            label: journeySummary(context, journey),
+            label: [
+              if (departed) l10n.tripDeparted,
+              journeySummary(context, journey),
+            ].join(', '),
             onLongPressHint: l10n.tripShareHint,
             excludeSemantics: true,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  JourneyDate(journey),
-                  Row(
-                    children: [
-                      Expanded(child: JourneyTimes(journey)),
-                      const SizedBox(width: 8),
-                      Text(
-                        formatTripDuration(l10n, journey.duration),
-                        style: theme.textTheme.titleSmall,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  JourneyLines(journey),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        transfers == 0
-                            ? l10n.tripDirect
-                            : l10n.tripTransfers(transfers),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      PlatformChangeNote(journey),
-                      if (journey.hasChangedRun)
-                        Text(
-                          l10n.changedRun,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.error,
-                          ),
-                        ),
-                      if (journey.isTimetableOnly)
-                        Text(
-                          l10n.tripTimetableOnly,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                      // Red with a warning icon only when a notice affects
-                      // the ride; most are about lifts and stops.
-                      if (notices > 0)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+            child: ColorFiltered(
+              colorFilter: departed
+                  ? _greyscale
+                  // Changes nothing, but keeps the widget tree the same, so
+                  // the card keeps its state when it turns grey.
+                  : const ColorFilter.mode(Color(0x00000000), BlendMode.dst),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (departed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
                           children: [
                             Icon(
-                              warning
-                                  ? Icons.warning_amber
-                                  : Icons.info_outline,
+                              Icons.history,
                               size: 16,
-                              color: noticeColor,
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
-                                warning
-                                    ? '${l10n.tripNotices(notices)} · '
-                                          '${l10n.noticeAffectsTrip}'
-                                    : l10n.tripNotices(notices),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: noticeColor,
-                                  fontWeight: warning ? FontWeight.bold : null,
+                                l10n.tripDeparted,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                    ],
-                  ),
-                ],
+                      ),
+                    JourneyDate(journey),
+                    Row(
+                      children: [
+                        Expanded(child: JourneyTimes(journey)),
+                        const SizedBox(width: 8),
+                        Text(
+                          formatTripDuration(l10n, journey.duration),
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    JourneyLines(journey),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          transfers == 0
+                              ? l10n.tripDirect
+                              : l10n.tripTransfers(transfers),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        PlatformChangeNote(journey),
+                        if (journey.hasChangedRun)
+                          Text(
+                            l10n.changedRun,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.error,
+                            ),
+                          ),
+                        if (journey.isTimetableOnly)
+                          Text(
+                            l10n.tripTimetableOnly,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        // Red with a warning icon only when a notice affects
+                        // the ride; most are about lifts and stops.
+                        if (notices > 0)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                warning
+                                    ? Icons.warning_amber
+                                    : Icons.info_outline,
+                                size: 16,
+                                color: noticeColor,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  warning
+                                      ? '${l10n.tripNotices(notices)} · '
+                                            '${l10n.noticeAffectsTrip}'
+                                      : l10n.tripNotices(notices),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: noticeColor,
+                                    fontWeight: warning
+                                        ? FontWeight.bold
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

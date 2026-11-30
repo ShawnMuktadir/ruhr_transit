@@ -303,5 +303,6 @@
   "liveUpcoming": "Canlı konum kalkıştan kısa süre önce görünür",
   "liveEnded": "Bu sefer sona erdi",
   "liveUnavailable": "Bu sefer için canlı konum yok",
-  "tripNoLongerOffered": "Bu sefer artık sunulmuyor. Liste güncellendi."
+  "tripNoLongerOffered": "Bu sefer artık sunulmuyor. Liste güncellendi.",
+  "tripDeparted": "Kalktı"
 }
