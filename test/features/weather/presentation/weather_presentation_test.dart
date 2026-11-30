@@ -304,9 +304,7 @@ void main() {
       expect(find.text('Weather not available: allow location'), findsOne);
       expect(find.textContaining('Deutscher Wetterdienst'), findsNothing);
       expect(
-        tester.getSemantics(
-          find.text('Weather not available: allow location'),
-        ),
+        tester.getSemantics(find.text('Weather not available: allow location')),
         isSemantics(isButton: true, hasTapAction: true),
       );
 
