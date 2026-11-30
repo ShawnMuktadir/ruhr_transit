@@ -186,7 +186,7 @@
   },
   "departuresUpdatedAt": "Stand: {time}",
   "@departuresUpdatedAt": {
-    "description": "Above the departure board: when it was fetched.",
+    "description": "Above the departure board and the trip results: when they were fetched.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -194,7 +194,7 @@
       }
     }
   },
-  "departuresOutdated": "Nicht aktualisiert – Stand: {time}",
+  "departuresOutdated": "Nicht aktualisiert, Stand: {time}",
   "@departuresOutdated": {
     "description": "Above the departure board when loading failed and an older board is shown.",
     "placeholders": {
@@ -436,10 +436,6 @@
   "@tripShortChange": {
     "description": "Warning when less than 3 minutes are left after walking."
   },
-  "tripDetailsTitle": "Verbindungsdetails",
-  "@tripDetailsTitle": {
-    "description": "Title of the journey details page."
-  },
   "tripDirection": "Richtung {direction}",
   "@tripDirection": {
     "description": "Direction of a line.",
@@ -472,7 +468,7 @@
   "@tripWalkLabel": {
     "description": "A walk in the list of lines read by screen readers."
   },
-  "onboardingDescription": "Abfahrten in Echtzeit, Verbindungen und Haltestellen in der Nähe – für Bus und Bahn im VRR.",
+  "onboardingDescription": "Abfahrten in Echtzeit, Verbindungen und Haltestellen in der Nähe, für Bus und Bahn im VRR.",
   "@onboardingDescription": {
     "description": "One-line description on the welcome screen, shown on first launch."
   },
@@ -1100,11 +1096,11 @@
       }
     }
   },
-  "weatherRainNow": "Es regnet – Schirm nicht vergessen",
+  "weatherRainNow": "Es regnet: Schirm nicht vergessen",
   "@weatherRainNow": {
     "description": "Hint below the weather when it rains now."
   },
-  "weatherRainFrom": "Regen ab {time} – Schirm einpacken",
+  "weatherRainFrom": "Regen ab {time}: Schirm einpacken",
   "@weatherRainFrom": {
     "description": "Hint below the weather when rain is forecast within 6 hours.",
     "placeholders": {
@@ -1114,11 +1110,11 @@
       }
     }
   },
-  "weatherSnowNow": "Es schneit – warm anziehen",
+  "weatherSnowNow": "Es schneit: warm anziehen",
   "@weatherSnowNow": {
     "description": "Hint below the weather when it snows now."
   },
-  "weatherSnowFrom": "Schnee ab {time} – warm anziehen",
+  "weatherSnowFrom": "Schnee ab {time}: warm anziehen",
   "@weatherSnowFrom": {
     "description": "Hint below the weather when snow is forecast within 6 hours.",
     "placeholders": {
@@ -1132,15 +1128,15 @@
   "@weatherLoading": {
     "description": "Weather chip while loading."
   },
-  "weatherNeedsLocation": "Wetter nicht verfügbar – Standort aktivieren",
+  "weatherNeedsLocation": "Wetter nicht verfügbar: Standort aktivieren",
   "@weatherNeedsLocation": {
     "description": "Weather chip without location permission; tapping asks for it."
   },
-  "weatherLocationOff": "Wetter nicht verfügbar – Standortdienste einschalten",
+  "weatherLocationOff": "Wetter nicht verfügbar: Standortdienste einschalten",
   "@weatherLocationOff": {
     "description": "Weather chip when location is off on the phone; tapping opens the location settings."
   },
-  "weatherOffline": "Wetter offline – zum Wiederholen tippen",
+  "weatherOffline": "Wetter offline: zum Wiederholen tippen",
   "@weatherOffline": {
     "description": "Weather chip without internet connection."
   },
@@ -1148,11 +1144,11 @@
   "@weatherNotHere": {
     "description": "Weather chip outside Germany."
   },
-  "weatherNoPosition": "Standort nicht gefunden – zum Wiederholen tippen",
+  "weatherNoPosition": "Standort nicht gefunden: zum Wiederholen tippen",
   "@weatherNoPosition": {
     "description": "Weather chip when no position arrived in time."
   },
-  "weatherFailed": "Wetter gerade nicht verfügbar – zum Wiederholen tippen",
+  "weatherFailed": "Wetter gerade nicht verfügbar: zum Wiederholen tippen",
   "@weatherFailed": {
     "description": "Weather chip after another error."
   },
@@ -1612,9 +1608,9 @@
   "@legalEnglishOnly": {
     "description": "Above a legal text when the app language has no translation of it."
   },
-  "tripPlatformUnknown": "Gleis noch nicht bekannt: Anzeige am Bahnhof beachten",
-  "@tripPlatformUnknown": {
-    "description": "In trip details where the user gets on or off a train, S-Bahn or U-Bahn and VRR has no platform for it (seen: early-morning RE1 at Bochum Hbf)."
+  "tripPlatformNotAnnounced": "Gleis noch nicht bekannt gegeben",
+  "@tripPlatformNotAnnounced": {
+    "description": "In trip details where the user gets on or off a train, S-Bahn or U-Bahn, while that stop is still ahead and VRR has no platform for it (seen: early-morning RE1 at Bochum Hbf). VRR does not say whether one will come, so no promise."
   },
   "changedRun": "Geänderte Fahrt",
   "@changedRun": {
@@ -1623,5 +1619,42 @@
   "changedRunDetail": "Geänderte Fahrt: weicht vom Fahrplan ab, Gleise können fehlen oder abweichen",
   "@changedRunDetail": {
     "description": "Under a ride in trip details whose run VRR marks as changed. Such runs often have no platforms in VRR data."
+  },
+  "tripEarlier": "Frühere Verbindungen",
+  "@tripEarlier": {
+    "description": "Button at the top of the trip results that loads trips before the first one shown."
+  },
+  "tripNoEarlier": "Keine früheren Verbindungen gefunden",
+  "@tripNoEarlier": {
+    "description": "Shown under the disabled earlier trips button when the last try found no earlier trip that can still be taken."
+  },
+  "tripNoLater": "Keine späteren Verbindungen gefunden",
+  "@tripNoLater": {
+    "description": "Shown under the later trips button when the last try found no new trip."
+  },
+  "tripEarlierAdded": "{count, plural, one{1 frühere Verbindung oben eingefügt} other{{count} frühere Verbindungen oben eingefügt}}",
+  "@tripEarlierAdded": {
+    "description": "Screen reader announcement after earlier trips were put above the list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveUpcoming": "Live-Position kurz vor der Abfahrt verfügbar",
+  "@liveUpcoming": {
+    "description": "In trip details above a ride that starts more than 30 minutes from now: the vehicle position is not shown yet."
+  },
+  "liveEnded": "Diese Fahrt ist beendet",
+  "@liveEnded": {
+    "description": "In trip details above a ride that arrived more than 10 minutes ago."
+  },
+  "liveUnavailable": "Live-Position für diese Fahrt nicht verfügbar",
+  "@liveUnavailable": {
+    "description": "In trip details above a ride whose vehicle run VRR does not provide or that could not be matched."
+  },
+  "tripNoLongerOffered": "Diese Verbindung wird nicht mehr angeboten. Die Liste ist aktualisiert.",
+  "@tripNoLongerOffered": {
+    "description": "Message after tapping a trip from outdated results when the new search no longer has it (for example, it has left)."
   }
 }

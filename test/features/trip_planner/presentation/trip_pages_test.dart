@@ -457,6 +457,171 @@ void main() {
       expect(find.text('Timetable only'), findsOneWidget);
     });
 
+    group('results left open', () {
+      testWidgets('say when they were fetched', (tester) async {
+        await pumpResults(tester);
+        // The list moves to its top one frame after it shows.
+        await tester.pump();
+
+        expect(
+          find.text('Updated ${localTime(DateTime.utc(2026, 11, 2, 7))}'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a trip that has left meanwhile does not open', (
+        tester,
+      ) async {
+        var now = DateTime.utc(2026, 11, 2, 7);
+        repository.replies = [
+          Ok([directS1, withWalk]),
+          const Ok([]),
+          Ok([laterRe11]),
+          const Ok([]),
+        ];
+        await tester.pumpWidget(
+          app(
+            BlocProvider(
+              create: (_) =>
+                  TripResultsCubit(repository, query, now: () => now)..load(),
+              child: const TripResultsView(query: query),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // S1 left at 07:17; the results are from 07:00.
+        now = DateTime.utc(2026, 11, 2, 7, 25);
+        await tester.tap(find.textContaining('S1', findRichText: true));
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.byType(JourneyDetailsPage), findsNothing);
+        expect(
+          find.text('This trip is no longer offered. The list is updated.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('RE11', findRichText: true), findsOneWidget);
+      });
+    });
+
+    group('earlier trips', () {
+      final half = TripQuery(
+        from: bochumHbf,
+        to: dortmundHbf,
+        time: DepartAt(DateTime.utc(2026, 11, 2, 7, 30)),
+      );
+
+      /// Searches from 07:30, which finds RE11 at 07:37; the automatic fill
+      /// finds nothing more. [earlier] answers "earlier trips".
+      Future<void> pumpFrom730(
+        WidgetTester tester,
+        List<Result<List<Journey>>> earlier,
+      ) async {
+        repository.replies = [
+          Ok([laterRe11]),
+          const Ok([]),
+          ...earlier,
+        ];
+        await tester.pumpWidget(
+          app(
+            BlocProvider(
+              create: (_) => TripResultsCubit(
+                repository,
+                half,
+                now: () => DateTime.utc(2026, 11, 2, 7),
+              )..load(),
+              child: TripResultsView(query: half),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      Finder line(String name) => find.textContaining(name, findRichText: true);
+
+      testWidgets('are not offered when leaving now', (tester) async {
+        await pumpResults(tester);
+
+        expect(find.text('Earlier trips'), findsNothing);
+        expect(find.text('Later trips'), findsOneWidget);
+      });
+
+      testWidgets('go on top without moving the trips on screen', (
+        tester,
+      ) async {
+        await pumpFrom730(tester, [
+          Ok([directS1]),
+        ]);
+        final button = tester.getTopLeft(find.text('Earlier trips'));
+        final before = tester.getTopLeft(line('RE11'));
+        expect(button.dy, lessThan(before.dy));
+
+        await tester.tap(find.text('Earlier trips'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(tester.getTopLeft(line('RE11')), before);
+        // Above, to scroll to.
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
+        await tester.pumpAndSettle();
+        expect(
+          tester.getTopLeft(line('S1')).dy,
+          lessThan(tester.getTopLeft(line('RE11')).dy),
+        );
+        expect(find.text('Earlier trips'), findsOneWidget);
+      });
+
+      testWidgets('show a spinner while loading', (tester) async {
+        await pumpFrom730(tester, []);
+        final pending = repository.pending = Completer();
+
+        await tester.tap(find.text('Earlier trips'));
+        await tester.pump();
+
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        pending.complete(const Ok([]));
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+      });
+
+      testWidgets('say when there are none, and stop asking', (tester) async {
+        await pumpFrom730(tester, [const Ok([])]);
+
+        await tester.tap(find.text('Earlier trips'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.text('No earlier trips found'), findsOneWidget);
+        final button = tester.widget<OutlinedButton>(
+          find.ancestor(
+            of: find.text('Earlier trips'),
+            matching: find.byWidgetPredicate((w) => w is OutlinedButton),
+          ),
+        );
+        expect(button.onPressed, isNull);
+      });
+
+      testWidgets('a failure says why and keeps the button', (tester) async {
+        await pumpFrom730(tester, [const Err(NetworkFailure())]);
+
+        await tester.tap(find.text('Earlier trips'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.byType(SnackBar), findsOneWidget);
+        final button = tester.widget<OutlinedButton>(
+          find.ancestor(
+            of: find.text('Earlier trips'),
+            matching: find.byWidgetPredicate((w) => w is OutlinedButton),
+          ),
+        );
+        expect(button.onPressed, isNotNull);
+      });
+    });
+
     testWidgets('a card without live data says so, also to TalkBack', (
       tester,
     ) async {
@@ -693,6 +858,86 @@ void main() {
       );
 
       expect(find.text('2 stops in between'), findsOneWidget);
+      // Both rides of the journey get this answer.
+      expect(
+        find.text('Live position not available for this trip'),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets('a run VRR cannot give says so instead of nothing', (
+      tester,
+    ) async {
+      await pumpAt(
+        tester,
+        at(7, 22),
+        runs: FakeVehicleRunRepository(const Err(ServerFailure())),
+      );
+
+      expect(find.text('2 stops in between'), findsOneWidget);
+      // Both rides of the journey get this answer.
+      expect(
+        find.text('Live position not available for this trip'),
+        findsNWidgets(2),
+      );
+    });
+
+    // The U35 leaves 07:21 and arrives 07:31.
+    group('outside the live window', () {
+      testWidgets('long before departure: says when, asks nothing', (
+        tester,
+      ) async {
+        final runs = FakeVehicleRunRepository();
+        await pumpAt(tester, at(5, 0), runs: runs);
+
+        expect(
+          find.text('Live position available shortly before departure'),
+          findsOneWidget,
+        );
+        expect(find.text('2 stops in between'), findsOneWidget);
+        expect(runs.keys, isEmpty);
+      });
+
+      testWidgets('long after arrival: has ended, asks nothing', (
+        tester,
+      ) async {
+        final runs = FakeVehicleRunRepository();
+        // The next day, as with results kept from yesterday.
+        await pumpAt(tester, DateTime.utc(2026, 11, 3, 7, 22), runs: runs);
+
+        expect(find.text('This trip has ended'), findsOneWidget);
+        expect(runs.keys, isEmpty);
+      });
+
+      testWidgets('becomes live while the page stays open', (tester) async {
+        tallScreen(tester);
+        final runs = FakeVehicleRunRepository();
+        var now = at(6, 50);
+        await tester.pumpWidget(
+          app(
+            JourneyDetailsPage(
+              journey: withWalk,
+              runs: () => runs,
+              now: () => now,
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(
+          find.text('Live position available shortly before departure'),
+          findsOneWidget,
+        );
+
+        now = at(6, 52);
+        await tester.pump(const Duration(seconds: 30));
+        await tester.pump();
+
+        expect(runs.keys, isNotEmpty);
+        expect(
+          find.text('Live position available shortly before departure'),
+          findsNothing,
+        );
+      });
     });
 
     testWidgets('asks for the run of the ride', (tester) async {

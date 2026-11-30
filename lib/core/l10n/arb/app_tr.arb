@@ -75,7 +75,6 @@
   "tripWalkDistance": "{minutes} dk yürüyüş ({meters} m)",
   "tripChange": "Aktarma için {minutes} dk",
   "tripShortChange": "Kısa aktarma",
-  "tripDetailsTitle": "Sefer ayrıntıları",
   "tripDirection": "{direction} yönünde",
   "tripSummary": "Kalkış {departure}, varış {arrival}, {details}",
   "tripWalkLabel": "yürüyüş",
@@ -294,7 +293,15 @@
   "settingsPersonal": "Kişisel",
   "accessibilityFollows": "Uygulamanın dikkate aldıkları",
   "legalEnglishOnly": "Bu metin yalnızca Almanca ve İngilizce mevcuttur. İngilizce gösterilmektedir.",
-  "tripPlatformUnknown": "Peron henüz belli değil: istasyondaki ekrana bakın",
+  "tripPlatformNotAnnounced": "Peron henüz duyurulmadı",
   "changedRun": "Değiştirilmiş sefer",
-  "changedRunDetail": "Değiştirilmiş sefer: tarifeden farklı, peronlar eksik veya farklı olabilir"
+  "changedRunDetail": "Değiştirilmiş sefer: tarifeden farklı, peronlar eksik veya farklı olabilir",
+  "tripEarlier": "Önceki seferler",
+  "tripNoEarlier": "Önceki sefer bulunamadı",
+  "tripNoLater": "Sonraki sefer bulunamadı",
+  "tripEarlierAdded": "{count, plural, other{{count} önceki sefer yukarıya eklendi}}",
+  "liveUpcoming": "Canlı konum kalkıştan kısa süre önce görünür",
+  "liveEnded": "Bu sefer sona erdi",
+  "liveUnavailable": "Bu sefer için canlı konum yok",
+  "tripNoLongerOffered": "Bu sefer artık sunulmuyor. Liste güncellendi."
 }

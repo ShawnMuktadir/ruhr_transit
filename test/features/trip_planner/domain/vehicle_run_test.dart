@@ -99,5 +99,14 @@ void main() {
       expect(run.indexOf('x:1', parentId: 'x'), isNull);
       expect(run.indexOf('x:1'), isNull);
     });
+
+    // Seen for the RE1 at 05:03 from Bochum Hbf (2026-11-30): without a
+    // platform the trip names the station, with the town as its parent,
+    // and the run a stop point of that station. Not matching it hid the
+    // vehicle's position.
+    test('finds a stop point of the station the trip names', () {
+      expect(run.indexOf('b', parentId: 'placeID:5911000:3'), 1);
+      expect(run.indexOf('x', parentId: 'placeID:5911000:3'), isNull);
+    });
   });
 }

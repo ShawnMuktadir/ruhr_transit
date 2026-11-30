@@ -9,6 +9,7 @@ import 'package:ruhr_transit/core/map/base_map.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/live_status.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/vehicle_run_cubit.dart';
 
@@ -120,7 +121,10 @@ class TripMapPage extends StatelessWidget {
             ),
             if (runs case final runs?)
               for (final ride in rides)
-                if (ride.runKey case final key?)
+                // The same rule as in trip details: no marker for a ride
+                // long before or after its time.
+                if (ride.runKey case final key?
+                    when liveStatusOf(ride, now()) == LiveStatus.live)
                   BlocProvider(
                     create: (_) =>
                         VehicleRunCubit(runs(), key, now: now)..start(),

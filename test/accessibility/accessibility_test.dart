@@ -350,6 +350,28 @@ void main() {
         query: TripQuery(from: bochumHbf, to: dortmundHbf, time: LeaveNow()),
       ),
     ),
+    // A chosen time offers "earlier trips"; here none were found, so the
+    // note under the button shows too.
+    'trip results, earlier trips': () {
+      final query = TripQuery(
+        from: bochumHbf,
+        to: dortmundHbf,
+        time: DepartAt(DateTime.utc(2026, 11, 2, 7, 10)),
+      );
+      final cubit = TripResultsCubit(
+        FakeTripRepository()
+          ..replies = [
+            Ok([directS1, withWalk]),
+            const Ok([]),
+          ],
+        query,
+        now: () => DateTime.utc(2026, 11, 2, 7),
+      );
+      return BlocProvider(
+        create: (_) => cubit..load().then((_) => cubit.loadEarlier()),
+        child: TripResultsView(query: query),
+      );
+    },
     // The U35 between Lennershof and Ruhr-Universität, where the user
     // boards: the stops before are open, with the vehicle marker.
     'journey details': () => JourneyDetailsPage(

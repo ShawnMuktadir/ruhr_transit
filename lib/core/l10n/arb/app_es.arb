@@ -75,7 +75,6 @@
   "tripWalkDistance": "A pie {minutes} min ({meters} m)",
   "tripChange": "{minutes} min para el transbordo",
   "tripShortChange": "Transbordo corto",
-  "tripDetailsTitle": "Detalles del viaje",
   "tripDirection": "dirección {direction}",
   "tripSummary": "Sale {departure}, llega {arrival}, {details}",
   "tripWalkLabel": "a pie",
@@ -294,7 +293,15 @@
   "settingsPersonal": "Personal",
   "accessibilityFollows": "Lo que la app tiene en cuenta",
   "legalEnglishOnly": "Este texto solo existe en alemán e inglés. Se muestra en inglés.",
-  "tripPlatformUnknown": "Vía aún no conocida: consulta la pantalla de la estación",
+  "tripPlatformNotAnnounced": "Vía aún no anunciada",
   "changedRun": "Viaje modificado",
-  "changedRunDetail": "Viaje modificado: no sigue el horario, las vías pueden faltar o ser otras"
+  "changedRunDetail": "Viaje modificado: no sigue el horario, las vías pueden faltar o ser otras",
+  "tripEarlier": "Viajes anteriores",
+  "tripNoEarlier": "No se encontraron viajes anteriores",
+  "tripNoLater": "No se encontraron viajes posteriores",
+  "tripEarlierAdded": "{count, plural, one{1 viaje anterior añadido arriba} other{{count} viajes anteriores añadidos arriba}}",
+  "liveUpcoming": "Posición en directo disponible poco antes de la salida",
+  "liveEnded": "Este viaje ha terminado",
+  "liveUnavailable": "Posición en directo no disponible para este viaje",
+  "tripNoLongerOffered": "Este viaje ya no se ofrece. La lista está actualizada."
 }

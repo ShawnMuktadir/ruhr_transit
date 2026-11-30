@@ -389,7 +389,7 @@ void main() {
 
     expect(find.textContaining('U35', findRichText: true), findsOneWidget);
     expect(
-      find.text('Not updated – departures as of ${localTime(savedAt)}'),
+      find.text('Not updated: departures as of ${localTime(savedAt)}'),
       findsOneWidget,
     );
     expect(find.byIcon(Icons.cloud_off), findsOneWidget);

@@ -75,7 +75,6 @@
   "tripWalkDistance": "سيرًا {minutes} د ({meters} م)",
   "tripChange": "{minutes} د للتبديل",
   "tripShortChange": "تبديل قصير",
-  "tripDetailsTitle": "تفاصيل الرحلة",
   "tripDirection": "باتجاه {direction}",
   "tripSummary": "المغادرة {departure}، الوصول {arrival}، {details}",
   "tripWalkLabel": "سيرًا",
@@ -294,7 +293,15 @@
   "settingsPersonal": "شخصي",
   "accessibilityFollows": "ما يراعيه التطبيق",
   "legalEnglishOnly": "هذا النص متاح باللغتين الألمانية والإنجليزية فقط. يُعرض بالإنجليزية.",
-  "tripPlatformUnknown": "الرصيف غير معروف بعد: راجع شاشة المحطة",
+  "tripPlatformNotAnnounced": "لم يُعلَن عن الرصيف بعد",
   "changedRun": "رحلة معدّلة",
-  "changedRunDetail": "رحلة معدّلة: تختلف عن الجدول الزمني، وقد تكون الأرصفة غير معروفة أو مختلفة"
+  "changedRunDetail": "رحلة معدّلة: تختلف عن الجدول الزمني، وقد تكون الأرصفة غير معروفة أو مختلفة",
+  "tripEarlier": "رحلات سابقة",
+  "tripNoEarlier": "لم يتم العثور على رحلات سابقة",
+  "tripNoLater": "لم يتم العثور على رحلات لاحقة",
+  "tripEarlierAdded": "{count, plural, zero{لم تُضف رحلات سابقة} one{أُضيفت رحلة سابقة واحدة في الأعلى} two{أُضيفت رحلتان سابقتان في الأعلى} few{أُضيفت {count} رحلات سابقة في الأعلى} many{أُضيفت {count} رحلة سابقة في الأعلى} other{أُضيفت {count} رحلة سابقة في الأعلى}}",
+  "liveUpcoming": "الموقع المباشر متاح قبل المغادرة بقليل",
+  "liveEnded": "انتهت هذه الرحلة",
+  "liveUnavailable": "الموقع المباشر غير متاح لهذه الرحلة",
+  "tripNoLongerOffered": "لم تعد هذه الرحلة متاحة. تم تحديث القائمة."
 }
