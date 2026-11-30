@@ -77,20 +77,51 @@ class TripResultsCubit extends Cubit<TripResultsState> {
     if (state case TripResultsLoaded(
       :final fetchedAt,
     ) when isOutdated(fetchedAt, _now())) {
-      await load();
+      await refresh();
+    }
+  }
+
+  /// Searches again while the list stays on screen (pull to refresh, the
+  /// refresh button, coming back). A failure keeps the list and is reported
+  /// once ([TripResultsLoaded.refreshFailure]), like on the departure
+  /// board: a bad connection must not wipe what the user was looking at.
+  /// Without a list it is a fresh [load].
+  Future<void> refresh() async {
+    if (state is! TripResultsLoaded) return load();
+    final result = await _repository.trips(query);
+    if (isClosed) return;
+    final latest = state;
+    if (latest is! TripResultsLoaded) return;
+    switch (result) {
+      case Ok(value: final journeys):
+        emit(
+          TripResultsLoaded(
+            _unique(_withoutDeparted(journeys)),
+            fetchedAt: _now(),
+          ),
+        );
+        await _fillUp();
+      // Earlier or later trips replaced this request; the list stays.
+      case Err(failure: CancelledFailure()):
+        return;
+      case Err(:final failure):
+        emit(latest.copyWith(refreshFailure: failure));
     }
   }
 
   /// [journey] as it is now, for opening its details: itself while the
   /// results are fresh, else the same journey from a new search. Null when
-  /// the new search no longer has it, e.g. because it has left.
+  /// the new search no longer has it, e.g. because it has left. When the
+  /// new search fails, [journey] itself: its details then say that live
+  /// data cannot be loaded, which is truer than "no longer offered".
   Future<Journey?> current(Journey journey) async {
     final loaded = state;
     if (loaded is! TripResultsLoaded) return null;
     if (!isOutdated(loaded.fetchedAt, _now())) return journey;
-    await load();
+    await refresh();
     final fresh = state;
     if (fresh is! TripResultsLoaded) return null;
+    if (fresh.refreshFailure != null) return journey;
     final key = _key(journey);
     return fresh.journeys.where((found) => _key(found) == key).firstOrNull;
   }
@@ -129,12 +160,18 @@ class TripResultsCubit extends Cubit<TripResultsState> {
     }
   }
 
-  /// Whether "earlier trips" can find anything: not for "leave now", where
-  /// every earlier journey has left (a delayed one is in the list already).
-  bool get canLoadEarlier => _query.time is! LeaveNow;
+  /// The clock the results are judged by, e.g. which journeys have left.
+  DateTime now() => _now();
+
+  /// Whether [journey] has left by now, judged by when it actually leaves.
+  /// Only earlier trips are shown after that: the user looked back on
+  /// purpose, e.g. for the train just missed.
+  bool hasLeft(Journey journey) =>
+      journey.departure.time.isBefore(_now().subtract(_clockTolerance));
 
   /// Puts the journeys before the first one shown above it ("earlier
-  /// trips"). EFA's answers carry no session to page back with, and
+  /// trips"), also those that have left: they are marked ([hasLeft]), and
+  /// show which train was just missed or how late it left. EFA's answers carry no session to page back with, and
   /// `command=tripPrev` is ignored (tested live, 2026-11-30), so this asks
   /// again: arriving a minute before the first journey arrives, which
   /// gives the journeys right before it. Repeating it goes further back.
@@ -144,8 +181,7 @@ class TripResultsCubit extends Cubit<TripResultsState> {
         current.isLoadingEarlier ||
         // One request at a time: the repository cancels the one before.
         current.isLoadingLater ||
-        current.journeys.isEmpty ||
-        !canLoadEarlier) {
+        current.journeys.isEmpty) {
       return 0;
     }
     emit(current.copyWith(isLoadingEarlier: true));
@@ -166,7 +202,7 @@ class TripResultsCubit extends Cubit<TripResultsState> {
         // arrive-by answer can hold a faster one leaving after it, which
         // would push the list the user looks at down.
         final earlier = _unique([
-          for (final journey in _stillToCome(found))
+          for (final journey in found)
             if (!known.contains(_key(journey)) &&
                 journey.departure.plannedTime.isBefore(
                   first.departure.plannedTime,
@@ -253,21 +289,6 @@ class TripResultsCubit extends Cubit<TripResultsState> {
     };
     if (from == null) return journeys;
     final earliest = from.subtract(_clockTolerance);
-    return [
-      for (final journey in journeys)
-        if (!journey.departure.time.isBefore(earliest)) journey,
-    ];
-  }
-
-  /// Journeys someone can still take, judged by now and not by the time
-  /// searched for: earlier trips lie before it on purpose. An arrive-by
-  /// search for a past time keeps everything, as in [_withoutDeparted].
-  List<Journey> _stillToCome(List<Journey> journeys) {
-    final now = _now();
-    if (_query.time case ArriveBy(:final time) when !time.isAfter(now)) {
-      return journeys;
-    }
-    final earliest = now.subtract(_clockTolerance);
     return [
       for (final journey in journeys)
         if (!journey.departure.time.isBefore(earliest)) journey,

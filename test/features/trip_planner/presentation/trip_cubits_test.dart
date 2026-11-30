@@ -563,13 +563,21 @@ void main() {
         await departAt.load();
       }
 
-      test('are not offered when leaving now', () async {
+      test('leaving now, they are the ones just missed', () async {
+        repository.replies = [
+          Ok([directS1, withWalk]),
+          const Ok([]),
+          Ok([ride(-20)]),
+        ];
         await cubit.load();
-        final asked = repository.queries.length;
 
-        expect(cubit.canLoadEarlier, isFalse);
-        expect(await cubit.loadEarlier(), 0);
-        expect(repository.queries, hasLength(asked));
+        expect(await cubit.loadEarlier(), 1);
+
+        // RE-20 left at 07:10; the clock says 07:00 + 15 minutes.
+        now = DateTime.utc(2026, 11, 2, 7, 15);
+        final journeys = (cubit.state as TripResultsLoaded).journeys;
+        expect(cubit.hasLeft(journeys.first), isTrue);
+        expect(cubit.hasLeft(withWalk), isFalse);
       });
 
       test('arrive a minute before the first one and go on top', () async {
@@ -615,21 +623,29 @@ void main() {
         expect(loaded().earlierCount, 2);
       });
 
-      test(
-        'leave out what left already and say when nothing is left',
-        () async {
-          await search([
-            Ok([ride(0)]),
-          ]);
-          // ride(0) left at 07:30.
-          now = DateTime.utc(2026, 11, 2, 7, 35);
+      test('keep those that have left, which are marked', () async {
+        await search([
+          Ok([ride(0)]),
+        ]);
+        // ride(0) left at 07:30.
+        now = DateTime.utc(2026, 11, 2, 7, 35);
 
-          expect(await departAt.loadEarlier(), 0);
+        expect(await departAt.loadEarlier(), 1);
 
-          expect(lines(), ['RE30', 'RE40']);
-          expect(loaded().noEarlier, isTrue);
-        },
-      );
+        expect(lines(), ['RE0', 'RE30', 'RE40']);
+        expect(departAt.hasLeft(loaded().journeys.first), isTrue);
+      });
+
+      test('say when VRR has nothing more before them', () async {
+        await search([
+          Ok([ride(30)]),
+        ]);
+
+        expect(await departAt.loadEarlier(), 0);
+
+        expect(lines(), ['RE30', 'RE40']);
+        expect(loaded().noEarlier, isTrue);
+      });
 
       test('leave out a faster one leaving after the first one', () async {
         await search([
@@ -672,6 +688,38 @@ void main() {
     });
 
     group('results left open', () {
+      // Seen on the phone 2026-11-30: coming back after 10 minutes on a
+      // bad connection replaced the list with a full-page error.
+      test('a failed search on return keeps the list and says why', () async {
+        repository.replies = [
+          Ok([directS1, withWalk]),
+          const Ok([]),
+          const Err(NetworkFailure()),
+        ];
+        await cubit.load();
+        final fetchedAt = (cubit.state as TripResultsLoaded).fetchedAt;
+
+        now = now.add(const Duration(minutes: 10));
+        await cubit.revisited();
+
+        final state = cubit.state as TripResultsLoaded;
+        expect(state.journeys, [directS1, withWalk]);
+        expect(state.fetchedAt, fetchedAt);
+        expect(state.refreshFailure, isA<NetworkFailure>());
+      });
+
+      test('a trip opens as it was when the new search fails', () async {
+        repository.replies = [
+          Ok([directS1, withWalk]),
+          const Ok([]),
+          const Err(TimeoutFailure()),
+        ];
+        await cubit.load();
+        now = now.add(const Duration(minutes: 6));
+
+        expect(await cubit.current(withWalk), same(withWalk));
+      });
+
       test('are searched again on return once outdated', () async {
         await cubit.load();
         final asked = repository.queries.length;

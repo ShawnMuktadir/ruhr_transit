@@ -40,6 +40,7 @@ import 'package:ruhr_transit/features/stop_search/presentation/stop_search_cubit
 import 'package:ruhr_transit/features/stop_search/presentation/stop_search_page.dart';
 import 'package:ruhr_transit/features/trip_planner/data/trip_mapper.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/current_location_finder.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_query.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/walk_to_stop.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/journey_details_page.dart';
@@ -350,26 +351,43 @@ void main() {
         query: TripQuery(from: bochumHbf, to: dortmundHbf, time: LeaveNow()),
       ),
     ),
-    // A chosen time offers "earlier trips"; here none were found, so the
-    // note under the button shows too.
-    'trip results, earlier trips': () {
-      final query = TripQuery(
+    // Earlier trips with one that has left: marked and in grey, which must
+    // keep the contrast. Leaving now, so the clock decides what has left.
+    'trip results, a departed earlier trip': () {
+      const query = TripQuery(
         from: bochumHbf,
         to: dortmundHbf,
-        time: DepartAt(DateTime.utc(2026, 11, 2, 7, 10)),
+        time: LeaveNow(),
       );
+      final missed = Journey([
+        TransitLeg(
+          line: 'RE1',
+          direction: 'Hamm (Westf.) Hbf',
+          origin: TripStop(
+            name: 'Bochum Hbf',
+            plannedTime: DateTime.utc(2026, 11, 2, 6, 50),
+            estimatedTime: DateTime.utc(2026, 11, 2, 6, 54),
+          ),
+          destination: TripStop(
+            name: 'Dortmund Hbf',
+            plannedTime: DateTime.utc(2026, 11, 2, 7, 2),
+          ),
+          isRealtime: true,
+        ),
+      ]);
       final cubit = TripResultsCubit(
         FakeTripRepository()
           ..replies = [
             Ok([directS1, withWalk]),
             const Ok([]),
+            Ok([missed]),
           ],
         query,
         now: () => DateTime.utc(2026, 11, 2, 7),
       );
       return BlocProvider(
         create: (_) => cubit..load().then((_) => cubit.loadEarlier()),
-        child: TripResultsView(query: query),
+        child: const TripResultsView(query: query),
       );
     },
     // The U35 between Lennershof and Ruhr-Universität, where the user
