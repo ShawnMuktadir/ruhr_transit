@@ -294,7 +294,7 @@
   "settingsPersonal": "Kişisel",
   "accessibilityFollows": "Uygulamanın dikkate aldıkları",
   "legalEnglishOnly": "Bu metin yalnızca Almanca ve İngilizce mevcuttur. İngilizce gösterilmektedir.",
-  "tripPlatformUnknown": "Peron henüz belli değil: istasyondaki ekrana bakın",
+  "tripPlatformNotAnnounced": "Peron henüz duyurulmadı",
   "changedRun": "Değiştirilmiş sefer",
   "changedRunDetail": "Değiştirilmiş sefer: tarifeden farklı, peronlar eksik veya farklı olabilir",
   "tripEarlier": "Önceki seferler",

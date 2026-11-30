@@ -294,7 +294,7 @@
   "settingsPersonal": "Особисте",
   "accessibilityFollows": "Що враховує застосунок",
   "legalEnglishOnly": "Цей текст є лише німецькою та англійською. Його показано англійською.",
-  "tripPlatformUnknown": "Колія ще невідома: дивіться табло на станції",
+  "tripPlatformNotAnnounced": "Колію ще не оголошено",
   "changedRun": "Змінений рейс",
   "changedRunDetail": "Змінений рейс: не за розкладом, колії можуть бути невідомі або інші",
   "tripEarlier": "Раніші поїздки",

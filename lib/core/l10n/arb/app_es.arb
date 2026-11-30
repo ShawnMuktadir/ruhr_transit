@@ -294,7 +294,7 @@
   "settingsPersonal": "Personal",
   "accessibilityFollows": "Lo que la app tiene en cuenta",
   "legalEnglishOnly": "Este texto solo existe en alemán e inglés. Se muestra en inglés.",
-  "tripPlatformUnknown": "Vía aún no conocida: consulta la pantalla de la estación",
+  "tripPlatformNotAnnounced": "Vía aún no anunciada",
   "changedRun": "Viaje modificado",
   "changedRunDetail": "Viaje modificado: no sigue el horario, las vías pueden faltar o ser otras",
   "tripEarlier": "Viajes anteriores",

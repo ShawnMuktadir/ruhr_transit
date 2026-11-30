@@ -1612,9 +1612,9 @@
   "@legalEnglishOnly": {
     "description": "Above a legal text when the app language has no translation of it."
   },
-  "tripPlatformUnknown": "Gleis noch nicht bekannt: Anzeige am Bahnhof beachten",
-  "@tripPlatformUnknown": {
-    "description": "In trip details where the user gets on or off a train, S-Bahn or U-Bahn and VRR has no platform for it (seen: early-morning RE1 at Bochum Hbf)."
+  "tripPlatformNotAnnounced": "Gleis noch nicht bekannt gegeben",
+  "@tripPlatformNotAnnounced": {
+    "description": "In trip details where the user gets on or off a train, S-Bahn or U-Bahn, while that stop is still ahead and VRR has no platform for it (seen: early-morning RE1 at Bochum Hbf). VRR does not say whether one will come, so no promise."
   },
   "changedRun": "Geänderte Fahrt",
   "@changedRun": {

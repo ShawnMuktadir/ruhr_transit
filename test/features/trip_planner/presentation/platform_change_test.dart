@@ -136,17 +136,32 @@ void main() {
         destination: TripStop(name: 'Kamen Markt', plannedTime: _utc(4, 40)),
       ),
     ]);
-    await tester.pumpWidget(
-      _app(JourneyDetailsPage(journey: noPlatform, query: _query, runs: null)),
-    );
-    await tester.tap(find.text('1 stop in between'));
-    await tester.pumpAndSettle();
+    Future<void> pumpAt(DateTime now) async {
+      await tester.pumpWidget(
+        _app(
+          JourneyDetailsPage(
+            journey: noPlatform,
+            query: _query,
+            runs: null,
+            now: () => now,
+          ),
+        ),
+      );
+      await tester.tap(find.text('1 stop in between'));
+      await tester.pumpAndSettle();
+    }
 
+    await pumpAt(_utc(3, 30));
     // Bochum and Kamen for the train; not the stop in between, not the bus.
-    expect(
-      find.text('Platform not known yet: check the station display'),
-      findsNWidgets(2),
-    );
+    expect(find.text('Platform not announced yet'), findsNWidgets(2));
+
+    // On the train: only where the user gets off is still ahead.
+    await pumpAt(_utc(4, 10));
+    expect(find.text('Platform not announced yet'), findsOneWidget);
+
+    // Afterwards the platform no longer helps anyone.
+    await pumpAt(_utc(5, 0));
+    expect(find.text('Platform not announced yet'), findsNothing);
   });
 
   group('a replacement train', () {
@@ -194,7 +209,12 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _app(
-          JourneyDetailsPage(journey: replacement, query: _query, runs: null),
+          JourneyDetailsPage(
+            journey: replacement,
+            query: _query,
+            runs: null,
+            now: () => _utc(3, 30),
+          ),
         ),
       );
 
@@ -205,10 +225,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(
-        find.text('Platform not known yet: check the station display'),
-        findsNWidgets(2),
-      );
+      expect(find.text('Platform not announced yet'), findsNWidgets(2));
     });
   });
 

@@ -36,9 +36,8 @@ class RideStops extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plain = _PlainStops(leg);
     final runs = this.runs;
-    if (runs == null) return plain;
+    if (runs == null) return _PlainStops(leg, now: now());
     // Checked again every 30 seconds: a ride on screen moves from "upcoming"
     // to "live" to "ended" while the page stays open.
     return NowBuilder(
@@ -46,6 +45,7 @@ class RideStops extends StatelessWidget {
       now: now,
       builder: (context, at) {
         final l10n = AppLocalizations.of(context);
+        final plain = _PlainStops(leg, now: at);
         return switch ((liveStatusOf(leg, at), leg.runKey)) {
           (LiveStatus.live, final key?) => BlocProvider(
             create: (_) => VehicleRunCubit(runs(), key, now: now)..start(),
@@ -156,16 +156,19 @@ class _LiveNote extends StatelessWidget {
 }
 
 class _PlainStops extends StatelessWidget {
-  const _PlainStops(this.leg);
+  const _PlainStops(this.leg, {required this.now});
 
   final TransitLeg leg;
+
+  /// For [StopRow.now].
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        StopRow(leg.origin, mode: leg.mode, getsOnOrOff: true),
+        StopRow(leg.origin, mode: leg.mode, getsOnOrOff: true, now: now),
         if (leg.intermediateStops.isNotEmpty)
           _ExpandToggle(
             label: AppLocalizations.of(
@@ -176,7 +179,7 @@ class _PlainStops extends StatelessWidget {
                 StopRow(stop, mode: leg.mode, compact: true),
             ],
           ),
-        StopRow(leg.destination, mode: leg.mode, getsOnOrOff: true),
+        StopRow(leg.destination, mode: leg.mode, getsOnOrOff: true, now: now),
       ],
     );
   }
@@ -300,6 +303,7 @@ class RunTimeline extends StatelessWidget {
     Widget row(int i) => _TimelineStop(
       stop: run.stops[i],
       mode: mode,
+      now: now,
       // The line above the dot is passed once the vehicle got here, the
       // line below once it left.
       topPassed: i == 0 ? null : place >= i,
@@ -455,12 +459,14 @@ class _TimelineStop extends StatelessWidget {
     required this.dot,
     required this.muted,
     required this.compact,
+    required this.now,
     this.arrives = false,
     this.tag,
     this.mode,
   });
 
   final RunStop stop;
+  final DateTime now;
   final bool arrives;
   final bool? topPassed;
   final bool? bottomPassed;
@@ -490,6 +496,7 @@ class _TimelineStop extends StatelessWidget {
               muted: muted,
               tag: tag,
               getsOnOrOff: tag != null,
+              now: now,
             ),
           ),
         ],
@@ -713,6 +720,7 @@ class StopRow extends StatelessWidget {
     this.muted = false,
     this.tag,
     this.getsOnOrOff = false,
+    this.now,
     super.key,
   });
 
@@ -722,6 +730,11 @@ class StopRow extends StatelessWidget {
   /// not left out: VRR sometimes has none for a train (seen: RE1 at Bochum
   /// Hbf at 05:03), and the user must not think it was forgotten.
   final bool getsOnOrOff;
+
+  /// The time the page is shown for. A missing platform is said only while
+  /// the stop is still ahead of it; afterwards it no longer helps anyone.
+  /// Null says nothing.
+  final DateTime? now;
 
   /// Rail stops always have a platform; buses and trams often have none.
   static const _railModes = {
@@ -745,6 +758,10 @@ class StopRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isAhead = switch (now) {
+      final now? => stop.time.isAfter(now),
+      null => false,
+    };
     final base = compact
         ? theme.textTheme.bodyMedium
         : theme.textTheme.bodyLarge;
@@ -792,11 +809,11 @@ class StopRow extends StatelessWidget {
                       mode: mode,
                     ),
                   )
-                else if (getsOnOrOff && _railModes.contains(mode))
+                else if (getsOnOrOff && _railModes.contains(mode) && isAhead)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      AppLocalizations.of(context).tripPlatformUnknown,
+                      AppLocalizations.of(context).tripPlatformNotAnnounced,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         fontStyle: FontStyle.italic,

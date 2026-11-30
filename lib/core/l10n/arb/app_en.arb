@@ -294,7 +294,7 @@
   "settingsPersonal": "Personal",
   "accessibilityFollows": "What the app follows",
   "legalEnglishOnly": "This text is available in German and English only. It is shown in English.",
-  "tripPlatformUnknown": "Platform not known yet: check the station display",
+  "tripPlatformNotAnnounced": "Platform not announced yet",
   "changedRun": "Changed run",
   "changedRunDetail": "Changed run: differs from the timetable, platforms may be missing or different",
   "tripEarlier": "Earlier trips",
