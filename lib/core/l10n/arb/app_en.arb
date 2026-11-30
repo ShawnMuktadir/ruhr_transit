@@ -300,5 +300,9 @@
   "tripEarlier": "Earlier trips",
   "tripNoEarlier": "No earlier trips found",
   "tripNoLater": "No later trips found",
-  "tripEarlierAdded": "{count, plural, one{1 earlier trip added above} other{{count} earlier trips added above}}"
+  "tripEarlierAdded": "{count, plural, one{1 earlier trip added above} other{{count} earlier trips added above}}",
+  "liveUpcoming": "Live position available shortly before departure",
+  "liveEnded": "This trip has ended",
+  "liveUnavailable": "Live position not available for this trip",
+  "tripNoLongerOffered": "This trip is no longer offered. The list is updated."
 }

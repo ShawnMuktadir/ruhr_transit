@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/live_status.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_means.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_query.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_repository.dart';
@@ -54,7 +55,12 @@ class TripResultsCubit extends Cubit<TripResultsState> {
     if (isClosed) return;
     switch (result) {
       case Ok(value: final journeys):
-        emit(TripResultsLoaded(_unique(_withoutDeparted(journeys))));
+        emit(
+          TripResultsLoaded(
+            _unique(_withoutDeparted(journeys)),
+            fetchedAt: _now(),
+          ),
+        );
         await _fillUp();
       // A newer request replaced this one and will set the state.
       case Err(failure: CancelledFailure()):
@@ -62,6 +68,31 @@ class TripResultsCubit extends Cubit<TripResultsState> {
       case Err(:final failure):
         emit(TripResultsFailed(failure));
     }
+  }
+
+  /// Searches again when the user comes back to results that are outdated
+  /// ([isOutdated]), e.g. left open overnight: they would show yesterday's
+  /// journeys and delays as if current. A failed search is left to Retry.
+  Future<void> revisited() async {
+    if (state case TripResultsLoaded(
+      :final fetchedAt,
+    ) when isOutdated(fetchedAt, _now())) {
+      await load();
+    }
+  }
+
+  /// [journey] as it is now, for opening its details: itself while the
+  /// results are fresh, else the same journey from a new search. Null when
+  /// the new search no longer has it, e.g. because it has left.
+  Future<Journey?> current(Journey journey) async {
+    final loaded = state;
+    if (loaded is! TripResultsLoaded) return null;
+    if (!isOutdated(loaded.fetchedAt, _now())) return journey;
+    await load();
+    final fresh = state;
+    if (fresh is! TripResultsLoaded) return null;
+    final key = _key(journey);
+    return fresh.journeys.where((found) => _key(found) == key).firstOrNull;
   }
 
   /// Searches again an hour later (or, arriving by a time, earlier), after

@@ -671,6 +671,76 @@ void main() {
       });
     });
 
+    group('results left open', () {
+      test('are searched again on return once outdated', () async {
+        await cubit.load();
+        final asked = repository.queries.length;
+
+        now = now.add(const Duration(minutes: 4));
+        await cubit.revisited();
+        expect(repository.queries, hasLength(asked));
+
+        // The next morning.
+        now = now.add(const Duration(hours: 10));
+        await cubit.revisited();
+        expect(repository.queries.length, greaterThan(asked));
+        expect((cubit.state as TripResultsLoaded).fetchedAt, now);
+      });
+
+      test('a trip opens as it is while the results are fresh', () async {
+        await cubit.load();
+        final asked = repository.queries.length;
+
+        expect(await cubit.current(withWalk), same(withWalk));
+        expect(repository.queries, hasLength(asked));
+      });
+
+      test('a trip from outdated results opens from a new search', () async {
+        final live = Journey([
+          for (final leg in withWalk.legs)
+            if (leg case final TransitLeg ride)
+              TransitLeg(
+                line: ride.line,
+                direction: ride.direction,
+                origin: TripStop(
+                  name: ride.origin.name,
+                  plannedTime: ride.origin.plannedTime,
+                  estimatedTime: ride.origin.plannedTime.add(
+                    const Duration(minutes: 4),
+                  ),
+                ),
+                destination: ride.destination,
+              )
+            else
+              leg,
+        ]);
+        repository.replies = [
+          Ok([directS1, withWalk]),
+          const Ok([]),
+          Ok([directS1, live]),
+          const Ok([]),
+        ];
+        await cubit.load();
+        now = now.add(const Duration(minutes: 6));
+
+        expect(await cubit.current(withWalk), same(live));
+      });
+
+      test('a trip the new search no longer has gives nothing', () async {
+        repository.replies = [
+          Ok([directS1, withWalk]),
+          const Ok([]),
+          Ok([laterRe11]),
+          const Ok([]),
+        ];
+        await cubit.load();
+        // directS1 has left by now.
+        now = DateTime.utc(2026, 11, 2, 7, 25);
+
+        expect(await cubit.current(directS1), isNull);
+      });
+    });
+
     test('later trips the user asked for say when there are none', () async {
       repository.replies = [
         Ok([directS1]),

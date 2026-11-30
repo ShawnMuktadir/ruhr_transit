@@ -9,9 +9,11 @@ import 'package:ruhr_transit/core/error/failure_message.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
+import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
 import 'package:ruhr_transit/core/widgets/optional_provider.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
+import 'package:ruhr_transit/core/widgets/when_shown_again.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journey_button.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_means.dart';
@@ -60,7 +62,13 @@ class TripResultsView extends StatelessWidget {
         final cubit = context.read<TripResultsCubit>();
         if (cubit.state is TripResultsFailed) unawaited(cubit.load());
       },
-      child: Builder(builder: _build),
+      // Results left open, e.g. overnight, are searched again on return
+      // instead of showing old journeys and delays as current.
+      child: WhenShownAgain(
+        onShownAgain: () =>
+            unawaited(context.read<TripResultsCubit>().revisited()),
+        child: Builder(builder: _build),
+      ),
     );
     final means = context.maybeRead<ExcludedMeansCubit>();
     if (means == null) return page;
@@ -217,48 +225,66 @@ class _JourneyListState extends State<_JourneyList> {
     final earlier = state.journeys.sublist(0, state.earlierCount);
     final searched = state.journeys.sublist(state.earlierCount);
     final busy = state.isLoadingEarlier || state.isLoadingLater;
-    return CustomScrollView(
-      controller: _controller,
-      center: _center,
-      slivers: [
-        // Built from the center upwards: the first child is the lowest.
-        SliverList.list(
-          children: [
-            for (final journey in earlier.reversed)
-              _JourneyCard(journey, query: widget.query),
-            if (cubit.canLoadEarlier)
-              _MoreControl(
-                label: l10n.tripEarlier,
-                icon: Icons.expand_less,
-                isLoading: state.isLoadingEarlier,
-                // Asking again finds nothing new: time only moves on.
-                onPressed: busy || state.noEarlier ? null : _loadEarlier,
-                note: state.noEarlier ? l10n.tripNoEarlier : null,
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
-        SliverList.list(
-          key: _center,
-          children: [
-            for (final journey in searched)
-              _JourneyCard(journey, query: widget.query),
-            if (state.isLoadingLater)
+    final theme = Theme.of(context);
+    return RefreshIndicator(
+      onRefresh: cubit.load,
+      // Pulling down from the top of the earlier trips, not the center.
+      notificationPredicate: (notification) => notification.depth == 0,
+      child: CustomScrollView(
+        controller: _controller,
+        center: _center,
+        // Pull to refresh needs the list to scroll even when it is short.
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          // Built from the center upwards: the first child is the lowest.
+          SliverList.list(
+            children: [
+              for (final journey in earlier.reversed)
+                _JourneyCard(journey, query: widget.query),
+              if (cubit.canLoadEarlier)
+                _MoreControl(
+                  label: l10n.tripEarlier,
+                  icon: Icons.expand_less,
+                  isLoading: state.isLoadingEarlier,
+                  // Asking again finds nothing new: time only moves on.
+                  onPressed: busy || state.noEarlier ? null : _loadEarlier,
+                  note: state.noEarlier ? l10n.tripNoEarlier : null,
+                ),
               Padding(
-                padding: const EdgeInsets.all(16),
-                child: AppLoader(message: widget.wait),
-              )
-            else
-              _MoreControl(
-                label: l10n.tripLater,
-                icon: Icons.expand_more,
-                onPressed: busy ? null : cubit.loadLater,
-                note: state.noLater ? l10n.tripNoLater : null,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(
+                  l10n.departuresUpdatedAt(
+                    formatClockTime(context, state.fetchedAt),
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ],
+            ],
+          ),
+          SliverList.list(
+            key: _center,
+            children: [
+              for (final journey in searched)
+                _JourneyCard(journey, query: widget.query),
+              if (state.isLoadingLater)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: AppLoader(message: widget.wait),
+                )
+              else
+                _MoreControl(
+                  label: l10n.tripLater,
+                  icon: Icons.expand_more,
+                  onPressed: busy ? null : cubit.loadLater,
+                  note: state.noLater ? l10n.tripNoLater : null,
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -320,6 +346,26 @@ class _JourneyCard extends StatelessWidget {
   final Journey journey;
   final TripQuery query;
 
+  /// Opens the journey's details, from a new search when the results are
+  /// outdated, so its times and delays are current.
+  Future<void> _open(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final current = await context.read<TripResultsCubit>().current(journey);
+    if (current == null) {
+      messenger.showMessage(l10n.tripNoLongerOffered);
+      return;
+    }
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => JourneyDetailsPage(journey: current, query: query),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -337,12 +383,7 @@ class _JourneyCard extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  JourneyDetailsPage(journey: journey, query: query),
-            ),
-          ),
+          onTap: () => unawaited(_open(context)),
           onLongPress: () =>
               JourneyShareSheet.show(context, journey, query: query),
           child: Semantics(

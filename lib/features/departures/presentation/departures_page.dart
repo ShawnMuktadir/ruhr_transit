@@ -21,6 +21,7 @@ import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/core/widgets/translate.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/core/widgets/two_line_title.dart';
+import 'package:ruhr_transit/core/widgets/when_shown_again.dart';
 import 'package:ruhr_transit/features/departures/domain/departure.dart';
 import 'package:ruhr_transit/features/departures/domain/departure_repository.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_cubit.dart';
@@ -84,7 +85,12 @@ class DeparturesView extends StatelessWidget {
         case _:
       }
     },
-    child: _ReloadWhenBack(child: Builder(builder: _build)),
+    // Loads the board again when the user comes back to it after a while.
+    child: WhenShownAgain(
+      onShownAgain: () =>
+          unawaited(context.read<DeparturesCubit>().revisited()),
+      child: Builder(builder: _build),
+    ),
   );
 
   Widget _build(BuildContext context) {
@@ -181,52 +187,6 @@ class DeparturesView extends StatelessWidget {
       bottomNavigationBar: const DataAttribution(),
     );
   }
-}
-
-/// Loads the board again when the user comes back to it after a while: to
-/// the app, to its tab, or from a page opened on top of it. Hidden tabs and
-/// covered pages have their tickers off, which tells when it shows again.
-class _ReloadWhenBack extends StatefulWidget {
-  const _ReloadWhenBack({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_ReloadWhenBack> createState() => _ReloadWhenBackState();
-}
-
-class _ReloadWhenBackState extends State<_ReloadWhenBack> {
-  late final AppLifecycleListener _lifecycle;
-  bool _visible = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _lifecycle = AppLifecycleListener(
-      onResume: () {
-        if (_visible) _back();
-      },
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final visible = TickerMode.valuesOf(context).enabled;
-    if (visible && !_visible) _back();
-    _visible = visible;
-  }
-
-  void _back() => unawaited(context.read<DeparturesCubit>().revisited());
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 /// [board] with the departures to show, and how many cancelled ones are

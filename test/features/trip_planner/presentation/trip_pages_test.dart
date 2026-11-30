@@ -457,6 +457,55 @@ void main() {
       expect(find.text('Timetable only'), findsOneWidget);
     });
 
+    group('results left open', () {
+      testWidgets('say when they were fetched', (tester) async {
+        await pumpResults(tester);
+        // The list moves to its top one frame after it shows.
+        await tester.pump();
+
+        expect(
+          find.text('Updated ${localTime(DateTime.utc(2026, 11, 2, 7))}'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a trip that has left meanwhile does not open', (
+        tester,
+      ) async {
+        var now = DateTime.utc(2026, 11, 2, 7);
+        repository.replies = [
+          Ok([directS1, withWalk]),
+          const Ok([]),
+          Ok([laterRe11]),
+          const Ok([]),
+        ];
+        await tester.pumpWidget(
+          app(
+            BlocProvider(
+              create: (_) =>
+                  TripResultsCubit(repository, query, now: () => now)..load(),
+              child: const TripResultsView(query: query),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // S1 left at 07:17; the results are from 07:00.
+        now = DateTime.utc(2026, 11, 2, 7, 25);
+        await tester.tap(find.textContaining('S1', findRichText: true));
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.byType(JourneyDetailsPage), findsNothing);
+        expect(
+          find.text('This trip is no longer offered. The list is updated.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('RE11', findRichText: true), findsOneWidget);
+      });
+    });
+
     group('earlier trips', () {
       final half = TripQuery(
         from: bochumHbf,
@@ -809,6 +858,86 @@ void main() {
       );
 
       expect(find.text('2 stops in between'), findsOneWidget);
+      // Both rides of the journey get this answer.
+      expect(
+        find.text('Live position not available for this trip'),
+        findsNWidgets(2),
+      );
+    });
+
+    testWidgets('a run VRR cannot give says so instead of nothing', (
+      tester,
+    ) async {
+      await pumpAt(
+        tester,
+        at(7, 22),
+        runs: FakeVehicleRunRepository(const Err(ServerFailure())),
+      );
+
+      expect(find.text('2 stops in between'), findsOneWidget);
+      // Both rides of the journey get this answer.
+      expect(
+        find.text('Live position not available for this trip'),
+        findsNWidgets(2),
+      );
+    });
+
+    // The U35 leaves 07:21 and arrives 07:31.
+    group('outside the live window', () {
+      testWidgets('long before departure: says when, asks nothing', (
+        tester,
+      ) async {
+        final runs = FakeVehicleRunRepository();
+        await pumpAt(tester, at(5, 0), runs: runs);
+
+        expect(
+          find.text('Live position available shortly before departure'),
+          findsOneWidget,
+        );
+        expect(find.text('2 stops in between'), findsOneWidget);
+        expect(runs.keys, isEmpty);
+      });
+
+      testWidgets('long after arrival: has ended, asks nothing', (
+        tester,
+      ) async {
+        final runs = FakeVehicleRunRepository();
+        // The next day, as with results kept from yesterday.
+        await pumpAt(tester, DateTime.utc(2026, 11, 3, 7, 22), runs: runs);
+
+        expect(find.text('This trip has ended'), findsOneWidget);
+        expect(runs.keys, isEmpty);
+      });
+
+      testWidgets('becomes live while the page stays open', (tester) async {
+        tallScreen(tester);
+        final runs = FakeVehicleRunRepository();
+        var now = at(6, 50);
+        await tester.pumpWidget(
+          app(
+            JourneyDetailsPage(
+              journey: withWalk,
+              runs: () => runs,
+              now: () => now,
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(
+          find.text('Live position available shortly before departure'),
+          findsOneWidget,
+        );
+
+        now = at(6, 52);
+        await tester.pump(const Duration(seconds: 30));
+        await tester.pump();
+
+        expect(runs.keys, isNotEmpty);
+        expect(
+          find.text('Live position available shortly before departure'),
+          findsNothing,
+        );
+      });
     });
 
     testWidgets('asks for the run of the ride', (tester) async {

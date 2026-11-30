@@ -7,19 +7,22 @@ import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
+import 'package:ruhr_transit/core/widgets/now_builder.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/platform_chip.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/live_status.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_widgets.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/vehicle_run_cubit.dart';
 
-/// The stops of one ride. With the vehicle's whole run loaded: a timeline
-/// from its first to its last stop, showing where it is now. Until then,
-/// or if the run cannot be loaded: boarding and alighting stop with the
-/// stops in between on request.
+/// The stops of one ride. While the live position applies ([liveStatusOf])
+/// and the vehicle's whole run is loaded: a timeline from its first to its
+/// last stop, showing where it is now. Otherwise boarding and alighting
+/// stop with the stops in between on request, under a line saying why
+/// there is no position.
 class RideStops extends StatelessWidget {
   const RideStops(this.leg, {this.runs, this.now = DateTime.now, super.key});
 
@@ -34,20 +37,53 @@ class RideStops extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plain = _PlainStops(leg);
-    final key = leg.runKey;
     final runs = this.runs;
-    if (key == null || runs == null) return plain;
-    return BlocProvider(
-      create: (_) => VehicleRunCubit(runs(), key, now: now)..start(),
-      child: BlocBuilder<VehicleRunCubit, VehicleRunState>(
-        builder: (context, state) => OnReconnect(
-          // Back online: not waiting for the next refresh.
-          onReconnect: () => unawaited(context.read<VehicleRunCubit>().load()),
-          child: _ride(context, state, plain, key),
-        ),
-      ),
+    if (runs == null) return plain;
+    // Checked again every 30 seconds: a ride on screen moves from "upcoming"
+    // to "live" to "ended" while the page stays open.
+    return NowBuilder(
+      every: const Duration(seconds: 30),
+      now: now,
+      builder: (context, at) {
+        final l10n = AppLocalizations.of(context);
+        return switch ((liveStatusOf(leg, at), leg.runKey)) {
+          (LiveStatus.live, final key?) => BlocProvider(
+            create: (_) => VehicleRunCubit(runs(), key, now: now)..start(),
+            child: BlocBuilder<VehicleRunCubit, VehicleRunState>(
+              builder: (context, state) => OnReconnect(
+                // Back online: not waiting for the next refresh.
+                onReconnect: () =>
+                    unawaited(context.read<VehicleRunCubit>().load()),
+                child: _ride(context, state, plain, key),
+              ),
+            ),
+          ),
+          (LiveStatus.upcoming, _) => _withNote(
+            _LiveNote(Icons.schedule, l10n.liveUpcoming),
+            plain,
+          ),
+          (LiveStatus.ended, _) => _withNote(
+            _LiveNote(Icons.flag_outlined, l10n.liveEnded),
+            plain,
+          ),
+          _ => _withNote(_unavailable(context), plain),
+        };
+      },
     );
   }
+
+  static Widget _unavailable(BuildContext context) => _LiveNote(
+    Icons.location_off_outlined,
+    AppLocalizations.of(context).liveUnavailable,
+  );
+
+  static Widget _withNote(Widget note, Widget plain) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(padding: const EdgeInsets.only(bottom: 8), child: note),
+      plain,
+    ],
+  );
 
   Widget _ride(
     BuildContext context,
@@ -55,21 +91,22 @@ class RideStops extends StatelessWidget {
     Widget plain,
     RunKey key,
   ) {
-    if (state case VehicleRunFailed(
-      failure: NetworkFailure() || TimeoutFailure(),
-    )) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _OfflineNote(AppLocalizations.of(context).runPausedNoData),
+    switch (state) {
+      case VehicleRunFailed(failure: NetworkFailure() || TimeoutFailure()):
+        return _withNote(
+          _LiveNote(
+            Icons.cloud_off_outlined,
+            AppLocalizations.of(context).runPausedNoData,
           ),
           plain,
-        ],
-      );
+        );
+      case VehicleRunFailed():
+        return _withNote(_unavailable(context), plain);
+      case VehicleRunLoading():
+        return plain;
+      case VehicleRunLoaded():
+        break;
     }
-    if (state is! VehicleRunLoaded) return plain;
     final run = state.run;
     final board = run.indexOf(
       leg.originId?.id ?? key.stopId,
@@ -82,7 +119,7 @@ class RideStops extends StatelessWidget {
     // A run that does not contain the ride as expected is not shown
     // rather than shown wrong.
     if (board == null || alight == null || board >= alight) {
-      return plain;
+      return _withNote(_unavailable(context), plain);
     }
     return RunTimeline(
       run: run,
@@ -96,10 +133,12 @@ class RideStops extends StatelessWidget {
   }
 }
 
-/// Says that the vehicle's position cannot be updated right now.
-class _OfflineNote extends StatelessWidget {
-  const _OfflineNote(this.text);
+/// Says why the vehicle's position is not shown, e.g. offline or too
+/// early.
+class _LiveNote extends StatelessWidget {
+  const _LiveNote(this.icon, this.text);
 
+  final IconData icon;
   final String text;
 
   @override
@@ -108,11 +147,7 @@ class _OfflineNote extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          Icons.cloud_off_outlined,
-          size: 20,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
+        Icon(icon, size: 20, color: theme.colorScheme.onSurfaceVariant),
         const SizedBox(width: 8),
         Expanded(child: Text(text, style: theme.textTheme.bodySmall)),
       ],

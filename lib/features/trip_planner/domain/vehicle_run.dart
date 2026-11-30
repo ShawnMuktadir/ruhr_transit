@@ -129,11 +129,20 @@ class VehicleRun {
 
   /// The index of the stop with [stopId], or failing that of the first stop
   /// at the same station [parentId]; null if the run does not stop there.
+  ///
+  /// Where VRR has no platform, the trip names the station itself
+  /// (`de:05911:5194`, its parent then being the town) while the run names
+  /// a stop point of it (`20005194|0|5`, parent `de:05911:5194`): seen for
+  /// the RE1 at 05:03 from Bochum Hbf, 2026-11-30. So [stopId] also
+  /// matches a run stop of that station.
   int? indexOf(String stopId, {String? parentId}) {
     final exact = stops.indexWhere((stop) => stop.id == stopId);
     if (exact >= 0) return exact;
-    if (parentId == null) return null;
-    final station = stops.indexWhere((stop) => stop.parentId == parentId);
+    final station = stops.indexWhere(
+      (stop) =>
+          stop.parentId != null &&
+          (stop.parentId == parentId || stop.parentId == stopId),
+    );
     return station >= 0 ? station : null;
   }
 

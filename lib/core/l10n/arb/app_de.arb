@@ -186,7 +186,7 @@
   },
   "departuresUpdatedAt": "Stand: {time}",
   "@departuresUpdatedAt": {
-    "description": "Above the departure board: when it was fetched.",
+    "description": "Above the departure board and the trip results: when they were fetched.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -1644,5 +1644,21 @@
         "type": "int"
       }
     }
+  },
+  "liveUpcoming": "Live-Position kurz vor der Abfahrt verfügbar",
+  "@liveUpcoming": {
+    "description": "In trip details above a ride that starts more than 30 minutes from now: the vehicle position is not shown yet."
+  },
+  "liveEnded": "Diese Fahrt ist beendet",
+  "@liveEnded": {
+    "description": "In trip details above a ride that arrived more than 10 minutes ago."
+  },
+  "liveUnavailable": "Live-Position für diese Fahrt nicht verfügbar",
+  "@liveUnavailable": {
+    "description": "In trip details above a ride whose vehicle run VRR does not provide or that could not be matched."
+  },
+  "tripNoLongerOffered": "Diese Verbindung wird nicht mehr angeboten. Die Liste ist aktualisiert.",
+  "@tripNoLongerOffered": {
+    "description": "Message after tapping a trip from outdated results when the new search no longer has it (for example, it has left)."
   }
 }

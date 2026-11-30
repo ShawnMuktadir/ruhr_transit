@@ -300,5 +300,9 @@
   "tripEarlier": "Viajes anteriores",
   "tripNoEarlier": "No se encontraron viajes anteriores",
   "tripNoLater": "No se encontraron viajes posteriores",
-  "tripEarlierAdded": "{count, plural, one{1 viaje anterior añadido arriba} other{{count} viajes anteriores añadidos arriba}}"
+  "tripEarlierAdded": "{count, plural, one{1 viaje anterior añadido arriba} other{{count} viajes anteriores añadidos arriba}}",
+  "liveUpcoming": "Posición en directo disponible poco antes de la salida",
+  "liveEnded": "Este viaje ha terminado",
+  "liveUnavailable": "Posición en directo no disponible para este viaje",
+  "tripNoLongerOffered": "Este viaje ya no se ofrece. La lista está actualizada."
 }

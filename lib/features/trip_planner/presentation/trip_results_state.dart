@@ -14,6 +14,7 @@ final class TripResultsLoading extends TripResultsState {
 final class TripResultsLoaded extends TripResultsState {
   const TripResultsLoaded(
     this.journeys, {
+    required this.fetchedAt,
     this.earlierCount = 0,
     this.isLoadingEarlier = false,
     this.earlierFailure,
@@ -25,6 +26,10 @@ final class TripResultsLoaded extends TripResultsState {
 
   /// By departure, earliest first.
   final List<Journey> journeys;
+
+  /// When the search ran; earlier and later trips do not change it, as the
+  /// journeys first shown keep their age.
+  final DateTime fetchedAt;
 
   /// How many of [journeys], from the start, came from "earlier trips". The
   /// list grows upwards by these, so what the user looks at stays in place.
@@ -61,6 +66,7 @@ final class TripResultsLoaded extends TripResultsState {
     bool? noLater,
   }) => TripResultsLoaded(
     journeys ?? this.journeys,
+    fetchedAt: fetchedAt,
     earlierCount: earlierCount ?? this.earlierCount,
     isLoadingEarlier: isLoadingEarlier,
     earlierFailure: earlierFailure,

@@ -300,5 +300,9 @@
   "tripEarlier": "Önceki seferler",
   "tripNoEarlier": "Önceki sefer bulunamadı",
   "tripNoLater": "Sonraki sefer bulunamadı",
-  "tripEarlierAdded": "{count, plural, other{{count} önceki sefer yukarıya eklendi}}"
+  "tripEarlierAdded": "{count, plural, other{{count} önceki sefer yukarıya eklendi}}",
+  "liveUpcoming": "Canlı konum kalkıştan kısa süre önce görünür",
+  "liveEnded": "Bu sefer sona erdi",
+  "liveUnavailable": "Bu sefer için canlı konum yok",
+  "tripNoLongerOffered": "Bu sefer artık sunulmuyor. Liste güncellendi."
 }
