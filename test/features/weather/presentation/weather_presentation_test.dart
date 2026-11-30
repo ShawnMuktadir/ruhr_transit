@@ -268,8 +268,8 @@ void main() {
       expect(find.byIcon(Icons.cloud_outlined), findsOneWidget);
       expect(
         find.text(
-          'Rain from ${localTime(cloudyWithRain.precipitation!.startsAt)} '
-          '– take an umbrella',
+          'Rain from ${localTime(cloudyWithRain.precipitation!.startsAt)}'
+          ': take an umbrella',
         ),
         findsOneWidget,
       );
@@ -294,23 +294,23 @@ void main() {
 
       // Not "-0 °C".
       expect(find.text('0 °C · Schnee'), findsOneWidget);
-      expect(find.text('Es schneit – warm anziehen'), findsOneWidget);
+      expect(find.text('Es schneit: warm anziehen'), findsOneWidget);
     });
 
     testWidgets('asks for the location on tap', (tester) async {
       final semantics = tester.ensureSemantics();
       await pump(tester);
 
-      expect(find.text('Weather not available – allow location'), findsOne);
+      expect(find.text('Weather not available: allow location'), findsOne);
       expect(find.textContaining('Deutscher Wetterdienst'), findsNothing);
       expect(
         tester.getSemantics(
-          find.text('Weather not available – allow location'),
+          find.text('Weather not available: allow location'),
         ),
         isSemantics(isButton: true, hasTapAction: true),
       );
 
-      await tester.tap(find.text('Weather not available – allow location'));
+      await tester.tap(find.text('Weather not available: allow location'));
       await tester.pump();
       await tester.pump();
 
@@ -325,7 +325,7 @@ void main() {
         ..result = const LocationOff();
       final weatherCubit = await pump(tester);
       expect(
-        find.text('Weather not available – turn on location services'),
+        find.text('Weather not available: turn on location services'),
         findsOneWidget,
       );
 
@@ -333,7 +333,7 @@ void main() {
       weather.reply = const Err(NetworkFailure());
       await weatherCubit.load();
       await tester.pump();
-      expect(find.text('Weather offline – tap to retry'), findsOneWidget);
+      expect(find.text('Weather offline: tap to retry'), findsOneWidget);
       expect(find.byIcon(Icons.cloud_off_outlined), findsOneWidget);
     });
 
@@ -344,7 +344,7 @@ void main() {
       final weatherCubit = await pump(tester);
       await weatherCubit.tap();
       await tester.pump();
-      await tester.tap(find.text('Weather not available – allow location'));
+      await tester.tap(find.text('Weather not available: allow location'));
       await tester.pump();
       expect(location.appSettingsOpened, 1);
 

@@ -194,7 +194,7 @@
       }
     }
   },
-  "departuresOutdated": "Nicht aktualisiert – Stand: {time}",
+  "departuresOutdated": "Nicht aktualisiert, Stand: {time}",
   "@departuresOutdated": {
     "description": "Above the departure board when loading failed and an older board is shown.",
     "placeholders": {
@@ -436,10 +436,6 @@
   "@tripShortChange": {
     "description": "Warning when less than 3 minutes are left after walking."
   },
-  "tripDetailsTitle": "Verbindungsdetails",
-  "@tripDetailsTitle": {
-    "description": "Title of the journey details page."
-  },
   "tripDirection": "Richtung {direction}",
   "@tripDirection": {
     "description": "Direction of a line.",
@@ -472,7 +468,7 @@
   "@tripWalkLabel": {
     "description": "A walk in the list of lines read by screen readers."
   },
-  "onboardingDescription": "Abfahrten in Echtzeit, Verbindungen und Haltestellen in der Nähe – für Bus und Bahn im VRR.",
+  "onboardingDescription": "Abfahrten in Echtzeit, Verbindungen und Haltestellen in der Nähe, für Bus und Bahn im VRR.",
   "@onboardingDescription": {
     "description": "One-line description on the welcome screen, shown on first launch."
   },
@@ -1100,11 +1096,11 @@
       }
     }
   },
-  "weatherRainNow": "Es regnet – Schirm nicht vergessen",
+  "weatherRainNow": "Es regnet: Schirm nicht vergessen",
   "@weatherRainNow": {
     "description": "Hint below the weather when it rains now."
   },
-  "weatherRainFrom": "Regen ab {time} – Schirm einpacken",
+  "weatherRainFrom": "Regen ab {time}: Schirm einpacken",
   "@weatherRainFrom": {
     "description": "Hint below the weather when rain is forecast within 6 hours.",
     "placeholders": {
@@ -1114,11 +1110,11 @@
       }
     }
   },
-  "weatherSnowNow": "Es schneit – warm anziehen",
+  "weatherSnowNow": "Es schneit: warm anziehen",
   "@weatherSnowNow": {
     "description": "Hint below the weather when it snows now."
   },
-  "weatherSnowFrom": "Schnee ab {time} – warm anziehen",
+  "weatherSnowFrom": "Schnee ab {time}: warm anziehen",
   "@weatherSnowFrom": {
     "description": "Hint below the weather when snow is forecast within 6 hours.",
     "placeholders": {
@@ -1132,15 +1128,15 @@
   "@weatherLoading": {
     "description": "Weather chip while loading."
   },
-  "weatherNeedsLocation": "Wetter nicht verfügbar – Standort aktivieren",
+  "weatherNeedsLocation": "Wetter nicht verfügbar: Standort aktivieren",
   "@weatherNeedsLocation": {
     "description": "Weather chip without location permission; tapping asks for it."
   },
-  "weatherLocationOff": "Wetter nicht verfügbar – Standortdienste einschalten",
+  "weatherLocationOff": "Wetter nicht verfügbar: Standortdienste einschalten",
   "@weatherLocationOff": {
     "description": "Weather chip when location is off on the phone; tapping opens the location settings."
   },
-  "weatherOffline": "Wetter offline – zum Wiederholen tippen",
+  "weatherOffline": "Wetter offline: zum Wiederholen tippen",
   "@weatherOffline": {
     "description": "Weather chip without internet connection."
   },
@@ -1148,11 +1144,11 @@
   "@weatherNotHere": {
     "description": "Weather chip outside Germany."
   },
-  "weatherNoPosition": "Standort nicht gefunden – zum Wiederholen tippen",
+  "weatherNoPosition": "Standort nicht gefunden: zum Wiederholen tippen",
   "@weatherNoPosition": {
     "description": "Weather chip when no position arrived in time."
   },
-  "weatherFailed": "Wetter gerade nicht verfügbar – zum Wiederholen tippen",
+  "weatherFailed": "Wetter gerade nicht verfügbar: zum Wiederholen tippen",
   "@weatherFailed": {
     "description": "Weather chip after another error."
   },

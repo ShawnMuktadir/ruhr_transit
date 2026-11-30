@@ -75,7 +75,6 @@
   "tripWalkDistance": "سيرًا {minutes} د ({meters} م)",
   "tripChange": "{minutes} د للتبديل",
   "tripShortChange": "تبديل قصير",
-  "tripDetailsTitle": "تفاصيل الرحلة",
   "tripDirection": "باتجاه {direction}",
   "tripSummary": "المغادرة {departure}، الوصول {arrival}، {details}",
   "tripWalkLabel": "سيرًا",

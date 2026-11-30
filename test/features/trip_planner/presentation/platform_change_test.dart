@@ -227,6 +227,25 @@ void main() {
       );
       expect(find.text('Platform not announced yet'), findsNWidgets(2));
     });
+
+    testWidgets('is marked in a shared trip too', (tester) async {
+      late String text;
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) {
+              text = journeyShareText(context, replacement, query: _query);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+
+      expect(
+        text,
+        contains('Train RE1 → Hamm (Westf) Hbf, Changed run, Bochum Hbf'),
+      );
+    });
   });
 
   testWidgets('a shared trip names the old platform too', (tester) async {

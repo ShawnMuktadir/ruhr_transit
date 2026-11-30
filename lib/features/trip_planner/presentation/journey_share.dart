@@ -63,11 +63,20 @@ String journeyShareText(
     '',
     for (final leg in journey.legs)
       switch (leg) {
-        TransitLeg(:final mode, :final line, :final direction, :final origin) =>
+        TransitLeg(
+          :final mode,
+          :final line,
+          :final direction,
+          :final origin,
+          :final isChangedRun,
+        ) =>
           [
             '${clock(origin)}  '
                 '${mode == null ? '' : '${transportModeLabel(l10n, mode)} '}'
                 '$line → $direction',
+            // As in the app: a replacement train must not pass for the
+            // regular one.
+            if (isChangedRun) l10n.changedRun,
             origin.name,
             ?platformText(
               l10n,

@@ -75,7 +75,6 @@
   "tripWalkDistance": "A pie {minutes} min ({meters} m)",
   "tripChange": "{minutes} min para el transbordo",
   "tripShortChange": "Transbordo corto",
-  "tripDetailsTitle": "Detalles del viaje",
   "tripDirection": "dirección {direction}",
   "tripSummary": "Sale {departure}, llega {arrival}, {details}",
   "tripWalkLabel": "a pie",

@@ -20,10 +20,12 @@ texts (see [Release](#release)).
 
 **Trips**
 - From and to stops, addresses and places: leave now, depart at or arrive by a
-  time
+  time, with earlier and later trips
+- Results left open are searched again when you come back after 5 minutes
 - Start from your current location
 - Walks with directions, lifts and stairs, and the time to change between rides
-- Where your train is now, along its run
+- Where your train is now, along its run, from 30 minutes before departure
+  until 10 minutes after arrival
 - Notices and disruptions, the important ones first
 - Trips on a map
 
@@ -161,6 +163,9 @@ built into the website in `docs/`; see
 - The timetable service has not shown cancelled legs in trip responses so far,
   so the trip planner does not mark them. The departure board does.
 - Some long-distance trains arrive with no line name, and show as "Zug".
+- Platforms come only from VRR. For some trains, often replacement trains or
+  ones starting their run, it has none; the app then says "Platform not
+  announced yet" instead of guessing. VRR does not say whether one will come.
 - Weather and maps cover Germany only.
 - On iPhone, reminders come at the time known when they were set (iOS lets no
   app check the delay in the background), and there is no home-screen widget
