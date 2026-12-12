@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:ruhr_transit/core/domain/geo_point.dart';
+import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/base_map.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/live_status.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/ride_progress.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/vehicle_run_cubit.dart';
 
@@ -25,8 +27,9 @@ bool hasMap(Journey journey) =>
 
 /// The trip on a map, the "Map" tab of trip details: rides in their
 /// mode's colour, walks dotted, markers at the start, the changes and the
-/// destination, and the vehicles where their runs are known.
-class TripMap extends StatelessWidget {
+/// destination. While a ride is live, its vehicle is shown on the ride's
+/// path, and the part of the path it has covered is drawn grey.
+class TripMap extends StatefulWidget {
   const TripMap({
     required this.journey,
     this.runs,
@@ -46,28 +49,99 @@ class TripMap extends StatelessWidget {
   final bool showVehicles;
 
   @override
+  State<TripMap> createState() => _TripMapState();
+}
+
+class _TripMapState extends State<TripMap> {
+  /// The runs of the rides that are live, by ride.
+  final _runs = Map<TransitLeg, VehicleRunCubit>.identity();
+
+  /// Between the runs' 30-second refreshes the vehicles still move on.
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncRuns();
+  }
+
+  @override
+  void didUpdateWidget(TripMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncRuns();
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    for (final cubit in _runs.values) {
+      unawaited(cubit.close());
+    }
+    super.dispose();
+  }
+
+  /// Loads the run of every ride that is live now, the same rule as in
+  /// trip details, and stops the others.
+  void _syncRuns() {
+    final runs = widget.runs;
+    final live = {
+      if (runs != null && widget.showVehicles)
+        for (final ride in widget.journey.legs.whereType<TransitLeg>())
+          if (liveStatusOf(ride, widget.now()) == LiveStatus.live) ride,
+    };
+    _runs.removeWhere((ride, cubit) {
+      if (live.any((r) => identical(r, ride))) return false;
+      unawaited(cubit.close());
+      return true;
+    });
+    for (final ride in live) {
+      if (_runs.containsKey(ride) || runs == null) continue;
+      _runs[ride] = VehicleRunCubit(runs(), ride.runKey!, now: widget.now)
+        ..start();
+    }
+    if (_runs.isEmpty) {
+      _tick?.cancel();
+      _tick = null;
+    } else {
+      _tick ??= Timer.periodic(
+        const Duration(seconds: 5),
+        (_) => setState(() {}),
+      );
+    }
+  }
+
+  /// Where the ride's vehicle is on the ride's path, and where on the
+  /// map: on the path while it is on the ride's part of its run, else on
+  /// the straight line between its stops.
+  ({PathSplit? split, GeoPoint? vehicle}) _progress(
+    TransitLeg ride,
+    VehicleRunState state,
+  ) {
+    if (state is! VehicleRunLoaded) return (split: null, vehicle: null);
+    // Paused without a connection, like in the trip details.
+    final at = state.isPaused ? state.now : widget.now();
+    final run = state.run;
+    final on = rideOnRun(ride, run);
+    final split = on == null ? null : splitRidePath(legLine(ride), run, on, at);
+    return (split: split, vehicle: split?.vehicle ?? run.pointAt(at));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final brightness = theme.brightness;
-    final legs = journey.legs;
+    final legs = widget.journey.legs;
     final rides = legs.whereType<TransitLeg>().toList();
     final points = [for (final leg in legs) ...legLine(leg)];
+    final colors = _LineColors(theme);
 
     final lines = [
       for (final leg in legs)
         if (legLine(leg) case final line when line.length >= 2)
           switch (leg) {
-            TransitLeg(:final mode) => Polyline(
-              points: [for (final p in line) toLatLng(p)],
-              strokeWidth: 5,
-              color: switch (mode) {
-                final mode? => modeAccent(mode, brightness),
-                null => theme.colorScheme.outline,
-              },
-              borderStrokeWidth: 1.5,
-              borderColor: theme.colorScheme.surface,
-            ),
+            // Live rides are drawn with their run, below.
+            TransitLeg() when _runs.containsKey(leg) => null,
+            TransitLeg(:final mode) => colors.ride(line, mode),
             WalkLeg() => Polyline(
               points: [for (final p in line) toLatLng(p)],
               strokeWidth: 4,
@@ -75,7 +149,7 @@ class TripMap extends StatelessWidget {
               pattern: const StrokePattern.dotted(),
             ),
           },
-    ];
+    ].nonNulls.toList();
 
     // Start, every change between two rides, destination.
     final stops = <(GeoPoint, IconData, String)>[
@@ -111,6 +185,27 @@ class TripMap extends StatelessWidget {
         children: [
           BaseMap.tiles(context),
           PolylineLayer(polylines: lines),
+          for (final MapEntry(key: ride, value: cubit) in _runs.entries)
+            BlocBuilder<VehicleRunCubit, VehicleRunState>(
+              bloc: cubit,
+              builder: (context, state) {
+                final line = legLine(ride);
+                if (line.length < 2) return const SizedBox.shrink();
+                final split = _progress(ride, state).split;
+                return PolylineLayer(
+                  polylines: [
+                    if (split == null)
+                      colors.ride(line, ride.mode)
+                    else ...[
+                      if (split.covered.length >= 2)
+                        colors.covered(split.covered),
+                      if (split.ahead.length >= 2)
+                        colors.ride(split.ahead, ride.mode),
+                    ],
+                  ],
+                );
+              },
+            ),
           MarkerLayer(
             markers: [
               for (final (point, icon, label) in stops)
@@ -122,22 +217,48 @@ class TripMap extends StatelessWidget {
                 ),
             ],
           ),
-          if (runs case final runs? when showVehicles)
-            for (final ride in rides)
-              // The same rule as in trip details: no marker for a ride
-              // long before or after its time.
-              if (ride.runKey case final key?
-                  when liveStatusOf(ride, now()) == LiveStatus.live)
-                BlocProvider(
-                  create: (_) =>
-                      VehicleRunCubit(runs(), key, now: now)..start(),
-                  child: _VehicleMarker(ride, now: now),
-                ),
-          BaseMap.credit(context, now()),
+          // Above the stops, so a vehicle at a change is seen.
+          for (final MapEntry(key: ride, value: cubit) in _runs.entries)
+            BlocBuilder<VehicleRunCubit, VehicleRunState>(
+              bloc: cubit,
+              builder: (context, state) =>
+                  switch (_progress(ride, state).vehicle) {
+                    final point? => _VehicleMarker(ride, point: point),
+                    null => const SizedBox.shrink(),
+                  },
+            ),
+          BaseMap.credit(context, widget.now()),
         ],
       ),
     );
   }
+}
+
+/// How the rides are drawn: in their mode's colour, the part already
+/// covered grey.
+class _LineColors {
+  const _LineColors(this.theme);
+
+  final ThemeData theme;
+
+  Polyline<Object> ride(List<GeoPoint> line, TransportMode? mode) => Polyline(
+    points: [for (final p in line) toLatLng(p)],
+    strokeWidth: 5,
+    color: switch (mode) {
+      final mode? => modeAccent(mode, theme.brightness),
+      null => theme.colorScheme.outline,
+    },
+    borderStrokeWidth: 1.5,
+    borderColor: theme.colorScheme.surface,
+  );
+
+  Polyline<Object> covered(List<GeoPoint> line) => Polyline(
+    points: [for (final p in line) toLatLng(p)],
+    strokeWidth: 5,
+    color: theme.colorScheme.outline,
+    borderStrokeWidth: 1.5,
+    borderColor: theme.colorScheme.surface,
+  );
 }
 
 class _StopMarker extends StatelessWidget {
@@ -164,49 +285,18 @@ class _StopMarker extends StatelessWidget {
   }
 }
 
-/// The ride's vehicle, estimated between two stops from the run's times;
-/// moves with the run's refresh. Nothing before its start or after its end.
-class _VehicleMarker extends StatefulWidget {
-  const _VehicleMarker(this.ride, {required this.now});
+/// The ride's vehicle at [point], estimated from the run's times.
+class _VehicleMarker extends StatelessWidget {
+  const _VehicleMarker(this.ride, {required this.point});
 
   final TransitLeg ride;
-  final DateTime Function() now;
-
-  @override
-  State<_VehicleMarker> createState() => _VehicleMarkerState();
-}
-
-class _VehicleMarkerState extends State<_VehicleMarker> {
-  /// Between the run's 30-second refreshes the dot still moves on.
-  late final Timer _tick;
-
-  @override
-  void initState() {
-    super.initState();
-    _tick = Timer.periodic(const Duration(seconds: 5), (_) => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _tick.cancel();
-    super.dispose();
-  }
+  final GeoPoint point;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final state = context.watch<VehicleRunCubit>().state;
-    final point = switch (state) {
-      // Paused without a connection, like in the trip details.
-      VehicleRunLoaded(:final run, isPaused: true, :final now) => run.pointAt(
-        now,
-      ),
-      VehicleRunLoaded(:final run) => run.pointAt(widget.now()),
-      _ => null,
-    };
-    if (point == null) return const SizedBox.shrink();
-    final mode = widget.ride.mode;
+    final mode = ride.mode;
     final color = switch (mode) {
       final mode? => modeAccent(mode, theme.brightness),
       null => theme.colorScheme.outline,
@@ -218,7 +308,7 @@ class _VehicleMarkerState extends State<_VehicleMarker> {
           width: 34,
           height: 34,
           child: Tooltip(
-            message: l10n.mapVehicle(widget.ride.line),
+            message: l10n.mapVehicle(ride.line),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: color,

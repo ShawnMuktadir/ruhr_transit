@@ -13,6 +13,7 @@ import 'package:ruhr_transit/core/widgets/platform_chip.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/live_status.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/ride_progress.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_widgets.dart';
@@ -108,23 +109,14 @@ class RideStops extends StatelessWidget {
         break;
     }
     final run = state.run;
-    final board = run.indexOf(
-      leg.originId?.id ?? key.stopId,
-      parentId: leg.originId?.parentId,
-    );
-    final alight = switch (leg.destinationId) {
-      final ref? => run.indexOf(ref.id, parentId: ref.parentId),
-      null => null,
-    };
     // A run that does not contain the ride as expected is not shown
     // rather than shown wrong.
-    if (board == null || alight == null || board >= alight) {
-      return _withNote(_unavailable(context), plain);
-    }
+    final on = rideOnRun(leg, run);
+    if (on == null) return _withNote(_unavailable(context), plain);
     return RunTimeline(
       run: run,
-      board: board,
-      alight: alight,
+      board: on.board,
+      alight: on.alight,
       position: state.position,
       now: state.now,
       mode: leg.mode,

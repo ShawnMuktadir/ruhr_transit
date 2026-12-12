@@ -112,6 +112,61 @@ void main() {
       );
     });
 
+    testWidgets('a live ride is drawn grey as far as its vehicle has come, '
+        'with the vehicle on the path', (tester) async {
+      final ride = recorded.legs.first as TransitLeg;
+      final start = ride.origin.plannedTime;
+      // The ride's own stops, so the run contains it.
+      final run = VehicleRun([
+        RunStop(
+          id: ride.originId!.id,
+          name: 'A',
+          departurePlanned: start,
+          position: ride.path.first,
+        ),
+        RunStop(
+          id: ride.destinationId!.id,
+          name: 'B',
+          arrivalPlanned: start.add(const Duration(minutes: 10)),
+          position: ride.path.last,
+        ),
+      ]);
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: TripMap(
+              journey: recorded,
+              runs: () => FakeVehicleRunRepository(Ok(run)),
+              now: () => start.add(const Duration(minutes: 5)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      final outline = Theme.of(
+        tester.element(find.byType(FlutterMap)),
+      ).colorScheme.outline;
+      // The U35's layer; the bus after the walk is live too, but the
+      // run does not contain it, so it is drawn whole.
+      final live = tester
+          .widgetList<PolylineLayer>(find.byType(PolylineLayer))
+          .map((layer) => layer.polylines)
+          .singleWhere((lines) => lines.length == 2);
+      final (covered, ahead) = (live[0], live[1]);
+      expect(covered.color, outline);
+      expect(ahead.color, isNot(outline));
+      // Both halves of the 146 points, meeting at the vehicle.
+      expect(covered.points.length + ahead.points.length, greaterThan(146));
+      expect(covered.points.last, ahead.points.first);
+      final markers = tester
+          .widgetList<MarkerLayer>(find.byType(MarkerLayer))
+          .expand((layer) => layer.markers)
+          .map((marker) => marker.point);
+      expect(markers, contains(ahead.points.first));
+    });
+
     testWidgets('trip details have a map tab only when there is something '
         'to draw', (tester) async {
       await tester.pumpWidget(
