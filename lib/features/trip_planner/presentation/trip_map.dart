@@ -23,14 +23,15 @@ List<GeoPoint> legLine(Leg leg) => leg.path.length >= 2
 bool hasMap(Journey journey) =>
     journey.legs.any((leg) => legLine(leg).length >= 2);
 
-/// The trip on a map: rides in their mode's colour, walks dotted, markers
-/// at the start, the changes and the destination, and the vehicles where
-/// their runs are known.
-class TripMapPage extends StatelessWidget {
-  const TripMapPage({
+/// The trip on a map, the "Map" tab of trip details: rides in their
+/// mode's colour, walks dotted, markers at the start, the changes and the
+/// destination, and the vehicles where their runs are known.
+class TripMap extends StatelessWidget {
+  const TripMap({
     required this.journey,
     this.runs,
     this.now = DateTime.now,
+    this.showVehicles = true,
     super.key,
   });
 
@@ -39,6 +40,10 @@ class TripMapPage extends StatelessWidget {
   /// One repository per ride for its vehicle; null shows no vehicles.
   final VehicleRunRepository Function()? runs;
   final DateTime Function() now;
+
+  /// False while the tab is not shown: the map keeps where it was zoomed
+  /// to, but asks VRR for no runs.
+  final bool showVehicles;
 
   @override
   Widget build(BuildContext context) {
@@ -83,56 +88,53 @@ class TripMapPage extends StatelessWidget {
         (p, Icons.place, l10n.mapDestination),
     ];
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.mapTitle)),
-      body: Semantics(
-        // The map is for looking; the details list is the accessible view.
-        label: l10n.mapTripSummary(
-          legs.first.origin.name,
-          legs.last.destination.name,
-          rides.length,
-        ),
-        excludeSemantics: true,
-        child: FlutterMap(
-          options: MapOptions(
-            initialCameraFit: CameraFit.coordinates(
-              coordinates: [for (final p in points) toLatLng(p)],
-              padding: const EdgeInsets.all(48),
-              maxZoom: 17,
-            ),
-            maxZoom: BaseMap.maxZoom,
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-            ),
+    return Semantics(
+      // The map is for looking; the details list is the accessible view.
+      label: l10n.mapTripSummary(
+        legs.first.origin.name,
+        legs.last.destination.name,
+        rides.length,
+      ),
+      excludeSemantics: true,
+      child: FlutterMap(
+        options: MapOptions(
+          initialCameraFit: CameraFit.coordinates(
+            coordinates: [for (final p in points) toLatLng(p)],
+            padding: const EdgeInsets.all(48),
+            maxZoom: 17,
           ),
-          children: [
-            BaseMap.tiles(context),
-            PolylineLayer(polylines: lines),
-            MarkerLayer(
-              markers: [
-                for (final (point, icon, label) in stops)
-                  Marker(
-                    point: toLatLng(point),
-                    width: 36,
-                    height: 36,
-                    child: _StopMarker(icon: icon, label: label),
-                  ),
-              ],
-            ),
-            if (runs case final runs?)
-              for (final ride in rides)
-                // The same rule as in trip details: no marker for a ride
-                // long before or after its time.
-                if (ride.runKey case final key?
-                    when liveStatusOf(ride, now()) == LiveStatus.live)
-                  BlocProvider(
-                    create: (_) =>
-                        VehicleRunCubit(runs(), key, now: now)..start(),
-                    child: _VehicleMarker(ride, now: now),
-                  ),
-            BaseMap.credit(context, now()),
-          ],
+          maxZoom: BaseMap.maxZoom,
+          interactionOptions: const InteractionOptions(
+            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+          ),
         ),
+        children: [
+          BaseMap.tiles(context),
+          PolylineLayer(polylines: lines),
+          MarkerLayer(
+            markers: [
+              for (final (point, icon, label) in stops)
+                Marker(
+                  point: toLatLng(point),
+                  width: 36,
+                  height: 36,
+                  child: _StopMarker(icon: icon, label: label),
+                ),
+            ],
+          ),
+          if (runs case final runs? when showVehicles)
+            for (final ride in rides)
+              // The same rule as in trip details: no marker for a ride
+              // long before or after its time.
+              if (ride.runKey case final key?
+                  when liveStatusOf(ride, now()) == LiveStatus.live)
+                BlocProvider(
+                  create: (_) =>
+                      VehicleRunCubit(runs(), key, now: now)..start(),
+                  child: _VehicleMarker(ride, now: now),
+                ),
+          BaseMap.credit(context, now()),
+        ],
       ),
     );
   }

@@ -245,7 +245,7 @@
   "departuresCancelledHidden": "{count, plural, one{{count} скасоване відправлення приховано} few{{count} скасовані відправлення приховано} many{{count} скасованих відправлень приховано} other{{count} скасованого відправлення приховано}}",
   "translate": "Перекласти",
   "translateFailed": "Не вдалося відкрити переклад.",
-  "mapShowTrip": "Показати на карті",
+  "tripTabDetails": "Деталі",
   "mapTitle": "Карта",
   "mapTripSummary": "Карта поїздки з {from} до {to}, {rides, plural, one{{rides} поїздка} few{{rides} поїздки} many{{rides} поїздок} other{{rides} поїздки}}",
   "mapStart": "Початок",

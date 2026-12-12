@@ -47,7 +47,7 @@ import 'package:ruhr_transit/features/trip_planner/presentation/journey_details_
 import 'package:ruhr_transit/features/trip_planner/presentation/stop_actions.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_form_cubit.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_form_page.dart';
-import 'package:ruhr_transit/features/trip_planner/presentation/trip_map_page.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/trip_map.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_cubit.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_page.dart';
 import 'package:ruhr_transit/features/weather/domain/weather.dart';
@@ -127,6 +127,12 @@ void main() {
       ).first,
       runs: null,
     ),
+  );
+
+  /// A recorded trip with every point, so trip details have a map tab.
+  Widget tripWithMap() => JourneyDetailsPage(
+    journey: mapTripResponse(readEfaFixtureJson('trip_with_walk')).first,
+    runs: null,
   );
 
   Widget nearby() => BlocProvider(
@@ -251,9 +257,13 @@ void main() {
       walkToStop: () => throw StateError('Not tapped here'),
       child: nearby(),
     ),
-    'trip on the map': () => TripMapPage(
-      journey: mapTripResponse(readEfaFixtureJson('trip_with_walk')).first,
+    'trip on the map': () => Scaffold(
+      body: TripMap(
+        journey: mapTripResponse(readEfaFixtureJson('trip_with_walk')).first,
+      ),
     ),
+    'trip details, details and map tabs': tripWithMap,
+    'trip details, map tab chosen': tripWithMap,
     'trip details, reminder offered': () =>
         reminders(JourneyDetailsPage(journey: directS1, runs: null)),
     'trip details, choosing a reminder': () =>
@@ -448,6 +458,11 @@ void main() {
   }
 
   final reach = <String, Future<void> Function(WidgetTester)>{
+    'trip details, map tab chosen': (tester) async {
+      // The second tab, in every language.
+      await tester.tap(find.byType(Tab).last);
+      await tester.pumpAndSettle();
+    },
     'trip details, way to the first stop added': (tester) =>
         tapInList(tester, find.textContaining('Weg zu')),
     'departure board, reminder options': (tester) async {

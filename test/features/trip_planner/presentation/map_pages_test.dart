@@ -15,7 +15,7 @@ import 'package:ruhr_transit/features/trip_planner/data/trip_mapper.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/journey_details_page.dart';
-import 'package:ruhr_transit/features/trip_planner/presentation/trip_map_page.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/trip_map.dart';
 
 import '../../../helpers/fake_favourite_journeys_repository.dart';
 import '../../../helpers/fake_favourites_repository.dart';
@@ -55,7 +55,7 @@ void main() {
     testWidgets('draws rides solid, walks dotted, marks start, change and '
         'destination, and says what it shows', (tester) async {
       final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(app(TripMapPage(journey: recorded)));
+      await tester.pumpWidget(app(Scaffold(body: TripMap(journey: recorded))));
       await tester.pump();
 
       final lines = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
@@ -94,10 +94,12 @@ void main() {
       ]);
       await tester.pumpWidget(
         app(
-          TripMapPage(
-            journey: recorded,
-            runs: () => FakeVehicleRunRepository(Ok(run)),
-            now: () => start.add(const Duration(minutes: 5)),
+          Scaffold(
+            body: TripMap(
+              journey: recorded,
+              runs: () => FakeVehicleRunRepository(Ok(run)),
+              now: () => start.add(const Duration(minutes: 5)),
+            ),
           ),
         ),
       );
@@ -110,22 +112,84 @@ void main() {
       );
     });
 
-    testWidgets('trip details offer the map only when there is something '
+    testWidgets('trip details have a map tab only when there is something '
         'to draw', (tester) async {
       await tester.pumpWidget(
         app(JourneyDetailsPage(journey: recorded, runs: null)),
       );
-      expect(find.byTooltip('Show on map'), findsOneWidget);
+      expect(find.widgetWithText(Tab, 'Details'), findsOneWidget);
+      expect(find.widgetWithText(Tab, 'Map'), findsOneWidget);
+      // The details come first; the map is built, but not shown.
+      expect(find.byType(TripMap), findsNothing);
+      expect(find.byType(TripMap, skipOffstage: false), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Show on map'));
+      await tester.tap(find.widgetWithText(Tab, 'Map'));
       await tester.pumpAndSettle();
-      expect(find.byType(TripMapPage), findsOneWidget);
+      expect(find.byType(TripMap), findsOneWidget);
+      expect(find.byType(ListView), findsNothing);
 
-      // The sample journeys have no points.
+      await tester.tap(find.widgetWithText(Tab, 'Details'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ListView), findsOneWidget);
+
+      // The sample journeys have no points: no tabs, only the details.
       await tester.pumpWidget(
         app(JourneyDetailsPage(journey: directS1, runs: null)),
       );
-      expect(find.byTooltip('Show on map'), findsNothing);
+      expect(find.byType(TabBar), findsNothing);
+      expect(find.byType(TripMap, skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('the map asks for vehicles only while its tab is shown', (
+      tester,
+    ) async {
+      final ride = recorded.legs.first as TransitLeg;
+      final start = ride.origin.plannedTime;
+      var asked = 0;
+      final run = VehicleRun([
+        RunStop(
+          id: 'a',
+          name: 'A',
+          departurePlanned: start,
+          position: const GeoPoint(51.44, 7.25),
+        ),
+        RunStop(
+          id: 'b',
+          name: 'B',
+          arrivalPlanned: start.add(const Duration(minutes: 10)),
+          position: const GeoPoint(51.48, 7.22),
+        ),
+      ]);
+      await tester.pumpWidget(
+        app(
+          JourneyDetailsPage(
+            journey: recorded,
+            runs: () {
+              asked++;
+              return FakeVehicleRunRepository(Ok(run));
+            },
+            now: () => start.add(const Duration(minutes: 5)),
+          ),
+        ),
+      );
+      await tester.pump();
+      final byDetails = asked;
+      expect(
+        find.byTooltip(
+          'U35: position estimated from the times',
+          skipOffstage: false,
+        ),
+        findsNothing,
+      );
+
+      await tester.tap(find.widgetWithText(Tab, 'Map'));
+      await tester.pump();
+      await tester.pump();
+      expect(asked, greaterThan(byDetails));
+      expect(
+        find.byTooltip('U35: position estimated from the times'),
+        findsOneWidget,
+      );
     });
   });
 

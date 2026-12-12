@@ -245,7 +245,7 @@
   "departuresCancelledHidden": "{count, plural, =1{1 iptal edilen kalkış gizlendi} other{{count} iptal edilen kalkış gizlendi}}",
   "translate": "Çevir",
   "translateFailed": "Çeviri açılamadı.",
-  "mapShowTrip": "Haritada göster",
+  "tripTabDetails": "Ayrıntılar",
   "mapTitle": "Harita",
   "mapTripSummary": "{from} - {to} seferinin haritası, {rides, plural, =1{1 yolculuk} other{{rides} yolculuk}}",
   "mapStart": "Başlangıç",

@@ -1318,13 +1318,13 @@
   "@translateFailed": {
     "description": "Snack bar when no app or browser could open Google Translate."
   },
-  "mapShowTrip": "Auf der Karte zeigen",
-  "@mapShowTrip": {
-    "description": "App bar button of the trip details that opens the map."
+  "tripTabDetails": "Details",
+  "@tripTabDetails": {
+    "description": "Tab of the trip details with the legs, next to the map tab."
   },
   "mapTitle": "Karte",
   "@mapTitle": {
-    "description": "Title of the trip map."
+    "description": "Tab of the trip details with the trip on the map."
   },
   "mapTripSummary": "Karte der Verbindung von {from} nach {to}, {rides, plural, =1{1 Fahrt} other{{rides} Fahrten}}",
   "@mapTripSummary": {

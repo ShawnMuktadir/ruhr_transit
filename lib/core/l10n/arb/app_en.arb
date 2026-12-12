@@ -245,7 +245,7 @@
   "departuresCancelledHidden": "{count, plural, =1{1 cancelled departure hidden} other{{count} cancelled departures hidden}}",
   "translate": "Translate",
   "translateFailed": "Could not open the translation.",
-  "mapShowTrip": "Show on map",
+  "tripTabDetails": "Details",
   "mapTitle": "Map",
   "mapTripSummary": "Map of the trip from {from} to {to}, {rides, plural, =1{1 ride} other{{rides} rides}}",
   "mapStart": "Start",

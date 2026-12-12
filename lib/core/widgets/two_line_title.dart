@@ -30,6 +30,7 @@ class TwoLineTitle extends StatelessWidget {
     String? subtitle,
     String? semanticsLabel,
     List<Widget> actions = const [],
+    PreferredSizeWidget? bottom,
   }) {
     final theme = Theme.of(context);
     // The back button, each action and the spacing around the title, plus
@@ -65,6 +66,7 @@ class TwoLineTitle extends StatelessWidget {
         semanticsLabel: semanticsLabel,
       ),
       actions: actions,
+      bottom: bottom,
     );
   }
 
