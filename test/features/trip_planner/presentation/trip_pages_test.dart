@@ -1077,6 +1077,67 @@ void main() {
   });
 
   group('journey details', () {
+    group('a change at risk', () {
+      Future<void> showAt(WidgetTester tester, VehicleRun run) async {
+        tallScreen(tester);
+        await tester.pumpWidget(
+          app(
+            JourneyDetailsPage(
+              journey: withWalk,
+              runs: () => FakeVehicleRunRepository(Ok(run)),
+              now: () => DateTime.utc(2026, 11, 2, 7, 26),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      testWidgets('is warned of at the top when the live delay leaves less '
+          'time than the walk', (tester) async {
+        await showAt(tester, u35RunLate);
+        expect(
+          find.text('Connection at Bochum Hbf/Boulevard at risk'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            '4 min to walk, only 2 min to change. It may still wait. '
+            'To be safe, look for another connection.',
+          ),
+          findsOneWidget,
+        );
+        // The change row says so too, with the reason.
+        expect(find.text('Connection at risk'), findsOneWidget);
+        expect(
+          find.text('4 min to walk, only 2 min to change.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Short connection'), findsNothing);
+      });
+
+      testWidgets('is not warned of while the times still work', (
+        tester,
+      ) async {
+        await showAt(tester, u35Run);
+        expect(find.textContaining('at risk'), findsNothing);
+        expect(find.text('4 min to change · Short connection'), findsOneWidget);
+      });
+
+      testWidgets('the warning is read by TalkBack as one item', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await showAt(tester, u35RunLate);
+        expect(
+          find.bySemanticsLabel(
+            RegExp(r'^Connection at Bochum Hbf/Boulevard at risk\s+4 min'),
+          ),
+          findsOneWidget,
+        );
+        semantics.dispose();
+      });
+    });
+
     testWidgets('shows rides, the walk and a short connection', (tester) async {
       tallScreen(tester);
       await tester.pumpWidget(

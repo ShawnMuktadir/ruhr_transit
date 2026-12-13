@@ -15,7 +15,7 @@ import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/live_status.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/ride_progress.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run.dart';
-import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/live_runs.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_widgets.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/vehicle_run_cubit.dart';
 
@@ -25,20 +25,20 @@ import 'package:ruhr_transit/features/trip_planner/presentation/vehicle_run_cubi
 /// stop with the stops in between on request, under a line saying why
 /// there is no position.
 class RideStops extends StatelessWidget {
-  const RideStops(this.leg, {this.runs, this.now = DateTime.now, super.key});
+  const RideStops(this.leg, {this.live, this.now = DateTime.now, super.key});
 
   final TransitLeg leg;
 
-  /// Makes the repository for this ride's run; null shows no run.
-  final VehicleRunRepository Function()? runs;
+  /// The trip's live runs; null shows no run.
+  final LiveRuns? live;
 
   /// The clock the vehicle's position is calculated for.
   final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) {
-    final runs = this.runs;
-    if (runs == null) return _PlainStops(leg, now: now());
+    final live = this.live;
+    if (live == null) return _PlainStops(leg, now: now());
     // Checked again every 30 seconds: a ride on screen moves from "upcoming"
     // to "live" to "ended" while the page stays open.
     return NowBuilder(
@@ -47,9 +47,9 @@ class RideStops extends StatelessWidget {
       builder: (context, at) {
         final l10n = AppLocalizations.of(context);
         final plain = _PlainStops(leg, now: at);
-        return switch ((liveStatusOf(leg, at), leg.runKey)) {
-          (LiveStatus.live, final key?) => BlocProvider(
-            create: (_) => VehicleRunCubit(runs(), key, now: now)..start(),
+        return switch ((liveStatusOf(leg, at), leg.runKey, live.of(leg))) {
+          (LiveStatus.live, final key?, final cubit?) => BlocProvider.value(
+            value: cubit,
             child: BlocBuilder<VehicleRunCubit, VehicleRunState>(
               builder: (context, state) => OnReconnect(
                 // Back online: not waiting for the next refresh.
@@ -59,11 +59,12 @@ class RideStops extends StatelessWidget {
               ),
             ),
           ),
-          (LiveStatus.upcoming, _) => _withNote(
+          (LiveStatus.live, _, _) => plain,
+          (LiveStatus.upcoming, _, _) => _withNote(
             _LiveNote(Icons.schedule, l10n.liveUpcoming),
             plain,
           ),
-          (LiveStatus.ended, _) => _withNote(
+          (LiveStatus.ended, _, _) => _withNote(
             _LiveNote(Icons.flag_outlined, l10n.liveEnded),
             plain,
           ),

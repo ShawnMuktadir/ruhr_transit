@@ -441,6 +441,12 @@ void main() {
       runs: FakeVehicleRunRepository.new,
       now: () => DateTime.utc(2026, 11, 2, 7, 20),
     ),
+    // The U35 runs late: the change to the bus is at risk.
+    'journey details, a change at risk': () => JourneyDetailsPage(
+      journey: withWalk,
+      runs: () => FakeVehicleRunRepository(Ok(u35RunLate)),
+      now: () => DateTime.utc(2026, 11, 2, 7, 26),
+    ),
     'journey details, run unavailable': () =>
         JourneyDetailsPage(journey: withWalk, runs: null),
     'journey details, everything open': () => JourneyDetailsPage(

@@ -76,3 +76,22 @@ final u35Run = VehicleRun([
     arrivalPlanned: _utc(7, 34),
   ),
 ], isRealtime: true);
+
+/// [u35Run], 2 minutes late at Bochum Hbf: with the 4-minute walk, the bus
+/// at 07:35 is out of reach.
+final u35RunLate = VehicleRun([
+  for (final stop in u35Run.stops)
+    if (stop.name == 'Bochum Hbf')
+      RunStop(
+        id: stop.id,
+        parentId: stop.parentId,
+        name: stop.name,
+        arrivalPlanned: stop.arrivalPlanned,
+        arrivalEstimated: _utc(7, 33),
+        departurePlanned: stop.departurePlanned,
+        departureEstimated: _utc(7, 34),
+        platform: stop.platform,
+      )
+    else
+      stop,
+], isRealtime: true);
