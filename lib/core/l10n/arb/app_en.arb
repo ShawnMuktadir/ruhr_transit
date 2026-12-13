@@ -80,6 +80,7 @@
   "changeAtRiskTimes": "{walk} min to walk, only {left} min to change.",
   "changeAtRiskGone": "The next ride leaves before you arrive.",
   "changeAtRiskHint": "It may still wait. To be safe, look for another connection.",
+  "changeSearchOnFrom": "Other connections from {stop}",
   "tripDirection": "towards {direction}",
   "tripSummary": "Departs {departure}, arrives {arrival}, {details}",
   "tripWalkLabel": "walk",

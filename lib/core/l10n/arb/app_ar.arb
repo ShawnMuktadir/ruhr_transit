@@ -80,6 +80,7 @@
   "changeAtRiskTimes": "{walk} د مشيًا، و{left} د فقط للتبديل.",
   "changeAtRiskGone": "الرحلة التالية تغادر قبل وصولك.",
   "changeAtRiskHint": "قد تنتظر رغم ذلك. للاحتياط، ابحث عن اتصال آخر.",
+  "changeSearchOnFrom": "اتصالات أخرى من {stop}",
   "tripDirection": "باتجاه {direction}",
   "tripSummary": "المغادرة {departure}، الوصول {arrival}، {details}",
   "tripWalkLabel": "سيرًا",

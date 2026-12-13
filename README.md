@@ -25,7 +25,8 @@ texts (see [Release](#release)).
 - Start from your current location
 - Walks with directions, lifts and stairs, and the time to change between rides
 - A warning at the top of trip details when a live delay leaves less time to
-  change than the walk takes
+  change than the walk takes, with a search for other connections from where
+  you get off
 - Where your train is now, along its run, from 30 minutes before departure
   until 10 minutes after arrival
 - Notices and disruptions, the important ones first

@@ -472,6 +472,16 @@
   "@changeAtRiskHint": {
     "description": "After the reason: connections sometimes wait."
   },
+  "changeSearchOnFrom": "Andere Verbindungen ab {stop}",
+  "@changeSearchOnFrom": {
+    "description": "Button on the change warning: searches trips from the stop where the user gets off, to the destination.",
+    "placeholders": {
+      "stop": {
+        "type": "String",
+        "example": "Bochum Hbf"
+      }
+    }
+  },
   "tripDirection": "Richtung {direction}",
   "@tripDirection": {
     "description": "Direction of a line.",

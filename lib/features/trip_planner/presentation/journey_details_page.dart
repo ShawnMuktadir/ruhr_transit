@@ -27,6 +27,7 @@ import 'package:ruhr_transit/features/trip_planner/presentation/route_title.dart
 import 'package:ruhr_transit/features/trip_planner/presentation/stop_actions.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_map.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_notices.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_page.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_widgets.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/walk_directions.dart';
 
@@ -96,6 +97,33 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
     _live?.dispose();
     _tabs.dispose();
     super.dispose();
+  }
+
+  /// Opens trips from where [change] gets off to the destination, leaving
+  /// when it arrives there; null without the search or the stop.
+  VoidCallback? _searchOnFrom(Change change) {
+    final query = widget.query;
+    final from = alightingStopOf(change.from);
+    if (query == null || from == null) return null;
+    return () {
+      final arrival = change.arrival;
+      final onward = TripQuery(
+        from: from,
+        to: query.to,
+        // Already there, or the time is in the past: from now.
+        time: arrival.isAfter(widget.now())
+            ? DepartAt(arrival.toLocal())
+            : const LeaveNow(),
+        excluded: query.excluded,
+      );
+      unawaited(
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => TripResultsPage(query: onward),
+          ),
+        ),
+      );
+    };
   }
 
   /// The changes with the live times of the rides' runs where loaded.
@@ -246,7 +274,8 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
             ),
           ),
         ),
-        if (atRisk != null) ChangeAtRiskCard(atRisk),
+        if (atRisk != null)
+          ChangeAtRiskCard(atRisk, onSearch: _searchOnFrom(atRisk)),
         ReminderTile(journey, query: query),
         if (notices.isNotEmpty) ListCard(child: TripNoticesSection(notices)),
         const SizedBox(height: 4),
@@ -489,57 +518,83 @@ String changeAtRiskDetail(AppLocalizations l10n, Change change) {
 /// without scrolling. Read by TalkBack as one item, and announced when it
 /// appears.
 class ChangeAtRiskCard extends StatelessWidget {
-  const ChangeAtRiskCard(this.change, {super.key});
+  const ChangeAtRiskCard(this.change, {this.onSearch, super.key});
 
   final Change change;
+
+  /// Searches on from where the user gets off; no button when null.
+  final VoidCallback? onSearch;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final onSearch = this.onSearch;
+    final message = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.warning_amber, color: colors.onErrorContainer),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.changeAtRiskAt(change.to.origin.name),
+                style: text.titleSmall?.copyWith(
+                  color: colors.onErrorContainer,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                [
+                  changeAtRiskDetail(l10n, change),
+                  l10n.changeAtRiskHint,
+                ].join(' '),
+                style: text.bodyMedium?.copyWith(
+                  color: colors.onErrorContainer,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
     return Padding(
       padding: listCardMargin,
-      child: Semantics(
-        container: true,
-        liveRegion: true,
-        child: MergeSemantics(
-          child: Material(
-            color: colors.errorContainer,
-            shape: CardTheme.of(context).shape,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.warning_amber, color: colors.onErrorContainer),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.changeAtRiskAt(change.to.origin.name),
-                          style: text.titleSmall?.copyWith(
-                            color: colors.onErrorContainer,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          [
-                            changeAtRiskDetail(l10n, change),
-                            l10n.changeAtRiskHint,
-                          ].join(' '),
-                          style: text.bodyMedium?.copyWith(
-                            color: colors.onErrorContainer,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+      child: Material(
+        color: colors.errorContainer,
+        shape: CardTheme.of(context).shape,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The message as one item, announced when it appears; the
+              // button stays its own item.
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: MergeSemantics(child: message),
               ),
-            ),
+              if (onSearch != null)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.onErrorContainer,
+                    ),
+                    icon: const Icon(Icons.alt_route),
+                    label: Text(
+                      l10n.changeSearchOnFrom(change.from.destination.name),
+                    ),
+                    onPressed: onSearch,
+                  ),
+                )
+              else
+                const SizedBox(height: 8),
+            ],
           ),
         ),
       ),

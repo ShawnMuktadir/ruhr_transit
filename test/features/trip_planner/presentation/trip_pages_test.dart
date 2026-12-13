@@ -1078,12 +1078,17 @@ void main() {
 
   group('journey details', () {
     group('a change at risk', () {
-      Future<void> showAt(WidgetTester tester, VehicleRun run) async {
+      Future<void> showAt(
+        WidgetTester tester,
+        VehicleRun run, {
+        TripQuery? query,
+      }) async {
         tallScreen(tester);
         await tester.pumpWidget(
           app(
             JourneyDetailsPage(
               journey: withWalk,
+              query: query,
               runs: () => FakeVehicleRunRepository(Ok(run)),
               now: () => DateTime.utc(2026, 11, 2, 7, 26),
             ),
@@ -1113,6 +1118,36 @@ void main() {
           findsOneWidget,
         );
         expect(find.textContaining('Short connection'), findsNothing);
+      });
+
+      testWidgets('searches on from where the late ride arrives, leaving '
+          'when it gets there', (tester) async {
+        await showAt(
+          tester,
+          u35RunLate,
+          query: const TripQuery(
+            from: bochumHbf,
+            to: dortmundHbf,
+            time: LeaveNow(),
+          ),
+        );
+        await tester.tap(find.text('Other connections from Bochum Hbf'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TripResultsPage), findsOneWidget);
+        final query = repository.queries.single;
+        expect(query.from.id, 'de:05911:5194');
+        expect(query.from.name, 'Bochum Hbf');
+        expect(query.to, dortmundHbf);
+        final time = query.time as DepartAt;
+        expect(time.time, DateTime.utc(2026, 11, 2, 7, 33).toLocal());
+      });
+
+      testWidgets('offers no search without the trip searched for', (
+        tester,
+      ) async {
+        await showAt(tester, u35RunLate);
+        expect(find.textContaining('Other connections'), findsNothing);
       });
 
       testWidgets('is not warned of while the times still work', (

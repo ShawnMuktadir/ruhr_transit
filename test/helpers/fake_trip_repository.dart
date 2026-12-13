@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ruhr_transit/core/domain/geo_point.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/error/result.dart';
 import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
@@ -79,6 +80,7 @@ final withWalk = Journey([
       name: 'Bochum Hbf',
       plannedTime: _utc(7, 31),
       platform: 'Gleis 3 (U)',
+      position: const GeoPoint(51.4794, 7.2233),
     ),
     intermediateStops: [
       TripStop(name: 'Bochum Gesundheitscampus', plannedTime: _utc(7, 22)),

@@ -80,6 +80,7 @@
   "changeAtRiskTimes": "{walk} dk yürüme, aktarma için yalnızca {left} dk.",
   "changeAtRiskGone": "Sonraki araç siz varmadan kalkıyor.",
   "changeAtRiskHint": "Yine de bekleyebilir. Güvende olmak için başka bir bağlantı arayın.",
+  "changeSearchOnFrom": "{stop} çıkışlı diğer bağlantılar",
   "tripDirection": "{direction} yönünde",
   "tripSummary": "Kalkış {departure}, varış {arrival}, {details}",
   "tripWalkLabel": "yürüyüş",
