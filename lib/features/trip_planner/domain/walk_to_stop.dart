@@ -8,14 +8,21 @@ import 'package:ruhr_transit/features/trip_planner/domain/trip_repository.dart';
 /// The station where a ride starts, as a stop to walk to or show departures
 /// of; null without its id or point. The station, not the platform: VRR
 /// routes a walk only as far as the station anyway (checked live).
-Stop? boardingStopOf(TransitLeg ride) {
-  final id = ride.originId?.parentId ?? ride.originId?.id;
-  final position = ride.origin.position;
+Stop? boardingStopOf(TransitLeg ride) => _stationOf(ride.origin, ride.originId);
+
+/// The station where a ride ends, e.g. to search onwards from it; null
+/// without its id or point.
+Stop? alightingStopOf(TransitLeg ride) =>
+    _stationOf(ride.destination, ride.destinationId);
+
+Stop? _stationOf(TripStop stop, StopRef? ref) {
+  final id = ref?.parentId ?? ref?.id;
+  final position = stop.position;
   if (id == null || position == null) return null;
   return Stop(
     id: id,
-    name: ride.origin.name,
-    fullName: ride.origin.name,
+    name: stop.name,
+    fullName: stop.name,
     latitude: position.latitude,
     longitude: position.longitude,
   );

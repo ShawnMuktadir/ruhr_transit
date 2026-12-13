@@ -14,22 +14,22 @@ import 'package:ruhr_transit/core/widgets/translate.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journey_button.dart';
 import 'package:ruhr_transit/features/reminders/presentation/reminder_tile.dart';
 import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/change_risk.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/ride_progress.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_query.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/walk_to_stop.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/journey_share.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/live_runs.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/ride_stops.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/route_title.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/stop_actions.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_map.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_notices.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_page.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_widgets.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/walk_directions.dart';
-
-/// Less spare time than this after walking is flagged as a short
-/// connection.
-const shortConnection = Duration(minutes: 3);
 
 /// Every leg of one journey, with the time to change between rides.
 class JourneyDetailsPage extends StatefulWidget {
@@ -65,17 +65,84 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
   /// "Details" and "Map"; the tabs only show when there is a map.
   late final TabController _tabs;
 
+  /// The live rides' runs, shared by the rides, the changes and the map;
+  /// null when the page shows no runs.
+  LiveRuns? _live;
+
+  /// Asks again every 30 seconds whether rides are live: a ride on screen
+  /// moves from "upcoming" to "live" to "ended" while the page stays open.
+  Timer? _tick;
+
   @override
   void initState() {
     super.initState();
     _tabs = TabController(length: 2, vsync: this)
       ..addListener(() => setState(() {}));
+    if (widget.runs case final runs?) {
+      _live = LiveRuns(runs, now: widget.now)..addListener(_onRuns);
+      _tick = Timer.periodic(
+        const Duration(seconds: 30),
+        (_) => setState(() {}),
+      );
+    }
+  }
+
+  void _onRuns() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    _tick?.cancel();
+    _live?.dispose();
     _tabs.dispose();
     super.dispose();
+  }
+
+  /// Opens trips from where [change] gets off to the destination, leaving
+  /// when it arrives there; null without the search or the stop.
+  VoidCallback? _searchOnFrom(Change change) {
+    final query = widget.query;
+    final from = alightingStopOf(change.from);
+    if (query == null || from == null) return null;
+    return () {
+      final arrival = change.arrival;
+      final onward = TripQuery(
+        from: from,
+        to: query.to,
+        // Already there, or the time is in the past: from now.
+        time: arrival.isAfter(widget.now())
+            ? DepartAt(arrival.toLocal())
+            : const LeaveNow(),
+        excluded: query.excluded,
+      );
+      unawaited(
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => TripResultsPage(query: onward),
+          ),
+        ),
+      );
+    };
+  }
+
+  /// The changes with the live times of the rides' runs where loaded.
+  List<Change> _changes(Journey journey) {
+    final live = _live;
+    DateTime? at(TransitLeg ride, {required bool arrival}) {
+      final state = live?.loaded(ride);
+      if (state == null) return null;
+      final on = rideOnRun(ride, state.run);
+      if (on == null) return null;
+      final stops = state.run.stops;
+      return arrival ? stops[on.alight].arrival : stops[on.board].departure;
+    }
+
+    return changesOf(
+      journey,
+      arrivalOf: (ride) => at(ride, arrival: true),
+      departureOf: (ride) => at(ride, arrival: false),
+    );
   }
 
   /// The trip with the walk to its first ride, once the user asked for it.
@@ -144,8 +211,11 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
   Widget build(BuildContext context) {
     final journey = _withWalk ?? widget.journey;
     final query = widget.query;
-    final runs = widget.runs;
-    final now = widget.now;
+    final live = _live;
+    final changes = _changes(journey);
+    final atRisk = changes
+        .where((change) => change.risk == ChangeRisk.atRisk)
+        .firstOrNull;
     final wayToFirstStop = _wayToFirstStop(context);
     final l10n = AppLocalizations.of(context);
     final notices = journey.notices;
@@ -204,11 +274,19 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
             ),
           ),
         ),
+        if (atRisk != null)
+          ChangeAtRiskCard(atRisk, onSearch: _searchOnFrom(atRisk)),
         ReminderTile(journey, query: query),
         if (notices.isNotEmpty) ListCard(child: TripNoticesSection(notices)),
         const SizedBox(height: 4),
         ?wayToFirstStop,
-        ..._legsWithChanges(journey.legs, runs, now, opened: _walk),
+        ..._legsWithChanges(
+          journey.legs,
+          changes,
+          live,
+          widget.now,
+          opened: _walk,
+        ),
       ],
     );
     return Scaffold(
@@ -223,8 +301,8 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
                 details,
                 TripMap(
                   journey: journey,
-                  runs: runs,
-                  now: now,
+                  live: live,
+                  now: widget.now,
                   showVehicles: onMap,
                 ),
               ],
@@ -238,17 +316,16 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
   /// ride. Walks in between count towards the change time.
   static List<Widget> _legsWithChanges(
     List<Leg> legs,
-    VehicleRunRepository Function()? runs,
+    List<Change> changes,
+    LiveRuns? live,
     DateTime Function() now, {
     WalkLeg? opened,
   }) {
     final widgets = <Widget>[];
-    TransitLeg? previousRide;
-    var walking = Duration.zero;
+    final changeTo = {for (final change in changes) change.to: change};
     for (final leg in legs) {
       switch (leg) {
         case WalkLeg():
-          walking += leg.duration;
           widgets.add(
             ListCard(
               child: _WalkTile(
@@ -259,27 +336,17 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
             ),
           );
         case TransitLeg():
-          if (previousRide != null) {
-            widgets.add(
-              _ChangeTile(
-                gap: leg.origin.time.difference(previousRide.destination.time),
-                walking: walking,
-                // A change inside a station: its way is on the ride before.
-                steps: previousRide.transferSteps,
-                paths: previousRide.transferPaths,
-              ),
-            );
+          if (changeTo[leg] case final change?) {
+            widgets.add(_ChangeTile(change));
           }
           widgets.add(
             AccentCard(
               // Keeps its run and open rows when the walk appears above it.
               key: ObjectKey(leg),
               mode: leg.mode,
-              child: _RideTile(leg, runs: runs, now: now),
+              child: _RideTile(leg, live: live, now: now),
             ),
           );
-          previousRide = leg;
-          walking = Duration.zero;
       }
     }
     return widgets;
@@ -287,10 +354,10 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
 }
 
 class _RideTile extends StatelessWidget {
-  const _RideTile(this.leg, {required this.now, this.runs});
+  const _RideTile(this.leg, {required this.now, this.live});
 
   final TransitLeg leg;
-  final VehicleRunRepository Function()? runs;
+  final LiveRuns? live;
   final DateTime Function() now;
 
   @override
@@ -329,7 +396,7 @@ class _RideTile extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 8),
-          RideStops(leg, runs: runs, now: now),
+          RideStops(leg, live: live, now: now),
           for (final note in leg.notes)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -390,40 +457,40 @@ class _WalkTile extends StatelessWidget {
 }
 
 /// Time between arriving and the next ride, flagged when walking leaves
-/// less than [shortConnection] to spare.
+/// less than [shortConnection] to spare, or no time at all.
 class _ChangeTile extends StatelessWidget {
-  const _ChangeTile({
-    required this.gap,
-    required this.walking,
-    this.steps = const [],
-    this.paths = const [],
-  });
+  const _ChangeTile(this.change);
 
-  final Duration gap;
-  final Duration walking;
-  final List<WalkStep> steps;
-  final List<StationPath> paths;
+  final Change change;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final isShort = gap - walking < shortConnection;
-    final color = isShort ? theme.colorScheme.error : null;
+    final risk = change.risk;
+    final color = risk == ChangeRisk.ok ? null : theme.colorScheme.error;
     final tile = ListTile(
       dense: true,
       leading: Icon(
-        isShort ? Icons.warning_amber : Icons.transfer_within_a_station,
+        risk == ChangeRisk.ok
+            ? Icons.transfer_within_a_station
+            : Icons.warning_amber,
         color: color,
       ),
-      title: Text(
-        [
-          l10n.tripChange(gap.inMinutes),
-          if (isShort) l10n.tripShortChange,
+      title: Text(switch (risk) {
+        ChangeRisk.ok => l10n.tripChange(change.gap.inMinutes),
+        ChangeRisk.short => [
+          l10n.tripChange(change.gap.inMinutes),
+          l10n.tripShortChange,
         ].join(' · '),
-        style: TextStyle(color: color),
-      ),
+        ChangeRisk.atRisk => l10n.changeAtRisk,
+      }, style: TextStyle(color: color)),
+      subtitle: risk == ChangeRisk.atRisk
+          ? Text(changeAtRiskDetail(l10n, change))
+          : null,
     );
+    // A change inside a station: its way is on the ride before.
+    final steps = change.from.transferSteps;
     if (steps.isEmpty) return tile;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,9 +498,106 @@ class _ChangeTile extends StatelessWidget {
         tile,
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(56, 0, 16, 4),
-          child: WalkDirections(steps: steps, paths: paths),
+          child: WalkDirections(steps: steps, paths: change.from.transferPaths),
         ),
       ],
+    );
+  }
+}
+
+/// Why [change] is at risk: the walk against the time left, or that the
+/// next ride leaves before this one arrives.
+String changeAtRiskDetail(AppLocalizations l10n, Change change) {
+  if (change.gap <= Duration.zero) return l10n.changeAtRiskGone;
+  // Rounded up: a walk of 90 seconds needs 2 minutes, not 1.
+  final walk = (change.walking.inSeconds + 59) ~/ 60;
+  return l10n.changeAtRiskTimes(walk, change.gap.inMinutes);
+}
+
+/// At the top of trip details while a change is at risk, so it is seen
+/// without scrolling. Read by TalkBack as one item, and announced when it
+/// appears.
+class ChangeAtRiskCard extends StatelessWidget {
+  const ChangeAtRiskCard(this.change, {this.onSearch, super.key});
+
+  final Change change;
+
+  /// Searches on from where the user gets off; no button when null.
+  final VoidCallback? onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final onSearch = this.onSearch;
+    final message = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.warning_amber, color: colors.onErrorContainer),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.changeAtRiskAt(change.to.origin.name),
+                style: text.titleSmall?.copyWith(
+                  color: colors.onErrorContainer,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                [
+                  changeAtRiskDetail(l10n, change),
+                  l10n.changeAtRiskHint,
+                ].join(' '),
+                style: text.bodyMedium?.copyWith(
+                  color: colors.onErrorContainer,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    return Padding(
+      padding: listCardMargin,
+      child: Material(
+        color: colors.errorContainer,
+        shape: CardTheme.of(context).shape,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The message as one item, announced when it appears; the
+              // button stays its own item.
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: MergeSemantics(child: message),
+              ),
+              if (onSearch != null)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.onErrorContainer,
+                    ),
+                    icon: const Icon(Icons.alt_route),
+                    label: Text(
+                      l10n.changeSearchOnFrom(change.from.destination.name),
+                    ),
+                    onPressed: onSearch,
+                  ),
+                )
+              else
+                const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

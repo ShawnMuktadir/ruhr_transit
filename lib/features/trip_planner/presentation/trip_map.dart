@@ -10,9 +10,9 @@ import 'package:ruhr_transit/core/widgets/cards.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
-import 'package:ruhr_transit/features/trip_planner/domain/live_status.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/ride_progress.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/live_runs.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/vehicle_run_cubit.dart';
 
 /// The points a leg is drawn with: its path, or failing that a straight
@@ -32,6 +32,7 @@ bool hasMap(Journey journey) =>
 class TripMap extends StatefulWidget {
   const TripMap({
     required this.journey,
+    this.live,
     this.runs,
     this.now = DateTime.now,
     this.showVehicles = true,
@@ -40,7 +41,11 @@ class TripMap extends StatefulWidget {
 
   final Journey journey;
 
-  /// One repository per ride for its vehicle; null shows no vehicles.
+  /// The live runs of trip details, shared with its other tab.
+  final LiveRuns? live;
+
+  /// Without [live]: one repository per ride for its vehicle; null with no
+  /// [live] shows no vehicles.
   final VehicleRunRepository Function()? runs;
   final DateTime Function() now;
 
@@ -53,9 +58,14 @@ class TripMap extends StatefulWidget {
 }
 
 class _TripMapState extends State<TripMap> {
-  /// The runs of the rides that are live, by ride.
-  final _runs = Map<TransitLeg, VehicleRunCubit>.identity();
-  final _listening = Map<TransitLeg, StreamSubscription<void>>.identity();
+  /// The runs when the map has no [TripMap.live] to share.
+  LiveRuns? _own;
+  LiveRuns? _listened;
+
+  LiveRuns? get _pool => widget.live ?? _own;
+
+  /// The runs of the rides that are live and shown, by ride.
+  var _runs = Map<TransitLeg, VehicleRunCubit>.identity();
 
   /// Between the runs' 30-second refreshes the vehicles still move on.
   Timer? _tick;
@@ -75,48 +85,50 @@ class _TripMapState extends State<TripMap> {
   @override
   void dispose() {
     _tick?.cancel();
-    for (final listening in _listening.values) {
-      unawaited(listening.cancel());
-    }
-    for (final cubit in _runs.values) {
-      unawaited(cubit.close());
-    }
+    _listened?.removeListener(_onRuns);
+    _own?.dispose();
     super.dispose();
   }
 
-  /// Loads the run of every ride that is live now, the same rule as in
-  /// trip details, and stops the others.
+  void _onRuns() {
+    if (!mounted) return;
+    setState(_collectRuns);
+  }
+
+  /// Listens to the runs to use, and starts or stops the vehicles' tick.
   void _syncRuns() {
-    final runs = widget.runs;
-    final live = {
-      if (runs != null && widget.showVehicles)
-        for (final ride in widget.journey.legs.whereType<TransitLeg>())
-          if (liveStatusOf(ride, widget.now()) == LiveStatus.live) ride,
-    };
-    _runs.removeWhere((ride, cubit) {
-      if (live.any((r) => identical(r, ride))) return false;
-      unawaited(_listening.remove(ride)?.cancel());
-      unawaited(cubit.close());
-      return true;
-    });
-    for (final ride in live) {
-      if (_runs.containsKey(ride) || runs == null) continue;
-      final cubit = VehicleRunCubit(runs(), ride.runKey!, now: widget.now);
-      _runs[ride] = cubit;
-      _listening[ride] = cubit.stream.listen((_) {
-        if (mounted) setState(() {});
-      });
-      unawaited(cubit.start());
+    if (widget.live == null && _own == null) {
+      if (widget.runs case final runs?) {
+        _own = LiveRuns(runs, now: widget.now);
+      }
     }
+    final pool = _pool;
+    if (!identical(pool, _listened)) {
+      _listened?.removeListener(_onRuns);
+      pool?.addListener(_onRuns);
+      _listened = pool;
+    }
+    _collectRuns();
     if (_runs.isEmpty) {
       _tick?.cancel();
       _tick = null;
     } else {
-      _tick ??= Timer.periodic(
-        const Duration(seconds: 5),
-        (_) => setState(() {}),
-      );
+      _tick ??= Timer.periodic(const Duration(seconds: 5), (_) {
+        setState(_collectRuns);
+      });
     }
+  }
+
+  /// The run of every ride that is live now, the same rule as in trip
+  /// details; none while the tab is not shown.
+  void _collectRuns() {
+    final pool = _pool;
+    _runs = Map.identity()
+      ..addEntries([
+        if (pool != null && widget.showVehicles)
+          for (final ride in widget.journey.legs.whereType<TransitLeg>())
+            if (pool.of(ride) case final cubit?) MapEntry(ride, cubit),
+      ]);
   }
 
   /// Where a live ride's vehicle is, once its run is loaded.

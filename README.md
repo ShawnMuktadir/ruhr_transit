@@ -3,10 +3,10 @@
 See when buses and trains in the Ruhr area really leave, and plan trips across
 Germany. No sign-up, no ads, no tracking.
 
-An Android and iPhone app built with Flutter, in German and English, with
-light and dark themes.
+An Android and iPhone app built with Flutter, in German, English, Arabic,
+Spanish, Turkish and Ukrainian, with light and dark themes.
 
-**Status:** in development, not yet on the Play Store. Before release it needs
+**Status:** in development, not yet in the Play Store or App Store. Before release it needs
 production access from VRR, an upload key, store graphics, and finished legal
 texts (see [Release](#release)).
 
@@ -24,6 +24,9 @@ texts (see [Release](#release)).
 - Results left open are searched again when you come back after 5 minutes
 - Start from your current location
 - Walks with directions, lifts and stairs, and the time to change between rides
+- A warning at the top of trip details when a live delay leaves less time to
+  change than the walk takes, with a search for other connections from where
+  you get off
 - Where your train is now, along its run, from 30 minutes before departure
   until 10 minutes after arrival
 - Notices and disruptions, the important ones first
@@ -45,7 +48,8 @@ texts (see [Release](#release)).
 ## Getting started
 
 You need Flutter 3.41.2 (the version CI uses) and the Android SDK. The app
-supports Android 7.0 (API 24) and newer. iOS is not supported.
+supports Android 7.0 (API 24) and newer, and iOS 14 and newer; iPhone builds
+need a Mac or the CI.
 
 ```sh
 flutter pub get    # also generates the localization files

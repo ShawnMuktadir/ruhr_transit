@@ -262,9 +262,8 @@ void main() {
       expect(find.byType(TripMap, skipOffstage: false), findsNothing);
     });
 
-    testWidgets('the map asks for vehicles only while its tab is shown', (
-      tester,
-    ) async {
+    testWidgets('the map shares the runs of the details and shows vehicles '
+        'only while its tab is shown', (tester) async {
       final ride = recorded.legs.first as TransitLeg;
       final start = ride.origin.plannedTime;
       var asked = 0;
@@ -307,7 +306,9 @@ void main() {
       await tester.tap(find.widgetWithText(Tab, 'Map'));
       await tester.pump();
       await tester.pump();
-      expect(asked, greaterThan(byDetails));
+      // One request per live ride, shared by both tabs.
+      expect(byDetails, greaterThan(0));
+      expect(asked, byDetails);
       expect(
         find.byTooltip('U35: position estimated from the times'),
         findsOneWidget,

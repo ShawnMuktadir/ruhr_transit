@@ -1077,6 +1077,102 @@ void main() {
   });
 
   group('journey details', () {
+    group('a change at risk', () {
+      Future<void> showAt(
+        WidgetTester tester,
+        VehicleRun run, {
+        TripQuery? query,
+      }) async {
+        tallScreen(tester);
+        await tester.pumpWidget(
+          app(
+            JourneyDetailsPage(
+              journey: withWalk,
+              query: query,
+              runs: () => FakeVehicleRunRepository(Ok(run)),
+              now: () => DateTime.utc(2026, 11, 2, 7, 26),
+            ),
+          ),
+        );
+        await tester.pump();
+      }
+
+      testWidgets('is warned of at the top when the live delay leaves less '
+          'time than the walk', (tester) async {
+        await showAt(tester, u35RunLate);
+        expect(
+          find.text('Connection at Bochum Hbf/Boulevard at risk'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            '4 min to walk, only 2 min to change. It may still wait. '
+            'To be safe, look for another connection.',
+          ),
+          findsOneWidget,
+        );
+        // The change row says so too, with the reason.
+        expect(find.text('Connection at risk'), findsOneWidget);
+        expect(
+          find.text('4 min to walk, only 2 min to change.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Short connection'), findsNothing);
+      });
+
+      testWidgets('searches on from where the late ride arrives, leaving '
+          'when it gets there', (tester) async {
+        await showAt(
+          tester,
+          u35RunLate,
+          query: const TripQuery(
+            from: bochumHbf,
+            to: dortmundHbf,
+            time: LeaveNow(),
+          ),
+        );
+        await tester.tap(find.text('Other connections from Bochum Hbf'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TripResultsPage), findsOneWidget);
+        final query = repository.queries.single;
+        expect(query.from.id, 'de:05911:5194');
+        expect(query.from.name, 'Bochum Hbf');
+        expect(query.to, dortmundHbf);
+        final time = query.time as DepartAt;
+        expect(time.time, DateTime.utc(2026, 11, 2, 7, 33).toLocal());
+      });
+
+      testWidgets('offers no search without the trip searched for', (
+        tester,
+      ) async {
+        await showAt(tester, u35RunLate);
+        expect(find.textContaining('Other connections'), findsNothing);
+      });
+
+      testWidgets('is not warned of while the times still work', (
+        tester,
+      ) async {
+        await showAt(tester, u35Run);
+        expect(find.textContaining('at risk'), findsNothing);
+        expect(find.text('4 min to change · Short connection'), findsOneWidget);
+      });
+
+      testWidgets('the warning is read by TalkBack as one item', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await showAt(tester, u35RunLate);
+        expect(
+          find.bySemanticsLabel(
+            RegExp(r'^Connection at Bochum Hbf/Boulevard at risk\s+4 min'),
+          ),
+          findsOneWidget,
+        );
+        semantics.dispose();
+      });
+    });
+
     testWidgets('shows rides, the walk and a short connection', (tester) async {
       tallScreen(tester);
       await tester.pumpWidget(

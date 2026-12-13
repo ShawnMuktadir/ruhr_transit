@@ -436,6 +436,52 @@
   "@tripShortChange": {
     "description": "Warning when less than 3 minutes are left after walking."
   },
+  "changeAtRisk": "Anschluss gefährdet",
+  "@changeAtRisk": {
+    "description": "A change where the walk takes longer than the time between the rides, with live times."
+  },
+  "changeAtRiskAt": "Anschluss in {stop} gefährdet",
+  "@changeAtRiskAt": {
+    "description": "Title of the warning at the top of trip details.",
+    "placeholders": {
+      "stop": {
+        "type": "String",
+        "example": "Essen Hbf"
+      }
+    }
+  },
+  "changeAtRiskTimes": "{walk} Min. Fußweg, nur {left} Min. Zeit.",
+  "@changeAtRiskTimes": {
+    "description": "Why the change is at risk: walking time against the time to change. A full sentence.",
+    "placeholders": {
+      "walk": {
+        "type": "int",
+        "example": "4"
+      },
+      "left": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "changeAtRiskGone": "Die Weiterfahrt fährt ab, bevor Sie ankommen.",
+  "@changeAtRiskGone": {
+    "description": "The next ride leaves before the one the user is on arrives. A full sentence."
+  },
+  "changeAtRiskHint": "Sie wartet vielleicht noch. Suchen Sie sicherheitshalber eine andere Verbindung.",
+  "@changeAtRiskHint": {
+    "description": "After the reason: connections sometimes wait."
+  },
+  "changeSearchOnFrom": "Andere Verbindungen ab {stop}",
+  "@changeSearchOnFrom": {
+    "description": "Button on the change warning: searches trips from the stop where the user gets off, to the destination.",
+    "placeholders": {
+      "stop": {
+        "type": "String",
+        "example": "Bochum Hbf"
+      }
+    }
+  },
   "tripDirection": "Richtung {direction}",
   "@tripDirection": {
     "description": "Direction of a line.",
