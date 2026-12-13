@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:ruhr_transit/core/domain/geo_point.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/base_map.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
+import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/live_status.dart';
@@ -55,6 +55,7 @@ class TripMap extends StatefulWidget {
 class _TripMapState extends State<TripMap> {
   /// The runs of the rides that are live, by ride.
   final _runs = Map<TransitLeg, VehicleRunCubit>.identity();
+  final _listening = Map<TransitLeg, StreamSubscription<void>>.identity();
 
   /// Between the runs' 30-second refreshes the vehicles still move on.
   Timer? _tick;
@@ -74,6 +75,9 @@ class _TripMapState extends State<TripMap> {
   @override
   void dispose() {
     _tick?.cancel();
+    for (final listening in _listening.values) {
+      unawaited(listening.cancel());
+    }
     for (final cubit in _runs.values) {
       unawaited(cubit.close());
     }
@@ -91,13 +95,18 @@ class _TripMapState extends State<TripMap> {
     };
     _runs.removeWhere((ride, cubit) {
       if (live.any((r) => identical(r, ride))) return false;
+      unawaited(_listening.remove(ride)?.cancel());
       unawaited(cubit.close());
       return true;
     });
     for (final ride in live) {
       if (_runs.containsKey(ride) || runs == null) continue;
-      _runs[ride] = VehicleRunCubit(runs(), ride.runKey!, now: widget.now)
-        ..start();
+      final cubit = VehicleRunCubit(runs(), ride.runKey!, now: widget.now);
+      _runs[ride] = cubit;
+      _listening[ride] = cubit.stream.listen((_) {
+        if (mounted) setState(() {});
+      });
+      unawaited(cubit.start());
     }
     if (_runs.isEmpty) {
       _tick?.cancel();
@@ -110,20 +119,24 @@ class _TripMapState extends State<TripMap> {
     }
   }
 
-  /// Where the ride's vehicle is on the ride's path, and where on the
-  /// map: on the path while it is on the ride's part of its run, else on
-  /// the straight line between its stops.
-  ({PathSplit? split, GeoPoint? vehicle}) _progress(
-    TransitLeg ride,
-    VehicleRunState state,
-  ) {
-    if (state is! VehicleRunLoaded) return (split: null, vehicle: null);
+  /// Where a live ride's vehicle is, once its run is loaded.
+  _LiveRide? _live(TransitLeg ride, VehicleRunCubit cubit) {
+    final state = cubit.state;
+    if (state is! VehicleRunLoaded) return null;
     // Paused without a connection, like in the trip details.
     final at = state.isPaused ? state.now : widget.now();
     final run = state.run;
     final on = rideOnRun(ride, run);
     final split = on == null ? null : splitRidePath(legLine(ride), run, on, at);
-    return (split: split, vehicle: split?.vehicle ?? run.pointAt(at));
+    return _LiveRide(
+      ride: ride,
+      state: state,
+      split: split,
+      // On the path while on the ride's part of its run, else on the
+      // straight line between its stops.
+      vehicle: split?.vehicle ?? run.pointAt(at),
+      progress: on == null ? null : rideProgressOf(run, on, at),
+    );
   }
 
   @override
@@ -134,6 +147,19 @@ class _TripMapState extends State<TripMap> {
     final rides = legs.whereType<TransitLeg>().toList();
     final points = [for (final leg in legs) ...legLine(leg)];
     final colors = _LineColors(theme);
+    final live = [
+      for (final MapEntry(key: ride, value: cubit) in _runs.entries)
+        ?_live(ride, cubit),
+    ];
+    // The card follows the ride the user is on or waits for: the first
+    // one not arrived, else the last one.
+    final current = live
+        .where((ride) => ride.progress != null)
+        .fold<_LiveRide?>(
+          null,
+          (chosen, ride) =>
+              chosen != null && chosen.progress is! RideArrived ? chosen : ride,
+        );
 
     final lines = [
       for (final leg in legs)
@@ -162,8 +188,9 @@ class _TripMapState extends State<TripMap> {
         (p, Icons.place, l10n.mapDestination),
     ];
 
-    return Semantics(
-      // The map is for looking; the details list is the accessible view.
+    final map = Semantics(
+      // The map is for looking; the details list and the card above are
+      // the accessible view.
       label: l10n.mapTripSummary(
         legs.first.origin.name,
         legs.last.destination.name,
@@ -185,27 +212,22 @@ class _TripMapState extends State<TripMap> {
         children: [
           BaseMap.tiles(context),
           PolylineLayer(polylines: lines),
-          for (final MapEntry(key: ride, value: cubit) in _runs.entries)
-            BlocBuilder<VehicleRunCubit, VehicleRunState>(
-              bloc: cubit,
-              builder: (context, state) {
-                final line = legLine(ride);
-                if (line.length < 2) return const SizedBox.shrink();
-                final split = _progress(ride, state).split;
-                return PolylineLayer(
-                  polylines: [
-                    if (split == null)
-                      colors.ride(line, ride.mode)
-                    else ...[
-                      if (split.covered.length >= 2)
-                        colors.covered(split.covered),
-                      if (split.ahead.length >= 2)
-                        colors.ride(split.ahead, ride.mode),
-                    ],
+          for (final ride in _runs.keys)
+            if (legLine(ride) case final line when line.length >= 2)
+              PolylineLayer(
+                polylines: switch (live
+                    .where((l) => identical(l.ride, ride))
+                    .firstOrNull
+                    ?.split) {
+                  null => [colors.ride(line, ride.mode)],
+                  final split => [
+                    if (split.covered.length >= 2)
+                      colors.covered(split.covered),
+                    if (split.ahead.length >= 2)
+                      colors.ride(split.ahead, ride.mode),
                   ],
-                );
-              },
-            ),
+                },
+              ),
           MarkerLayer(
             markers: [
               for (final (point, icon, label) in stops)
@@ -218,17 +240,110 @@ class _TripMapState extends State<TripMap> {
             ],
           ),
           // Above the stops, so a vehicle at a change is seen.
-          for (final MapEntry(key: ride, value: cubit) in _runs.entries)
-            BlocBuilder<VehicleRunCubit, VehicleRunState>(
-              bloc: cubit,
-              builder: (context, state) =>
-                  switch (_progress(ride, state).vehicle) {
-                    final point? => _VehicleMarker(ride, point: point),
-                    null => const SizedBox.shrink(),
-                  },
-            ),
+          for (final ride in live)
+            if (ride.vehicle case final point?)
+              _VehicleMarker(ride.ride, point: point),
           BaseMap.credit(context, widget.now()),
         ],
+      ),
+    );
+    if (current == null) return map;
+    return Column(
+      children: [
+        _ProgressCard(current),
+        Expanded(child: map),
+      ],
+    );
+  }
+}
+
+/// A live ride with its loaded run, as far as it can be placed.
+class _LiveRide {
+  const _LiveRide({
+    required this.ride,
+    required this.state,
+    required this.split,
+    required this.vehicle,
+    required this.progress,
+  });
+
+  final TransitLeg ride;
+  final VehicleRunLoaded state;
+  final PathSplit? split;
+  final GeoPoint? vehicle;
+
+  /// Null when the run does not contain the ride as expected.
+  final RideProgress? progress;
+}
+
+/// How far the current ride has got, above the map: what the map shows,
+/// in words, for everyone and for TalkBack.
+class _ProgressCard extends StatelessWidget {
+  const _ProgressCard(this.live);
+
+  final _LiveRide live;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final ride = live.ride;
+    final state = live.state;
+    final (title, detail) = switch (live.progress!) {
+      RideNotReached() => (
+        l10n.mapProgressOnTheWay(ride.line, ride.origin.name),
+        null,
+      ),
+      RideUnderway(
+        :final done,
+        :final total,
+        :final stopsPassed,
+        :final stopsTotal,
+        :final next,
+      ) =>
+        (
+          l10n.mapProgressUnderway(ride.line, done.inMinutes, total.inMinutes),
+          [
+            l10n.mapProgressStops(stopsPassed, stopsTotal),
+            l10n.mapProgressNext(
+              next.name,
+              formatClockTime(context, next.arrival),
+            ),
+          ].join(' · '),
+        ),
+      RideArrived() => (
+        l10n.mapProgressArrived(ride.line, ride.destination.name),
+        null,
+      ),
+    };
+    final note = state.isPaused
+        ? l10n.runPaused(formatClockTime(context, state.now))
+        : state.run.isRealtime
+        ? l10n.mapProgressEstimated
+        : l10n.runByTimetable;
+    return AccentCard(
+      mode: ride.mode,
+      child: MergeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleSmall),
+                if (detail != null)
+                  Text(detail, style: theme.textTheme.bodyMedium),
+                Text(
+                  note,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

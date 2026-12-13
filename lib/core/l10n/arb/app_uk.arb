@@ -304,5 +304,11 @@
   "liveEnded": "Цю поїздку завершено",
   "liveUnavailable": "Поточне місце для цієї поїздки недоступне",
   "tripNoLongerOffered": "Цієї поїздки більше немає. Список оновлено.",
-  "tripDeparted": "Відправлено"
+  "tripDeparted": "Відправлено",
+  "mapProgressOnTheWay": "{line}: прямує до {stop}",
+  "mapProgressUnderway": "{line}: {done} з {total} хв",
+  "mapProgressStops": "{count, plural, =1{{passed} з 1 зупинки} other{{passed} з {count} зупинок}}",
+  "mapProgressNext": "Далі: {stop}, {time}",
+  "mapProgressArrived": "{line}: прибув до {stop}",
+  "mapProgressEstimated": "Оцінка за даними в реальному часі"
 }

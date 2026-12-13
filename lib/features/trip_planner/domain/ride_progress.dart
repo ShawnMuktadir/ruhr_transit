@@ -190,3 +190,75 @@ class _PathMeasure {
     return path.length - 2;
   }
 }
+
+/// How far a ride has got, for the line above the map.
+sealed class RideProgress {
+  const RideProgress();
+}
+
+/// The vehicle has not reached the stop where the user boards.
+final class RideNotReached extends RideProgress {
+  const RideNotReached();
+}
+
+/// The vehicle is on the ride's part of its run: at the boarding stop or
+/// past it, not yet at the stop to get off.
+final class RideUnderway extends RideProgress {
+  const RideUnderway({
+    required this.done,
+    required this.total,
+    required this.stopsPassed,
+    required this.stopsTotal,
+    required this.next,
+  });
+
+  /// Time since it left the boarding stop, of the [total] to the stop to
+  /// get off; both from the run's (live) times.
+  final Duration done;
+  final Duration total;
+
+  /// Stops after boarding that it has reached, of [stopsTotal] up to and
+  /// with the stop to get off.
+  final int stopsPassed;
+  final int stopsTotal;
+
+  /// The next stop it reaches.
+  final RunStop next;
+}
+
+/// The vehicle has reached the stop to get off.
+final class RideArrived extends RideProgress {
+  const RideArrived();
+}
+
+/// How far the ride [on] of [run] has got at [now], by the run's times.
+RideProgress rideProgressOf(VehicleRun run, RideOnRun on, DateTime now) {
+  RideProgress underway(int passed) {
+    final total = run.stops[on.alight].arrival.difference(
+      run.stops[on.board].departure,
+    );
+    final since = now.difference(run.stops[on.board].departure);
+    return RideUnderway(
+      done: since.isNegative ? Duration.zero : (since > total ? total : since),
+      total: total,
+      stopsPassed: passed,
+      stopsTotal: on.alight - on.board,
+      next: run.stops[on.board + passed + 1],
+    );
+  }
+
+  switch (run.positionAt(now)) {
+    case RunNotStarted():
+      return const RideNotReached();
+    case RunEnded():
+      return const RideArrived();
+    case RunAtStop(:final index):
+      if (index < on.board) return const RideNotReached();
+      if (index >= on.alight) return const RideArrived();
+      return underway(index - on.board);
+    case RunBetween(:final from):
+      if (from < on.board) return const RideNotReached();
+      if (from >= on.alight) return const RideArrived();
+      return underway(from - on.board);
+  }
+}

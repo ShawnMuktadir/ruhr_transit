@@ -27,7 +27,7 @@ texts (see [Release](#release)).
 - Where your train is now, along its run, from 30 minutes before departure
   until 10 minutes after arrival
 - Notices and disruptions, the important ones first
-- Trips on a map, in a tab of the trip details; a live ride shows its vehicle on the path and the part already covered in grey
+- Trips on a map, in a tab of the trip details; a live ride shows its vehicle on the path, the part already covered in grey, and how far it has got (minutes, stops, next stop)
 
 **Staying on time**
 - Reminders 5 to 30 minutes before a ride, for trips and departures, updated

@@ -167,6 +167,73 @@ void main() {
       expect(markers, contains(ahead.points.first));
     });
 
+    group('the card above the map', () {
+      final ride = recorded.legs.first as TransitLeg;
+      final start = ride.origin.plannedTime;
+      final run = VehicleRun([
+        RunStop(
+          id: ride.originId!.id,
+          name: 'Bochum Rathaus',
+          departurePlanned: start,
+          position: ride.path.first,
+        ),
+        RunStop(
+          id: ride.destinationId!.id,
+          name: 'Bochum Hbf',
+          arrivalPlanned: start.add(const Duration(minutes: 10)),
+          position: ride.path.last,
+        ),
+      ]);
+
+      Future<void> showAt(WidgetTester tester, Duration since) async {
+        await tester.pumpWidget(
+          app(
+            Scaffold(
+              body: TripMap(
+                journey: recorded,
+                runs: () => FakeVehicleRunRepository(Ok(run)),
+                now: () => start.add(since),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      testWidgets('says how far the ride has got, and that it is an '
+          'estimate', (tester) async {
+        await showAt(tester, const Duration(minutes: 5));
+        expect(find.text('U35: 5 of 10 min'), findsOneWidget);
+        expect(
+          find.textContaining(RegExp(r'^0 of 1 stop · Next: Bochum Hbf, ')),
+          findsOneWidget,
+        );
+        // The run is not live data here.
+        expect(find.text('By timetable, no live data'), findsOneWidget);
+      });
+
+      testWidgets('before the vehicle reaches the stop to board', (
+        tester,
+      ) async {
+        await showAt(tester, const Duration(minutes: -5));
+        expect(
+          find.text('U35: on the way to ${ride.origin.name}'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('is read by TalkBack as one', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await showAt(tester, const Duration(minutes: 5));
+        expect(
+          find.bySemanticsLabel(RegExp(r'^U35: 5 of 10 min\s+0 of 1 stop')),
+          findsOneWidget,
+        );
+        semantics.dispose();
+      });
+    });
+
     testWidgets('trip details have a map tab only when there is something '
         'to draw', (tester) async {
       await tester.pumpWidget(

@@ -166,4 +166,31 @@ void main() {
       expect(rideOnRun(ride('A', 'X'), run), isNull);
     });
   });
+
+  group('rideProgressOf', () {
+    test('on the way to the boarding stop', () {
+      expect(rideProgressOf(run, on, at(-5)), isA<RideNotReached>());
+    });
+
+    test('standing at the boarding stop: nothing passed yet, next is M', () {
+      final progress = rideProgressOf(run, on, at(0, 30)) as RideUnderway;
+      expect(progress.stopsPassed, 0);
+      expect(progress.stopsTotal, 2);
+      expect(progress.next.name, 'M');
+      // 10:00 to 10:20, as the timetable shows them.
+      expect(progress.total, const Duration(minutes: 20));
+    });
+
+    test('between M and B: one of two stops passed, next is B', () {
+      final progress = rideProgressOf(run, on, at(15)) as RideUnderway;
+      expect(progress.stopsPassed, 1);
+      expect(progress.next.name, 'B');
+      expect(progress.done, const Duration(minutes: 15));
+    });
+
+    test('at the stop to get off and after it, the ride has arrived', () {
+      expect(rideProgressOf(run, on, at(20)), isA<RideArrived>());
+      expect(rideProgressOf(run, on, at(30)), isA<RideArrived>());
+    });
+  });
 }

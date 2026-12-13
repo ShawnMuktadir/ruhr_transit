@@ -304,5 +304,11 @@
   "liveEnded": "This trip has ended",
   "liveUnavailable": "Live position not available for this trip",
   "tripNoLongerOffered": "This trip is no longer offered. The list is updated.",
-  "tripDeparted": "Departed"
+  "tripDeparted": "Departed",
+  "mapProgressOnTheWay": "{line}: on the way to {stop}",
+  "mapProgressUnderway": "{line}: {done} of {total} min",
+  "mapProgressStops": "{count, plural, =1{{passed} of 1 stop} other{{passed} of {count} stops}}",
+  "mapProgressNext": "Next: {stop}, {time}",
+  "mapProgressArrived": "{line}: arrived at {stop}",
+  "mapProgressEstimated": "Estimated from live times"
 }

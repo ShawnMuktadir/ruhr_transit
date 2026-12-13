@@ -304,5 +304,11 @@
   "liveEnded": "انتهت هذه الرحلة",
   "liveUnavailable": "الموقع المباشر غير متاح لهذه الرحلة",
   "tripNoLongerOffered": "لم تعد هذه الرحلة متاحة. تم تحديث القائمة.",
-  "tripDeparted": "غادرت"
+  "tripDeparted": "غادرت",
+  "mapProgressOnTheWay": "{line}: في الطريق إلى {stop}",
+  "mapProgressUnderway": "{line}: {done} من {total} دقيقة",
+  "mapProgressStops": "{count, plural, =1{{passed} من محطة واحدة} other{{passed} من {count} محطات}}",
+  "mapProgressNext": "التالية: {stop}، {time}",
+  "mapProgressArrived": "{line}: وصلت إلى {stop}",
+  "mapProgressEstimated": "تقدير من الأوقات المباشرة"
 }

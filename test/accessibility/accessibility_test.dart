@@ -42,6 +42,7 @@ import 'package:ruhr_transit/features/trip_planner/data/trip_mapper.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/current_location_finder.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_query.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/walk_to_stop.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/journey_details_page.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/stop_actions.dart';
@@ -128,6 +129,33 @@ void main() {
       runs: null,
     ),
   );
+
+  /// The recorded trip on the map halfway through its first ride, with
+  /// the card saying how far it has got.
+  Widget rideUnderway() {
+    final journey = mapTripResponse(readEfaFixtureJson('trip_with_walk')).first;
+    final ride = journey.legs.first as TransitLeg;
+    final start = ride.origin.plannedTime;
+    final run = VehicleRun([
+      RunStop(
+        id: ride.originId!.id,
+        name: ride.origin.name,
+        departurePlanned: start,
+        position: ride.path.first,
+      ),
+      RunStop(
+        id: ride.destinationId!.id,
+        name: ride.destination.name,
+        arrivalPlanned: start.add(const Duration(minutes: 10)),
+        position: ride.path.last,
+      ),
+    ], isRealtime: true);
+    return TripMap(
+      journey: journey,
+      runs: () => FakeVehicleRunRepository(Ok(run)),
+      now: () => start.add(const Duration(minutes: 5)),
+    );
+  }
 
   /// A recorded trip with every point, so trip details have a map tab.
   Widget tripWithMap() => JourneyDetailsPage(
@@ -257,6 +285,7 @@ void main() {
       walkToStop: () => throw StateError('Not tapped here'),
       child: nearby(),
     ),
+    'trip on the map, a ride under way': () => Scaffold(body: rideUnderway()),
     'trip on the map': () => Scaffold(
       body: TripMap(
         journey: mapTripResponse(readEfaFixtureJson('trip_with_walk')).first,

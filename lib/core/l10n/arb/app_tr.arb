@@ -304,5 +304,11 @@
   "liveEnded": "Bu sefer sona erdi",
   "liveUnavailable": "Bu sefer için canlı konum yok",
   "tripNoLongerOffered": "Bu sefer artık sunulmuyor. Liste güncellendi.",
-  "tripDeparted": "Kalktı"
+  "tripDeparted": "Kalktı",
+  "mapProgressOnTheWay": "{line}: {stop} yolunda",
+  "mapProgressUnderway": "{line}: {total} dakikanın {done} dakikası",
+  "mapProgressStops": "{count, plural, =1{1 duraktan {passed}} other{{count} duraktan {passed}}}",
+  "mapProgressNext": "Sonraki: {stop}, {time}",
+  "mapProgressArrived": "{line}: {stop} durağına vardı",
+  "mapProgressEstimated": "Canlı saatlerden tahmin"
 }
