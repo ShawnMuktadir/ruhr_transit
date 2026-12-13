@@ -310,5 +310,6 @@
   "mapProgressStops": "{count, plural, =1{1 duraktan {passed}} other{{count} duraktan {passed}}}",
   "mapProgressNext": "Sonraki: {stop}, {time}",
   "mapProgressArrived": "{line}: {stop} durağına vardı",
-  "mapProgressEstimated": "Canlı saatlerden tahmin"
+  "mapProgressEstimated": "Canlı saatlerden tahmin",
+  "legalShownForDevice": "{device} için gösteriliyor: diğer cihazlara ait bölümler gizlendi. Metnin tamamı çevrimiçi."
 }

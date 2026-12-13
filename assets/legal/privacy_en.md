@@ -27,7 +27,9 @@ For timetable information the app connects to the timetable service of the Verke
 - **The stops, addresses and places you choose**, and the **time** of a trip search.
 - **Your location for "Stops near me"**: the app reads your location and sends the coordinates to find stops within 1 km. The first time, this only happens after you tap "Use my location". Once you have allowed location access, the app does this every time you open "Stops near me".
 - **Your location for "Use current location as start"** next to "From", and for **"Walk to ..."** in a trip: only when you tap. The coordinates are rounded to about 10 m. VRR returns the address there, and the trip is planned from that address.
+<!-- android -->
 - **Reminders** (Android only): when a reminder you have set is due, the app asks VRR about the delay of that ride. It sends the line, the trip and the stop. This also happens while the app is closed.
+<!-- /android -->
 
 ### Bright Sky (weather)
 
@@ -45,9 +47,11 @@ Notices and delay reasons from VRR are in German. If the app is in another langu
 
 Like any internet connection, every request shows your **IP address** to the service you contact: VRR, Bright Sky, BKG, and Google for "Translate". The app cannot prevent this.
 
+<!-- android -->
 ### Location on Android
 
 On Android, the app gets your location from Google Play services on your phone. How Google handles location data depends on the location settings of your phone and your Google account. The app itself sends your location only to the services named above.
+<!-- /android -->
 
 ## Who decides about the data at these services
 
@@ -66,7 +70,9 @@ The app stores the following **only on your device**:
 
 The app does not store your coordinates. It does not read your location in the background.
 
+<!-- android -->
 On Android, this data can be part of your Google account's backup if you have turned backup on in your phone's settings.
+<!-- /android -->
 
 ## Why the app may do this (legal bases)
 
@@ -83,8 +89,12 @@ On Android, this data can be part of your Google account's backup if you have tu
 ## How to delete your data
 
 - In the app: remove favourites and saved journeys, delete the search history in the stop picker, and delete reminders.
+<!-- android -->
 - Android: Settings, Apps, RuhrTransit, Storage, "Clear storage". This deletes everything the app stored.
+<!-- /android -->
+<!-- ios -->
 - iPhone: delete the app.
+<!-- /ios -->
 - To stop location use: turn off location access for RuhrTransit in your phone's settings.
 
 ## Your rights

@@ -310,5 +310,6 @@
   "mapProgressStops": "{count, plural, =1{{passed} من محطة واحدة} other{{passed} من {count} محطات}}",
   "mapProgressNext": "التالية: {stop}، {time}",
   "mapProgressArrived": "{line}: وصلت إلى {stop}",
-  "mapProgressEstimated": "تقدير من الأوقات المباشرة"
+  "mapProgressEstimated": "تقدير من الأوقات المباشرة",
+  "legalShownForDevice": "معروض لـ {device}: الأجزاء الخاصة بالأجهزة الأخرى مخفية. النص الكامل متاح على الإنترنت."
 }

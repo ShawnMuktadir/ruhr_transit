@@ -148,7 +148,10 @@ The app has no accounts, no ads and no analytics.
 
 The texts are in `assets/legal/` (shown in the app under Settings › Legal) and
 built into the website in `docs/`; see
-[docs-notes/privacy-policy.md](docs-notes/privacy-policy.md).
+[docs-notes/privacy-policy.md](docs-notes/privacy-policy.md). Parts for only
+Android or only iPhone are marked with `<!-- android -->` … `<!-- /android -->`
+(or `ios`): the app shows only the parts for the device it runs on, the website
+the full text.
 
 ## Known limits
 

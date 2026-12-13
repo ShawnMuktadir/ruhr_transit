@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ruhr_transit/core/l10n/app_language.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
@@ -7,6 +8,7 @@ import 'package:ruhr_transit/core/platform/open_link.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
+import 'package:ruhr_transit/features/legal/domain/legal_platform.dart';
 import 'package:ruhr_transit/features/legal/presentation/markdown_view.dart';
 
 /// The legal texts, one Markdown file per language in `assets/legal/`.
@@ -78,6 +80,50 @@ class _LegalPageState extends State<LegalPage> {
       AppLanguages.byCode(Localizations.localeOf(context).languageCode) ??
       AppLanguages.fallback;
 
+  /// The device the app runs on; null elsewhere (tests on a desktop
+  /// default to Android), which shows every part.
+  static LegalPlatform? get _platform => switch (defaultTargetPlatform) {
+    TargetPlatform.android => LegalPlatform.android,
+    TargetPlatform.iOS => LegalPlatform.ios,
+    _ => null,
+  };
+
+  /// The text with only this device's parts, and a note above it for
+  /// what is left out or shown in English.
+  Widget _document(BuildContext context, String markdown) {
+    final l10n = AppLocalizations.of(context);
+    final translated = LegalDocument.isTranslated(_language(context));
+    final platform = _platform;
+    final text = MarkdownView(
+      legalTextFor(markdown, platform: platform),
+      textDirection: translated ? null : TextDirection.ltr,
+    );
+    final notes = [
+      if (!translated) (Icons.translate, l10n.legalEnglishOnly),
+      if (platform != null && hasPlatformParts(markdown))
+        (
+          switch (platform) {
+            LegalPlatform.android => Icons.phone_android,
+            LegalPlatform.ios => Icons.phone_iphone,
+          },
+          l10n.legalShownForDevice(platform.label),
+        ),
+    ];
+    if (notes.isEmpty) return text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (icon, note) in notes)
+          MaterialBanner(
+            leading: Icon(icon),
+            content: Text(note),
+            actions: const [SizedBox.shrink()],
+          ),
+        Expanded(child: text),
+      ],
+    );
+  }
+
   void _load() {
     _text = DefaultAssetBundle.of(context).loadString(_asset!, cache: false);
   }
@@ -102,25 +148,7 @@ class _LegalPageState extends State<LegalPage> {
       body: FutureBuilder<String>(
         future: _text,
         builder: (context, snapshot) => switch (snapshot) {
-          AsyncSnapshot(:final data?) =>
-            LegalDocument.isTranslated(_language(context))
-                ? MarkdownView(data)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      MaterialBanner(
-                        leading: const Icon(Icons.translate),
-                        content: Text(l10n.legalEnglishOnly),
-                        actions: const [SizedBox.shrink()],
-                      ),
-                      Expanded(
-                        child: MarkdownView(
-                          data,
-                          textDirection: TextDirection.ltr,
-                        ),
-                      ),
-                    ],
-                  ),
+          AsyncSnapshot(:final data?) => _document(context, data),
           AsyncSnapshot(hasError: true) => CenteredMessage.retry(
             l10n.legalLoadFailed,
             onRetry: () => setState(_load),
