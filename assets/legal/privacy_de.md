@@ -27,7 +27,9 @@ Für Fahrplanauskünfte verbindet sich die App mit der Fahrplanauskunft der Verk
 - **Die Haltestellen, Adressen und Orte, die Sie wählen**, und die **Zeit** einer Verbindungssuche.
 - **Ihren Standort für "Haltestellen in der Nähe"**: Die App liest Ihren Standort und sendet die Koordinaten, um Haltestellen im Umkreis von 1 km zu finden. Beim ersten Mal geschieht das erst, wenn Sie auf "Standort verwenden" tippen. Wenn Sie den Standortzugriff erlaubt haben, geschieht das bei jedem Öffnen von "Haltestellen in der Nähe".
 - **Ihren Standort für "Aktuellen Standort als Start verwenden"** neben "Von" und für **"Weg zu ..."** in einer Verbindung: nur wenn Sie tippen. Die Koordinaten werden auf etwa 10 m gerundet. Der VRR nennt die Adresse dort, und die Verbindung wird von dieser Adresse aus geplant.
+<!-- android -->
 - **Erinnerungen** (nur Android): Wenn eine von Ihnen eingestellte Erinnerung fällig ist, fragt die App beim VRR die Verspätung dieser Fahrt ab. Sie sendet die Linie, die Fahrt und die Haltestelle. Das geschieht auch, wenn die App geschlossen ist.
+<!-- /android -->
 
 ### Bright Sky (Wetter)
 
@@ -45,9 +47,11 @@ Hinweise und Gründe für Verspätungen kommen vom VRR auf Deutsch. Wenn die App
 
 Wie bei jeder Internetverbindung sieht der Dienst, mit dem die App sich verbindet, Ihre **IP-Adresse**: der VRR, Bright Sky, das BKG und bei "Übersetzen" Google. Das kann die App nicht verhindern.
 
+<!-- android -->
 ### Standort unter Android
 
 Unter Android erhält die App Ihren Standort von den Google Play-Diensten auf Ihrem Telefon. Wie Google mit Standortdaten umgeht, hängt von den Standorteinstellungen Ihres Telefons und Ihres Google-Kontos ab. Die App selbst sendet Ihren Standort nur an die oben genannten Dienste.
+<!-- /android -->
 
 ## Wer bei diesen Diensten über die Daten entscheidet
 
@@ -66,7 +70,9 @@ Die App speichert Folgendes **nur auf Ihrem Gerät**:
 
 Die App speichert Ihre Koordinaten nicht. Sie liest Ihren Standort nicht im Hintergrund.
 
+<!-- android -->
 Unter Android können diese Daten Teil der Sicherung Ihres Google-Kontos sein, wenn Sie die Sicherung in den Einstellungen Ihres Telefons eingeschaltet haben.
+<!-- /android -->
 
 ## Warum die App das darf (Rechtsgrundlagen)
 
@@ -83,8 +89,12 @@ Unter Android können diese Daten Teil der Sicherung Ihres Google-Kontos sein, w
 ## So löschen Sie Ihre Daten
 
 - In der App: Favoriten und gespeicherte Verbindungen entfernen, den Suchverlauf in der Haltestellenauswahl löschen und Erinnerungen löschen.
+<!-- android -->
 - Android: Einstellungen, Apps, RuhrTransit, Speicher, "Speicherinhalt löschen". Das löscht alles, was die App gespeichert hat.
+<!-- /android -->
+<!-- ios -->
 - iPhone: die App löschen.
+<!-- /ios -->
 - Standortnutzung beenden: den Standortzugriff für RuhrTransit in den Einstellungen Ihres Telefons ausschalten.
 
 ## Ihre Rechte

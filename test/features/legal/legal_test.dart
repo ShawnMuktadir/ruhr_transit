@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/l10n/app_language.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
+import 'package:ruhr_transit/features/legal/domain/legal_platform.dart';
 import 'package:ruhr_transit/features/legal/presentation/legal_page.dart';
 import 'package:ruhr_transit/features/legal/presentation/markdown_view.dart';
 
@@ -51,7 +53,85 @@ Last.
     });
   });
 
+  group('legalTextFor', () {
+    const text =
+        '# Title\n- both\n<!-- android -->\n- Android only\n'
+        '<!-- /android -->\n<!-- ios -->\n- iPhone only\n<!-- /ios -->\n'
+        '- both again';
+
+    test('keeps only the parts for the device', () {
+      expect(
+        legalTextFor(text, platform: LegalPlatform.android),
+        '# Title\n- both\n- Android only\n- both again',
+      );
+      expect(
+        legalTextFor(text, platform: LegalPlatform.ios),
+        '# Title\n- both\n- iPhone only\n- both again',
+      );
+    });
+
+    test('keeps every part for the website, without the markers', () {
+      expect(
+        legalTextFor(text),
+        '# Title\n- both\n- Android only\n- iPhone only\n- both again',
+      );
+      expect(hasPlatformParts(text), isTrue);
+      expect(hasPlatformParts('# Title\n- both'), isFalse);
+    });
+
+    test('a marker left open or closed wrongly is an error, not a gap', () {
+      expect(
+        () => legalTextFor('<!-- android -->\n- a'),
+        throwsFormatException,
+      );
+      expect(
+        () => legalTextFor('<!-- android -->\n- a\n<!-- /ios -->'),
+        throwsFormatException,
+      );
+      expect(
+        () => legalTextFor('<!-- android -->\n<!-- ios -->\n<!-- /ios -->'),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('legal texts', () {
+    test('mark the same device parts in German and English, and read on '
+        'every device', () {
+      for (final document in LegalDocument.values) {
+        final de = File(
+          document.assetFor(AppLanguages.byCode('de')!),
+        ).readAsStringSync();
+        final en = File(
+          document.assetFor(AppLanguages.byCode('en')!),
+        ).readAsStringSync();
+        List<String> markers(String text) => [
+          for (final line in text.split('\n'))
+            if (line.trim().startsWith('<!--')) line.trim(),
+        ];
+        expect(markers(de), markers(en), reason: document.name);
+        for (final text in [de, en]) {
+          for (final platform in [null, ...LegalPlatform.values]) {
+            final shown = legalTextFor(text, platform: platform);
+            expect(shown, isNot(contains('<!--')), reason: document.name);
+          }
+        }
+      }
+    });
+
+    test('the privacy policy shows Android steps on Android, iPhone steps '
+        'on an iPhone', () {
+      final privacy = File(
+        LegalDocument.privacy.assetFor(AppLanguages.byCode('en')!),
+      ).readAsStringSync();
+      final android = legalTextFor(privacy, platform: LegalPlatform.android);
+      final iphone = legalTextFor(privacy, platform: LegalPlatform.ios);
+      expect(android, contains('Clear storage'));
+      expect(android, isNot(contains('iPhone: delete the app')));
+      expect(iphone, contains('iPhone: delete the app'));
+      expect(iphone, isNot(contains('Google Play services')));
+      expect(iphone, isNot(contains('Reminders** (Android only)')));
+    });
     // Adding a language must not leave the legal pages without a text.
     test('exist for every language, starting with the title', () {
       for (final document in LegalDocument.values) {
@@ -182,6 +262,39 @@ Last.
         expect(Directionality.of(tester.element(english)), TextDirection.ltr);
       },
     );
+
+    testWidgets('on Android, shows the Android parts and says so', (
+      tester,
+    ) async {
+      await pumpPage(tester, LegalDocument.privacy);
+      final shown = tester.widget<MarkdownView>(find.byType(MarkdownView));
+      expect(shown.source, contains('Clear storage'));
+      expect(shown.source, isNot(contains('iPhone: delete the app')));
+      expect(
+        find.text(
+          'Shown for Android: parts for other devices are left out. '
+          'The full text is online.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('on an iPhone, shows the iPhone parts and says so', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await pumpPage(tester, LegalDocument.privacy);
+      final shown = tester.widget<MarkdownView>(find.byType(MarkdownView));
+      expect(shown.source, contains('iPhone: delete the app'));
+      expect(shown.source, isNot(contains('Google Play services')));
+      expect(find.textContaining('Shown for iPhone'), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('the terms have no device parts, so no note', (tester) async {
+      await pumpPage(tester, LegalDocument.terms);
+      expect(find.byType(MaterialBanner), findsNothing);
+    });
 
     testWidgets('shows the terms in German', (tester) async {
       await pumpPage(tester, LegalDocument.terms, locale: 'de');

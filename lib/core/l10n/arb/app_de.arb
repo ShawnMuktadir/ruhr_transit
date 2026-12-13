@@ -1738,5 +1738,15 @@
   "mapProgressEstimated": "Geschätzt aus Echtzeitdaten",
   "@mapProgressEstimated": {
     "description": "Above the trip map: the progress comes from live times, as VRR sends no GPS position."
+  },
+  "legalShownForDevice": "Für {device} angezeigt: Teile für andere Geräte sind ausgeblendet. Der vollständige Text steht online.",
+  "@legalShownForDevice": {
+    "description": "Above the privacy policy in the app: only the parts for this device are shown; the website has the full text.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Android"
+      }
+    }
   }
 }

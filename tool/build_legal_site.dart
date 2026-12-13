@@ -7,6 +7,8 @@
 // docs/ matches the texts (test/legal_site_test.dart).
 import 'dart:io';
 
+import 'package:ruhr_transit/features/legal/domain/legal_platform.dart';
+
 /// A page of the site: its Markdown source and its file in docs/.
 class SitePage {
   const SitePage(this.asset, this.file, this.language, this.counterpart);
@@ -32,7 +34,9 @@ const pages = [
 Map<String, String> buildSite(String Function(String asset) readAsset) => {
   'index.html': _index(),
   'style.css': _css,
-  for (final page in pages) page.file: _page(page, readAsset(page.asset)),
+  // The full text, for every device: the marker lines go, the parts stay.
+  for (final page in pages)
+    page.file: _page(page, legalTextFor(readAsset(page.asset))),
 };
 
 void main() {

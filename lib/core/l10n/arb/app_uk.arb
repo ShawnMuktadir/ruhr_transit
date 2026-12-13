@@ -310,5 +310,6 @@
   "mapProgressStops": "{count, plural, =1{{passed} з 1 зупинки} other{{passed} з {count} зупинок}}",
   "mapProgressNext": "Далі: {stop}, {time}",
   "mapProgressArrived": "{line}: прибув до {stop}",
-  "mapProgressEstimated": "Оцінка за даними в реальному часі"
+  "mapProgressEstimated": "Оцінка за даними в реальному часі",
+  "legalShownForDevice": "Показано для {device}: частини для інших пристроїв приховано. Повний текст доступний онлайн."
 }

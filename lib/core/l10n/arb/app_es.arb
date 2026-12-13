@@ -310,5 +310,6 @@
   "mapProgressStops": "{count, plural, =1{{passed} de 1 parada} other{{passed} de {count} paradas}}",
   "mapProgressNext": "Siguiente: {stop}, {time}",
   "mapProgressArrived": "{line}: llegó a {stop}",
-  "mapProgressEstimated": "Estimado con horarios en tiempo real"
+  "mapProgressEstimated": "Estimado con horarios en tiempo real",
+  "legalShownForDevice": "Mostrado para {device}: se omiten las partes de otros dispositivos. El texto completo está en línea."
 }

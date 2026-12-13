@@ -310,5 +310,6 @@
   "mapProgressStops": "{count, plural, =1{{passed} of 1 stop} other{{passed} of {count} stops}}",
   "mapProgressNext": "Next: {stop}, {time}",
   "mapProgressArrived": "{line}: arrived at {stop}",
-  "mapProgressEstimated": "Estimated from live times"
+  "mapProgressEstimated": "Estimated from live times",
+  "legalShownForDevice": "Shown for {device}: parts for other devices are left out. The full text is online."
 }
