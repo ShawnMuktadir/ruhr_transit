@@ -245,7 +245,7 @@
   "departuresCancelledHidden": "{count, plural, =1{1 salida cancelada oculta} other{{count} salidas canceladas ocultas}}",
   "translate": "Traducir",
   "translateFailed": "No se pudo abrir la traducción.",
-  "mapShowTrip": "Mostrar en el mapa",
+  "tripTabDetails": "Detalles",
   "mapTitle": "Mapa",
   "mapTripSummary": "Mapa del viaje de {from} a {to}, {rides, plural, =1{1 trayecto} other{{rides} trayectos}}",
   "mapStart": "Origen",
@@ -304,5 +304,11 @@
   "liveEnded": "Este viaje ha terminado",
   "liveUnavailable": "Posición en directo no disponible para este viaje",
   "tripNoLongerOffered": "Este viaje ya no se ofrece. La lista está actualizada.",
-  "tripDeparted": "Ya salió"
+  "tripDeparted": "Ya salió",
+  "mapProgressOnTheWay": "{line}: de camino a {stop}",
+  "mapProgressUnderway": "{line}: {done} de {total} min",
+  "mapProgressStops": "{count, plural, =1{{passed} de 1 parada} other{{passed} de {count} paradas}}",
+  "mapProgressNext": "Siguiente: {stop}, {time}",
+  "mapProgressArrived": "{line}: llegó a {stop}",
+  "mapProgressEstimated": "Estimado con horarios en tiempo real"
 }

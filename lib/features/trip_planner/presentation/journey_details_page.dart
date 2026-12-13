@@ -22,7 +22,7 @@ import 'package:ruhr_transit/features/trip_planner/presentation/journey_share.da
 import 'package:ruhr_transit/features/trip_planner/presentation/ride_stops.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/route_title.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/stop_actions.dart';
-import 'package:ruhr_transit/features/trip_planner/presentation/trip_map_page.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/trip_map.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_notices.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_widgets.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/walk_directions.dart';
@@ -60,7 +60,24 @@ class JourneyDetailsPage extends StatefulWidget {
   State<JourneyDetailsPage> createState() => _JourneyDetailsPageState();
 }
 
-class _JourneyDetailsPageState extends State<JourneyDetailsPage> {
+class _JourneyDetailsPageState extends State<JourneyDetailsPage>
+    with SingleTickerProviderStateMixin {
+  /// "Details" and "Map"; the tabs only show when there is a map.
+  late final TabController _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(length: 2, vsync: this)
+      ..addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
   /// The trip with the walk to its first ride, once the user asked for it.
   Journey? _withWalk;
   WalkLeg? _walk;
@@ -132,69 +149,87 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage> {
     final wayToFirstStop = _wayToFirstStop(context);
     final l10n = AppLocalizations.of(context);
     final notices = journey.notices;
-    return Scaffold(
-      appBar: RouteTitle.appBar(
-        context,
-        from: query?.from.fullName ?? journey.legs.first.origin.name,
-        to: query?.to.fullName ?? journey.legs.last.destination.name,
-        actions: [
-          if (hasMap(journey))
-            IconButton(
-              icon: const Icon(Icons.map_outlined),
-              tooltip: l10n.mapShowTrip,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      TripMapPage(journey: journey, runs: runs, now: now),
+    final withMap = hasMap(journey);
+    final onMap = withMap && _tabs.index == 1;
+    final appBar = RouteTitle.appBar(
+      context,
+      from: query?.from.fullName ?? journey.legs.first.origin.name,
+      to: query?.to.fullName ?? journey.legs.last.destination.name,
+      bottom: withMap
+          ? TabBar(
+              controller: _tabs,
+              tabs: [
+                Tab(text: l10n.tripTabDetails),
+                Tab(text: l10n.mapTitle),
+              ],
+            )
+          : null,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.share_outlined),
+          tooltip: l10n.tripShare,
+          onPressed: () =>
+              JourneyShareSheet.show(context, journey, query: query),
+        ),
+        if (query case final query?)
+          FavouriteJourneyButton(from: query.from, to: query.to),
+      ],
+    );
+    final details = ListView(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: [
+        ListCard(
+          child: ListTile(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [JourneyDate(journey), JourneyTimes(journey)],
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  [
+                    formatTripDuration(l10n, journey.duration),
+                    if (journey.legs.every((leg) => leg is WalkLeg))
+                      l10n.tripWalkOnly
+                    else if (journey.transfers == 0)
+                      l10n.tripDirect
+                    else
+                      l10n.tripTransfers(journey.transfers),
+                    if (journey.isTimetableOnly) l10n.tripTimetableOnlyDetail,
+                  ].join(' · '),
                 ),
-              ),
-            ),
-          IconButton(
-            icon: const Icon(Icons.share_outlined),
-            tooltip: l10n.tripShare,
-            onPressed: () =>
-                JourneyShareSheet.show(context, journey, query: query),
-          ),
-          if (query case final query?)
-            FavouriteJourneyButton(from: query.from, to: query.to),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: [
-          ListCard(
-            child: ListTile(
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [JourneyDate(journey), JourneyTimes(journey)],
-              ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    [
-                      formatTripDuration(l10n, journey.duration),
-                      if (journey.legs.every((leg) => leg is WalkLeg))
-                        l10n.tripWalkOnly
-                      else if (journey.transfers == 0)
-                        l10n.tripDirect
-                      else
-                        l10n.tripTransfers(journey.transfers),
-                      if (journey.isTimetableOnly) l10n.tripTimetableOnlyDetail,
-                    ].join(' · '),
-                  ),
-                  PlatformChangeNote(journey),
-                ],
-              ),
+                PlatformChangeNote(journey),
+              ],
             ),
           ),
-          ReminderTile(journey, query: query),
-          if (notices.isNotEmpty) ListCard(child: TripNoticesSection(notices)),
-          const SizedBox(height: 4),
-          ?wayToFirstStop,
-          ..._legsWithChanges(journey.legs, runs, now, opened: _walk),
-        ],
-      ),
+        ),
+        ReminderTile(journey, query: query),
+        if (notices.isNotEmpty) ListCard(child: TripNoticesSection(notices)),
+        const SizedBox(height: 4),
+        ?wayToFirstStop,
+        ..._legsWithChanges(journey.legs, runs, now, opened: _walk),
+      ],
+    );
+    return Scaffold(
+      appBar: appBar,
+      // Both tabs stay built, so the list keeps where it was scrolled and
+      // the map where it was zoomed. Tabs are switched by tapping only:
+      // a swipe on the map moves the map.
+      body: withMap
+          ? IndexedStack(
+              index: _tabs.index,
+              children: [
+                details,
+                TripMap(
+                  journey: journey,
+                  runs: runs,
+                  now: now,
+                  showVehicles: onMap,
+                ),
+              ],
+            )
+          : details,
       bottomNavigationBar: const DataAttribution(),
     );
   }

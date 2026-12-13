@@ -10,11 +10,13 @@ abstract final class RouteTitle {
     required String from,
     required String to,
     List<Widget> actions = const [],
+    PreferredSizeWidget? bottom,
   }) => TwoLineTitle.appBar(
     context,
     title: from.isolatedIn(context),
     subtitle: '${routeArrow(context)} ${to.isolatedIn(context)}',
     semanticsLabel: '$from → $to',
     actions: actions,
+    bottom: bottom,
   );
 }

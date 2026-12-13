@@ -245,7 +245,7 @@
   "departuresCancelledHidden": "{count, plural, zero{لا توجد مغادرات ملغاة مخفية} one{مغادرة ملغاة واحدة مخفية} two{مغادرتان ملغاتان مخفيتان} few{{count} مغادرات ملغاة مخفية} many{{count} مغادرة ملغاة مخفية} other{{count} مغادرة ملغاة مخفية}}",
   "translate": "ترجمة",
   "translateFailed": "تعذّر فتح الترجمة.",
-  "mapShowTrip": "عرض على الخريطة",
+  "tripTabDetails": "التفاصيل",
   "mapTitle": "الخريطة",
   "mapTripSummary": "خريطة الرحلة من {from} إلى {to}، {rides, plural, zero{بدون ركوب} one{ركوب واحد} two{ركوبان} few{{rides} مرات ركوب} many{{rides} مرة ركوب} other{{rides} مرة ركوب}}",
   "mapStart": "الانطلاق",
@@ -304,5 +304,11 @@
   "liveEnded": "انتهت هذه الرحلة",
   "liveUnavailable": "الموقع المباشر غير متاح لهذه الرحلة",
   "tripNoLongerOffered": "لم تعد هذه الرحلة متاحة. تم تحديث القائمة.",
-  "tripDeparted": "غادرت"
+  "tripDeparted": "غادرت",
+  "mapProgressOnTheWay": "{line}: في الطريق إلى {stop}",
+  "mapProgressUnderway": "{line}: {done} من {total} دقيقة",
+  "mapProgressStops": "{count, plural, =1{{passed} من محطة واحدة} other{{passed} من {count} محطات}}",
+  "mapProgressNext": "التالية: {stop}، {time}",
+  "mapProgressArrived": "{line}: وصلت إلى {stop}",
+  "mapProgressEstimated": "تقدير من الأوقات المباشرة"
 }

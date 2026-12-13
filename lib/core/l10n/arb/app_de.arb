@@ -1318,13 +1318,13 @@
   "@translateFailed": {
     "description": "Snack bar when no app or browser could open Google Translate."
   },
-  "mapShowTrip": "Auf der Karte zeigen",
-  "@mapShowTrip": {
-    "description": "App bar button of the trip details that opens the map."
+  "tripTabDetails": "Details",
+  "@tripTabDetails": {
+    "description": "Tab of the trip details with the legs, next to the map tab."
   },
   "mapTitle": "Karte",
   "@mapTitle": {
-    "description": "Title of the trip map."
+    "description": "Tab of the trip details with the trip on the map."
   },
   "mapTripSummary": "Karte der Verbindung von {from} nach {to}, {rides, plural, =1{1 Fahrt} other{{rides} Fahrten}}",
   "@mapTripSummary": {
@@ -1660,5 +1660,83 @@
   "tripDeparted": "Abgefahren",
   "@tripDeparted": {
     "description": "On a trip card among the earlier trips that has already left, judged by its expected departure; the card is shown in grey."
+  },
+  "mapProgressOnTheWay": "{line}: unterwegs nach {stop}",
+  "@mapProgressOnTheWay": {
+    "description": "Above the trip map: the vehicle has not reached the stop where the user boards.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "RE1"
+      },
+      "stop": {
+        "type": "String",
+        "example": "Bochum Hbf"
+      }
+    }
+  },
+  "mapProgressUnderway": "{line}: {done} von {total} Min.",
+  "@mapProgressUnderway": {
+    "description": "Above the trip map: minutes ridden of the ride's total, from the run's times.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "RE1"
+      },
+      "done": {
+        "type": "int",
+        "example": "8"
+      },
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "mapProgressStops": "{count, plural, =1{{passed} von 1 Halt} other{{passed} von {count} Halten}}",
+  "@mapProgressStops": {
+    "description": "Above the trip map: stops reached of the stops up to getting off.",
+    "placeholders": {
+      "passed": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "mapProgressNext": "Nächster Halt: {stop}, {time}",
+  "@mapProgressNext": {
+    "description": "Above the trip map: the next stop the vehicle reaches, with its expected time.",
+    "placeholders": {
+      "stop": {
+        "type": "String",
+        "example": "Essen Hbf"
+      },
+      "time": {
+        "type": "String",
+        "example": "23:07"
+      }
+    }
+  },
+  "mapProgressArrived": "{line}: angekommen in {stop}",
+  "@mapProgressArrived": {
+    "description": "Above the trip map: the vehicle reached the stop to get off.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "RE1"
+      },
+      "stop": {
+        "type": "String",
+        "example": "Essen Hbf"
+      }
+    }
+  },
+  "mapProgressEstimated": "Geschätzt aus Echtzeitdaten",
+  "@mapProgressEstimated": {
+    "description": "Above the trip map: the progress comes from live times, as VRR sends no GPS position."
   }
 }

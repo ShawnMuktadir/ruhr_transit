@@ -4,7 +4,7 @@ import 'package:ruhr_transit/features/trip_planner/data/run_mapper.dart';
 import 'package:ruhr_transit/features/trip_planner/data/trip_mapper.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run.dart';
-import 'package:ruhr_transit/features/trip_planner/presentation/trip_map_page.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/trip_map.dart';
 
 import '../../helpers/fixtures.dart';
 

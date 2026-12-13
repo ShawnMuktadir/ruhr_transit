@@ -174,11 +174,7 @@ class VehicleRun {
         final (a, b) = (stops[from], stops[to]);
         final (start, end) = (a.position, b.position);
         if (start == null || end == null) return start ?? end;
-        final leaves = from == 0 ? a.departure : _leaves(a);
-        final total = b.arrival.difference(leaves).inMilliseconds;
-        final done = total <= 0
-            ? 1.0
-            : (now.difference(leaves).inMilliseconds / total).clamp(0.0, 1.0);
+        final done = fractionBetween(from, now);
         return GeoPoint(
           start.latitude + (end.latitude - start.latitude) * done,
           start.longitude + (end.longitude - start.longitude) * done,
@@ -186,6 +182,17 @@ class VehicleRun {
       case RunNotStarted() || RunEnded():
         return null;
     }
+  }
+
+  /// How far the vehicle has come at [now] from the stop with index
+  /// [from] to the next one, from 0 to 1, as the time between them has
+  /// passed.
+  double fractionBetween(int from, DateTime now) {
+    final (a, b) = (stops[from], stops[from + 1]);
+    final leaves = from == 0 ? a.departure : _leaves(a);
+    final total = b.arrival.difference(leaves).inMilliseconds;
+    if (total <= 0) return 1;
+    return (now.difference(leaves).inMilliseconds / total).clamp(0.0, 1.0);
   }
 
   /// When the vehicle leaves [stop]. Timetables count in minutes: "07:21
