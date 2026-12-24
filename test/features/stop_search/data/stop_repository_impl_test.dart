@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -191,5 +192,100 @@ void main() {
 
     expect(failureOf(await first), isA<CancelledFailure>());
     expect(second, isA<Ok<List<Stop>>>());
+  });
+
+  group('a town as the best match', () {
+    Map<String, Object?> stop(
+      String id,
+      String name,
+      String short, {
+      required String town,
+      bool best = false,
+    }) => {
+      'id': id,
+      'name': name,
+      'disassembledName': short,
+      'type': 'stop',
+      'coord': [51.36, 6.17],
+      'isBest': best,
+      'matchQuality': best ? 250 : 240,
+      'parent': {'id': 'placeID:1', 'name': town, 'type': 'locality'},
+    };
+
+    // As VRR answered live for "Venlo" and "Venlo Bf" (trimmed).
+    final venlo = jsonEncode({
+      'locations': [
+        {
+          'id': 'suburbID:27006983:1:Venlo',
+          'name': 'Venlo',
+          'type': 'suburb',
+          'isBest': true,
+          'matchQuality': 250,
+          'parent': {'id': 'placeID:1', 'name': 'Venlo', 'type': 'locality'},
+        },
+        stop(
+          'de:05111:1',
+          'Düsseldorf, Venloer Straße',
+          'Venloer Straße',
+          town: 'Düsseldorf',
+        ),
+      ],
+    });
+    final venloBf = jsonEncode({
+      'locations': [
+        stop(
+          'NL:S:br',
+          'Venlo, Venlo, Blerick Bf',
+          'Venlo, Blerick Bf',
+          town: 'Venlo',
+        ),
+        stop('NL:S:vl', 'Venlo, Bf', 'Bf', town: 'Venlo', best: true),
+        stop('de:08111:6118', 'Stuttgart, Hbf', 'Hbf', town: 'Stuttgart'),
+      ],
+    });
+
+    test("puts the town's stations first, only those in the town", () async {
+      final repository = repositoryAnswering(
+        (options) async => textResponse(
+          options.queryParameters['name_sf'] == 'Venlo Bf' ? venloBf : venlo,
+        ),
+      );
+
+      final result = await repository.searchStops('Venlo');
+
+      expect(
+        [for (final r in adapter.requests) r.uri.queryParameters['name_sf']],
+        ['Venlo', 'Venlo Bf'],
+      );
+      expect(
+        [for (final stop in (result as Ok<List<Stop>>).value) stop.id],
+        ['NL:S:vl', 'NL:S:br', 'de:05111:1'],
+      );
+    });
+
+    test('keeps the first answer when the second fails', () async {
+      final repository = repositoryAnswering(
+        (options) async => options.queryParameters['name_sf'] == 'Venlo Bf'
+            ? textResponse('oops', statusCode: 500)
+            : textResponse(venlo),
+      );
+
+      final result = await repository.searchStops('Venlo');
+
+      expect(
+        [for (final stop in (result as Ok<List<Stop>>).value) stop.id],
+        ['de:05111:1'],
+      );
+    });
+
+    test('a stop as the best match asks only once', () async {
+      final repository = repositoryAnswering(
+        (_) async => textResponse(readEfaFixture('stopfinder_bochum_hbf')),
+      );
+
+      await repository.searchStops('Bochum Hbf');
+
+      expect(adapter.requests, hasLength(1));
+    });
   });
 }

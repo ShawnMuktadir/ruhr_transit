@@ -76,6 +76,24 @@ List<Stop> mapStopFinderResponse(
   ];
 }
 
+/// The town when EFA's best match for a search is a town rather than a
+/// stop, else null. Live, Dutch towns come back like this ("Venlo" as a
+/// `suburb`), while for German towns the best match is already a stop.
+String? bestTownOf(Map<String, Object?> json) {
+  final locations = json['locations'];
+  if (locations is! List<Object?>) return null;
+  for (final location in locations) {
+    if (location case {
+      'isBest': true,
+      'type': 'suburb' || 'locality',
+      'name': final String name,
+    }) {
+      return name;
+    }
+  }
+  return null;
+}
+
 /// Maps a stop finder response for a point (`type_sf=coord`) to the place
 /// there: live, an `address` with the street and house number. Null when
 /// EFA found nothing. Throws like [mapStopFinderResponse].
