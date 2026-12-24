@@ -8,7 +8,6 @@ import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/back_to_top.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
-import 'package:ruhr_transit/core/widgets/heading.dart';
 import 'package:ruhr_transit/core/widgets/optional_provider.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/scroll_more_hint.dart';
@@ -212,18 +211,13 @@ class TripFormView extends StatelessWidget {
                     ),
                     if (context.maybeRead<ExcludedMeansCubit>() != null) ...[
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Heading(
-                              l10n.tripMeansTitle,
-                              style: Theme.of(context).textTheme.labelLarge,
-                            ),
-                          ),
-                          // The tiles often reach below the screen.
-                          ScrollMoreHint(tooltip: l10n.tripMeansShowAll),
-                        ],
+                      TripMeansHeader(
+                        // The tiles often reach below the screen.
+                        trailing: ScrollMoreHint(
+                          tooltip: l10n.tripMeansShowAll,
+                        ),
                       ),
+                      const SizedBox(height: 8),
                       const TripMeansGrid(),
                     ],
                   ],

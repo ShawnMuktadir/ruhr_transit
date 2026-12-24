@@ -67,6 +67,18 @@ void main() {
       expect(later.state, {TripMeans.ice});
     });
 
+    test('reset turns every means on again, and saves it', () async {
+      await means.toggle(TripMeans.ice);
+      await means.toggle(TripMeans.bus);
+      await means.reset();
+      expect(means.state, isEmpty);
+
+      final later = ExcludedMeansCubit(SharedPreferencesAsync());
+      addTearDown(later.close);
+      await Future<void>.delayed(Duration.zero);
+      expect(later.state, isEmpty);
+    });
+
     test('the last means that is on stays on', () async {
       for (final m in TripMeans.values) {
         await means.toggle(m);
@@ -110,6 +122,13 @@ void main() {
     ]) {
       expect(find.widgetWithText(TripMeansTile, label), findsOneWidget);
     }
+    // Others says what it covers, on the tile and to TalkBack.
+    final others = find.widgetWithText(TripMeansTile, 'Others');
+    expect(
+      find.descendant(of: others, matching: find.text('Schwebebahn, TaxiBus')),
+      findsOneWidget,
+    );
+    expect(find.semantics.byLabel('Others, Schwebebahn, TaxiBus'), findsOne);
 
     await tester.tap(find.widgetWithText(TripMeansTile, 'ICE'));
     await tester.pump();
@@ -120,6 +139,92 @@ void main() {
           .selected,
       isFalse,
     );
+  });
+
+  testWidgets('the heading counts what is on, and Reset turns all back on', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1080, 4000)
+      ..devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        BlocProvider(
+          create: (_) => TripFormCubit(),
+          child: TripFormView(
+            pickStop: (context, {required title}) async => null,
+          ),
+        ),
+      ),
+    );
+    final all = TripMeans.values.length;
+
+    expect(find.text('All selected'), findsOneWidget);
+    expect(find.text('Reset').hitTestable(), findsNothing);
+
+    await tester.tap(find.widgetWithText(TripMeansTile, 'ICE'));
+    await tester.tap(find.widgetWithText(TripMeansTile, 'Bus'));
+    await tester.pump();
+    expect(find.text('${all - 2} of $all selected'), findsOneWidget);
+    expect(find.byTooltip('Turn all means of transport back on'), findsOne);
+
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(means.state, isEmpty);
+    expect(find.text('All selected'), findsOneWidget);
+    expect(find.text('Reset').hitTestable(), findsNothing);
+    expect(
+      tester
+          .widgetList<TripMeansTile>(find.byType(TripMeansTile))
+          .every((tile) => tile.selected),
+      isTrue,
+    );
+  });
+
+  group('the heading badge', () {
+    Widget header({bool still = false}) => app(
+      MediaQuery(
+        data: MediaQueryData(disableAnimations: still),
+        child: const Scaffold(body: TripMeansHeader()),
+      ),
+    );
+
+    IconData badge(WidgetTester tester) => tester
+        .widget<Icon>(
+          find
+              .descendant(
+                of: find.byType(AnimatedSwitcher),
+                matching: find.byType(Icon),
+              )
+              .last,
+        )
+        .icon!;
+
+    testWidgets('shows the means that are on, one after another', (
+      tester,
+    ) async {
+      await means.toggle(TripMeans.suburbanTrain);
+      await tester.pumpWidget(header());
+      expect(badge(tester), tripMeansIcon(TripMeans.regionalTrain));
+
+      await tester.pump(const Duration(milliseconds: 2500));
+      await tester.pumpAndSettle();
+      // S-Bahn is off, so it goes on with the U-Bahn.
+      expect(badge(tester), tripMeansIcon(TripMeans.subway));
+
+      await tester.pump(const Duration(milliseconds: 2500));
+      await tester.pumpAndSettle();
+      expect(badge(tester), tripMeansIcon(TripMeans.tram));
+    });
+
+    testWidgets('stays still when animations are off', (tester) async {
+      await tester.pumpWidget(header(still: true));
+      expect(badge(tester), Icons.commute);
+
+      await tester.pump(const Duration(seconds: 10));
+      expect(badge(tester), Icons.commute);
+    });
   });
 
   group('the form layout', () {

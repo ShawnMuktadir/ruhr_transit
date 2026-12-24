@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
@@ -34,6 +36,9 @@ class ExcludedMeansCubit extends SettingCubit<Set<TripMeans>> {
     }
     await set(excluded);
   }
+
+  /// Every means on again, as on a new phone.
+  Future<void> reset() => set(const {});
 }
 
 /// The name of [means] on its tile and in "Without …".
@@ -52,6 +57,11 @@ String tripMeansLabel(AppLocalizations l10n, TripMeans means) =>
       TripMeans.other => l10n.meansOther,
     };
 
+/// A small line under the tile of [means], for the ones whose name alone
+/// does not say what they cover.
+String? tripMeansDetail(AppLocalizations l10n, TripMeans means) =>
+    means == TripMeans.other ? l10n.meansOtherDetail : null;
+
 /// The icon of [means] on its tile, like the stops' mode icons.
 IconData tripMeansIcon(TripMeans means) => switch (means) {
   TripMeans.regionalTrain => Icons.train,
@@ -64,8 +74,184 @@ IconData tripMeansIcon(TripMeans means) => switch (means) {
   TripMeans.intercity => Icons.train_outlined,
   TripMeans.flixtrain => Icons.directions_transit,
   TripMeans.ferry => Icons.directions_boat,
-  TripMeans.other => Icons.more_horiz,
+  TripMeans.other => Icons.emoji_transportation,
 };
+
+/// The heading above the tiles: a badge that shows the means one by one,
+/// the title, how many are on, and "Reset" while any is off. [trailing]
+/// goes at the end, e.g. a scroll hint. Only works below an
+/// [ExcludedMeansCubit].
+class TripMeansHeader extends StatelessWidget {
+  const TripMeansHeader({this.trailing, super.key});
+
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final excluded = context.watch<ExcludedMeansCubit>().state;
+    final all = TripMeans.values.length;
+    final title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Heading(
+          l10n.tripMeansTitle,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Text(
+          excluded.isEmpty
+              ? l10n.tripMeansAllOn
+              : l10n.tripMeansSomeOn(all - excluded.length, all),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+    // Always laid out, only hidden while everything is on, so the title
+    // does not change width and the tiles do not jump under the finger.
+    final reset = _Shown(
+      shown: excluded.isNotEmpty,
+      child: Tooltip(
+        message: l10n.tripMeansResetHint,
+        child: TextButton.icon(
+          onPressed: context.read<ExcludedMeansCubit>().reset,
+          icon: const Icon(Icons.restart_alt),
+          label: Text(l10n.tripMeansReset),
+        ),
+      ),
+    );
+    // Beside the title while there is room; below it at a large text size.
+    final large = MediaQuery.textScalerOf(context).scale(10) > 14;
+    return Row(
+      children: [
+        _MeansBadge(excluded: excluded),
+        const SizedBox(width: 12),
+        Expanded(
+          child: large
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [title, reset],
+                )
+              : title,
+        ),
+        if (!large) reset,
+        ?trailing,
+      ],
+    );
+  }
+}
+
+/// Shows [child] or keeps its place empty, hidden from taps and TalkBack.
+class _Shown extends StatelessWidget {
+  const _Shown({required this.shown, required this.child});
+
+  final bool shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: shown ? 1 : 0,
+    duration: const Duration(milliseconds: 200),
+    child: ExcludeSemantics(
+      excluding: !shown,
+      child: IgnorePointer(ignoring: !shown, child: child),
+    ),
+  );
+}
+
+/// A rounded badge that shows the means that are on, one after another.
+/// Still, with a general icon, when the device has animations turned off.
+class _MeansBadge extends StatefulWidget {
+  const _MeansBadge({required this.excluded});
+
+  final Set<TripMeans> excluded;
+
+  /// How long each means shows.
+  static const interval = Duration(milliseconds: 2500);
+
+  @override
+  State<_MeansBadge> createState() => _MeansBadgeState();
+}
+
+class _MeansBadgeState extends State<_MeansBadge> {
+  Timer? _timer;
+  var _step = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animate = !MediaQuery.disableAnimationsOf(context);
+    if (animate && _timer == null) {
+      _timer = Timer.periodic(_MeansBadge.interval, (_) {
+        // Not while the page is hidden behind another tab or route.
+        if (mounted && TickerMode.valuesOf(context).enabled) {
+          setState(() => _step++);
+        }
+      });
+    } else if (!animate) {
+      _timer?.cancel();
+      _timer = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final on = [
+      for (final means in TripMeans.values)
+        if (!widget.excluded.contains(means)) means,
+    ];
+    final icon = _timer == null || on.isEmpty
+        ? Icons.commute
+        : tripMeansIcon(on[_step % on.length]);
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.primaryContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: ClipRect(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              switchInCurve: Curves.easeOutBack,
+              switchOutCurve: Curves.easeIn,
+              // The new means rises in, the old one fades away.
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0, 0.6),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: Icon(
+                icon,
+                key: ValueKey(icon),
+                size: 20,
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// One tile per means of transport, on while trips may use it: three of
 /// the same width in a row, on any phone. Fewer per row only when a word
@@ -90,17 +276,25 @@ class TripMeansGrid extends StatelessWidget {
     final labels = {
       for (final means in TripMeans.values) means: tripMeansLabel(l10n, means),
     };
+    final details = {
+      for (final means in TripMeans.values) means: tripMeansDetail(l10n, means),
+    };
     // The widest single word: a tile may wrap between words, not inside.
     var widestWord = 0.0;
-    for (final word in labels.values.expand((l) => l.split(' '))) {
-      final painter = TextPainter(
-        text: TextSpan(text: word, style: style),
-        textDirection: direction,
-        textScaler: scaler,
-      )..layout();
-      if (painter.width > widestWord) widestWord = painter.width;
-      painter.dispose();
+    void measure(Iterable<String> texts, TextStyle? style) {
+      for (final word in texts.expand((t) => t.split(' '))) {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: style),
+          textDirection: direction,
+          textScaler: scaler,
+        )..layout();
+        if (painter.width > widestWord) widestWord = painter.width;
+        painter.dispose();
+      }
     }
+
+    measure(labels.values, style);
+    measure(details.values.nonNulls, TripMeansTile.detailStyle(context));
     return LayoutBuilder(
       builder: (context, constraints) {
         double columnWidth(int columns) =>
@@ -127,6 +321,7 @@ class TripMeansGrid extends StatelessWidget {
                               ? TripMeansTile(
                                   icon: tripMeansIcon(means[i]),
                                   label: labels[means[i]]!,
+                                  detail: details[means[i]],
                                   selected: !excluded.contains(means[i]),
                                   onTap: () => cubit.toggle(means[i]),
                                 )
@@ -154,16 +349,23 @@ class TripMeansTile extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.detail,
     super.key,
   });
 
   final IconData icon;
   final String label;
+
+  /// A small line under [label], e.g. what "Others" covers.
+  final String? detail;
   final bool selected;
   final VoidCallback onTap;
 
   static TextStyle? labelStyle(BuildContext context) =>
       Theme.of(context).textTheme.labelLarge;
+
+  static TextStyle? detailStyle(BuildContext context) =>
+      Theme.of(context).textTheme.labelSmall;
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +376,7 @@ class TripMeansTile extends StatelessWidget {
     return Semantics(
       button: true,
       toggled: selected,
-      label: label,
+      label: detail == null ? label : '$label, $detail',
       excludeSemantics: true,
       child: Material(
         color: selected ? colors.secondaryContainer : Colors.transparent,
@@ -206,6 +408,12 @@ class TripMeansTile extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: labelStyle(context)?.copyWith(color: foreground),
                   ),
+                  if (detail case final detail?)
+                    Text(
+                      detail,
+                      textAlign: TextAlign.center,
+                      style: detailStyle(context)?.copyWith(color: foreground),
+                    ),
                 ],
               ),
             ),
@@ -262,17 +470,17 @@ abstract final class TripMeansSheet {
     // The sheet's route is outside the page's providers.
     builder: (sheet) => BlocProvider.value(
       value: context.read<ExcludedMeansCubit>(),
-      child: SafeArea(
+      child: const SafeArea(
         // Scrolls on a short screen or at a large text size.
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          padding: EdgeInsets.fromLTRB(24, 0, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Heading(AppLocalizations.of(sheet).tripMeansTitle),
-              const SizedBox(height: 12),
-              const TripMeansGrid(),
+              TripMeansHeader(),
+              SizedBox(height: 12),
+              TripMeansGrid(),
             ],
           ),
         ),
