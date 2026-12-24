@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:ruhr_transit/core/widgets/scroll_move.dart';
+
 /// An arrow that shows there is more below, inside a scrolling list: it
 /// fades out once the list is scrolled to its end, and a tap scrolls there.
 /// Keeps its place while hidden, so the row it sits in does not jump.
@@ -44,19 +46,8 @@ class _ScrollMoreHintState extends State<ScrollMoreHint> {
         position.extentAfter > 1;
   }
 
-  void _scrollToEnd() {
-    final position = _position;
-    if (position == null) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
-      position.jumpTo(position.maxScrollExtent);
-    } else {
-      position.animateTo(
-        position.maxScrollExtent,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
-  }
+  void _scrollToEnd() =>
+      _position?.glideTo(context, _position!.maxScrollExtent);
 
   @override
   Widget build(BuildContext context) {

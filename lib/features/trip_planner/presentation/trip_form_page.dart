@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
+import 'package:ruhr_transit/core/widgets/back_to_top.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
 import 'package:ruhr_transit/core/widgets/heading.dart';
@@ -109,123 +110,127 @@ class TripFormView extends StatelessWidget {
         ],
       ),
       body: BlocBuilder<TripFormCubit, TripFormState>(
-        builder: (context, state) => ListView(
-          padding: const EdgeInsets.only(bottom: 16),
-          children: [
-            _Header(look: look, showWeather: showWeather, now: now),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Card(
-                    margin: EdgeInsets.zero,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            children: [
-                              _StopField(
-                                label: l10n.tripFrom,
-                                placeholder: l10n.tripChooseFrom,
-                                icon: Icons.trip_origin,
-                                stop: state.from,
-                                isHere:
-                                    state.from != null &&
-                                    state.from == state.here,
-                                trailing: switch (here) {
-                                  final here? => _HereButton(here),
-                                  null => null,
-                                },
-                                onTap: () async {
-                                  final stop = await pickStop(
-                                    context,
-                                    title: l10n.tripChooseFrom,
-                                  );
-                                  if (stop != null) cubit.setFrom(stop);
-                                },
-                              ),
-                              const Divider(height: 1, indent: 56),
-                              _StopField(
-                                label: l10n.tripTo,
-                                placeholder: l10n.tripChooseTo,
-                                icon: Icons.place,
-                                stop: state.to,
-                                isHere:
-                                    state.to != null && state.to == state.here,
-                                onTap: () async {
-                                  final stop = await pickStop(
-                                    context,
-                                    title: l10n.tripChooseTo,
-                                  );
-                                  if (stop != null) cubit.setTo(stop);
-                                },
-                              ),
-                            ],
+        builder: (context, state) => BackToTop(
+          tooltip: l10n.backToTop,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: BackToTop.space),
+            children: [
+              _Header(look: look, showWeather: showWeather, now: now),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              children: [
+                                _StopField(
+                                  label: l10n.tripFrom,
+                                  placeholder: l10n.tripChooseFrom,
+                                  icon: Icons.trip_origin,
+                                  stop: state.from,
+                                  isHere:
+                                      state.from != null &&
+                                      state.from == state.here,
+                                  trailing: switch (here) {
+                                    final here? => _HereButton(here),
+                                    null => null,
+                                  },
+                                  onTap: () async {
+                                    final stop = await pickStop(
+                                      context,
+                                      title: l10n.tripChooseFrom,
+                                    );
+                                    if (stop != null) cubit.setFrom(stop);
+                                  },
+                                ),
+                                const Divider(height: 1, indent: 56),
+                                _StopField(
+                                  label: l10n.tripTo,
+                                  placeholder: l10n.tripChooseTo,
+                                  icon: Icons.place,
+                                  stop: state.to,
+                                  isHere:
+                                      state.to != null &&
+                                      state.to == state.here,
+                                  onTap: () async {
+                                    final stop = await pickStop(
+                                      context,
+                                      title: l10n.tripChooseTo,
+                                    );
+                                    if (stop != null) cubit.setTo(stop);
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.swap_vert),
-                          tooltip: l10n.tripSwap,
-                          onPressed: state.from == null && state.to == null
-                              ? null
-                              : cubit.swap,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _TimeChooser(state.time),
-                  const SizedBox(height: 16),
-                  if (state.isSameStop)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        l10n.tripSameStop,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                          IconButton(
+                            icon: const Icon(Icons.swap_vert),
+                            tooltip: l10n.tripSwap,
+                            onPressed: state.from == null && state.to == null
+                                ? null
+                                : cubit.swap,
+                          ),
+                        ],
                       ),
                     ),
-                  // Right after what it searches for, so it is on screen
-                  // without scrolling; the filter below is optional.
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                      textStyle: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    icon: const Icon(Icons.search),
-                    label: Text(l10n.tripSearch),
-                    onPressed: switch (state.query) {
-                      final query? => () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => TripResultsPage(query: query),
-                        ),
-                      ),
-                      null => null,
-                    },
-                  ),
-                  if (context.maybeRead<ExcludedMeansCubit>() != null) ...[
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Heading(
-                            l10n.tripMeansTitle,
-                            style: Theme.of(context).textTheme.labelLarge,
+                    _TimeChooser(state.time),
+                    const SizedBox(height: 16),
+                    if (state.isSameStop)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          l10n.tripSameStop,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
                           ),
                         ),
-                        // The tiles often reach below the screen.
-                        ScrollMoreHint(tooltip: l10n.tripMeansShowAll),
-                      ],
+                      ),
+                    // Right after what it searches for, so it is on screen
+                    // without scrolling; the filter below is optional.
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        textStyle: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      icon: const Icon(Icons.search),
+                      label: Text(l10n.tripSearch),
+                      onPressed: switch (state.query) {
+                        final query? => () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => TripResultsPage(query: query),
+                          ),
+                        ),
+                        null => null,
+                      },
                     ),
-                    const TripMeansGrid(),
+                    if (context.maybeRead<ExcludedMeansCubit>() != null) ...[
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Heading(
+                              l10n.tripMeansTitle,
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                          ),
+                          // The tiles often reach below the screen.
+                          ScrollMoreHint(tooltip: l10n.tripMeansShowAll),
+                        ],
+                      ),
+                      const TripMeansGrid(),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: const DataAttribution(),

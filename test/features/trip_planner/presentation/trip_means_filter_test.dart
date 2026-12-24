@@ -183,14 +183,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    double hintOpacity(WidgetTester tester) => tester
+    double opacityOf(WidgetTester tester, String tooltip) => tester
         .widget<AnimatedOpacity>(
           find.ancestor(
-            of: find.byTooltip('Show all means of transport'),
+            of: find.byTooltip(tooltip),
             matching: find.byType(AnimatedOpacity),
           ),
         )
         .opacity;
+
+    double hintOpacity(WidgetTester tester) =>
+        opacityOf(tester, 'Show all means of transport');
 
     testWidgets('an arrow shows the tiles go on below, and scrolls to them', (
       tester,
@@ -206,10 +209,38 @@ void main() {
       expect(find.text('Others').hitTestable(), findsOneWidget);
     });
 
+    testWidgets('at the end, a button brings the page back to the top', (
+      tester,
+    ) async {
+      await pumpForm(tester, width: 411, height: 700);
+      await tester.pump();
+      expect(opacityOf(tester, 'Back to top'), 0);
+      expect(find.byTooltip('Back to top').hitTestable(), findsNothing);
+
+      await tester.tap(find.byTooltip('Show all means of transport'));
+      await tester.pumpAndSettle();
+      expect(opacityOf(tester, 'Back to top'), 1);
+      // It leaves the last tiles free.
+      expect(find.text('Others').hitTestable(), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back to top'));
+      await tester.pumpAndSettle();
+      expect(opacityOf(tester, 'Back to top'), 0);
+      expect(hintOpacity(tester), 1);
+      expect(
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels,
+        0,
+      );
+    });
+
     testWidgets('no arrow when everything fits', (tester) async {
       await pumpForm(tester, width: 411);
       await tester.pump();
       expect(hintOpacity(tester), 0);
+      expect(opacityOf(tester, 'Back to top'), 0);
     });
 
     testWidgets('Search comes before the means of transport', (tester) async {
