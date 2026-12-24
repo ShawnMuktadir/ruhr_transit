@@ -244,6 +244,8 @@
   "meansFerry": "Пором",
   "meansOnDemand": "Автобус на замовлення",
   "meansOther": "Інше",
+  "tripMeansShowAll": "Показати всі види транспорту",
+  "walkShowOnMap": "Показати пішу ділянку на карті",
   "tripMeansTitle": "Види транспорту",
   "tripMeansFilter": "Вибрати види транспорту",
   "tripMeansWithout": "Без {means}",

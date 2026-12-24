@@ -1325,6 +1325,14 @@
   "@meansOther": {
     "description": "Means-of-transport tile: the Wuppertal Schwebebahn, TaxiBus, cable cars and the rest."
   },
+  "tripMeansShowAll": "Alle Verkehrsmittel zeigen",
+  "@tripMeansShowAll": {
+    "description": "Tooltip and TalkBack label of the arrow beside the means of transport heading; scrolls down to all tiles."
+  },
+  "walkShowOnMap": "Fußweg auf der Karte zeigen",
+  "@walkShowOnMap": {
+    "description": "Tooltip of the map button on a walk in trip details; opens the Map tab zoomed to the walk."
+  },
   "tripMeansTitle": "Verkehrsmittel",
   "@tripMeansTitle": {
     "description": "Heading of the means-of-transport chips."

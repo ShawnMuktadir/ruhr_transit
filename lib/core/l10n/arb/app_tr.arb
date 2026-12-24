@@ -244,6 +244,8 @@
   "meansFerry": "Feribot",
   "meansOnDemand": "Çağrılı otobüs",
   "meansOther": "Diğer",
+  "tripMeansShowAll": "Tüm ulaşım araçlarını göster",
+  "walkShowOnMap": "Yürüyüşü haritada göster",
   "tripMeansTitle": "Ulaşım araçları",
   "tripMeansFilter": "Ulaşım araçlarını seç",
   "tripMeansWithout": "{means} hariç",

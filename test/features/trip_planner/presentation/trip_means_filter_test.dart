@@ -127,9 +127,10 @@ void main() {
       WidgetTester tester, {
       required double width,
       double textScale = 1,
+      double height = 2000,
     }) async {
       tester.view
-        ..physicalSize = Size(width * 3, 6000)
+        ..physicalSize = Size(width * 3, height * 3)
         ..devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
@@ -180,6 +181,35 @@ void main() {
 
       expect(firstRow(tester), lessThan(3));
       expect(tester.takeException(), isNull);
+    });
+
+    double hintOpacity(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.byTooltip('Show all means of transport'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+
+    testWidgets('an arrow shows the tiles go on below, and scrolls to them', (
+      tester,
+    ) async {
+      await pumpForm(tester, width: 411, height: 700);
+      await tester.pump();
+      expect(hintOpacity(tester), 1);
+
+      await tester.tap(find.byTooltip('Show all means of transport'));
+      await tester.pumpAndSettle();
+      expect(hintOpacity(tester), 0);
+      expect(find.byType(TripMeansTile).hitTestable(), findsWidgets);
+      expect(find.text('Others').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('no arrow when everything fits', (tester) async {
+      await pumpForm(tester, width: 411);
+      await tester.pump();
+      expect(hintOpacity(tester), 0);
     });
 
     testWidgets('Search comes before the means of transport', (tester) async {
