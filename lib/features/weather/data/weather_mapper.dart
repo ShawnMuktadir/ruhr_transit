@@ -51,20 +51,16 @@ Weather mapWeather(
   }
 
   return Weather(
-    sky: switch (now['icon']) {
-      'clear-day' => WeatherSky.clearDay,
-      'clear-night' => WeatherSky.clearNight,
-      'partly-cloudy-day' => WeatherSky.partlyCloudyDay,
-      'partly-cloudy-night' => WeatherSky.partlyCloudyNight,
-      'cloudy' => WeatherSky.cloudy,
-      'fog' => WeatherSky.fog,
-      'wind' => WeatherSky.wind,
+    // The icon can say "cloudy" while the condition says rain. The
+    // condition wins, so the chip does not show "Cloudy" beside "It's
+    // raining".
+    sky: switch (now['condition']) {
       'rain' => WeatherSky.rain,
       'sleet' => WeatherSky.sleet,
       'snow' => WeatherSky.snow,
       'hail' => WeatherSky.hail,
       'thunderstorm' => WeatherSky.thunderstorm,
-      _ => WeatherSky.unknown,
+      _ => _sky(now['icon']),
     },
     temperature: switch (now['temperature']) {
       final num celsius => celsius.toDouble(),
@@ -86,4 +82,21 @@ PrecipitationKind? _kind(Object? condition) => switch (condition) {
 DateTime? _time(Object? json) => switch (json) {
   final String text => DateTime.tryParse(text)?.toUtc(),
   _ => null,
+};
+
+/// Bright Sky's `icon`.
+WeatherSky _sky(Object? icon) => switch (icon) {
+  'clear-day' => WeatherSky.clearDay,
+  'clear-night' => WeatherSky.clearNight,
+  'partly-cloudy-day' => WeatherSky.partlyCloudyDay,
+  'partly-cloudy-night' => WeatherSky.partlyCloudyNight,
+  'cloudy' => WeatherSky.cloudy,
+  'fog' => WeatherSky.fog,
+  'wind' => WeatherSky.wind,
+  'rain' => WeatherSky.rain,
+  'sleet' => WeatherSky.sleet,
+  'snow' => WeatherSky.snow,
+  'hail' => WeatherSky.hail,
+  'thunderstorm' => WeatherSky.thunderstorm,
+  _ => WeatherSky.unknown,
 };

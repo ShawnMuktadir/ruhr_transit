@@ -103,6 +103,39 @@ void main() {
       expect(weather.precipitation?.kind, PrecipitationKind.rain);
     });
 
+    test('while the station sees rain, the sky is rain, not the icon', () {
+      // Recorded in Bochum on 24 December 2026: no rain measured yet.
+      final weather = mapWeather({
+        'weather': {
+          'timestamp': '2026-12-24T20:00:00+00:00',
+          'condition': 'rain',
+          'icon': 'cloudy',
+          'precipitation_60': 0.0,
+        },
+      });
+
+      expect(weather.sky, WeatherSky.rain);
+      expect(weather.precipitation?.isNow, isTrue);
+    });
+
+    test('snow, hail and thunderstorms also win over the icon', () {
+      for (final (condition, sky) in [
+        ('snow', WeatherSky.snow),
+        ('hail', WeatherSky.hail),
+        ('thunderstorm', WeatherSky.thunderstorm),
+        ('sleet', WeatherSky.sleet),
+      ]) {
+        final weather = mapWeather({
+          'weather': {
+            'timestamp': '2026-12-24T20:00:00+00:00',
+            'condition': condition,
+            'icon': 'cloudy',
+          },
+        });
+        expect(weather.sky, sky, reason: condition);
+      }
+    });
+
     test('an unknown or missing icon is unknown', () {
       final weather = mapWeather({
         'weather': {'timestamp': '2026-11-02T20:00:00+01:00', 'icon': null},

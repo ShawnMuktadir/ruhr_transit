@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:ruhr_transit/core/domain/geo_point.dart';
@@ -36,6 +37,7 @@ class TripMap extends StatefulWidget {
     this.runs,
     this.now = DateTime.now,
     this.showVehicles = true,
+    this.focus,
     super.key,
   });
 
@@ -52,6 +54,9 @@ class TripMap extends StatefulWidget {
   /// False while the tab is not shown: the map keeps where it was zoomed
   /// to, but asks VRR for no runs.
   final bool showVehicles;
+
+  /// A leg to zoom to when set, e.g. a walk tapped in trip details.
+  final ValueListenable<Leg?>? focus;
 
   @override
   State<TripMap> createState() => _TripMapState();
@@ -70,24 +75,49 @@ class _TripMapState extends State<TripMap> {
   /// Between the runs' 30-second refreshes the vehicles still move on.
   Timer? _tick;
 
+  final _camera = MapController();
+  var _ready = false;
+
   @override
   void initState() {
     super.initState();
+    widget.focus?.addListener(_zoomToFocus);
     _syncRuns();
   }
 
   @override
   void didUpdateWidget(TripMap oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.focus != widget.focus) {
+      oldWidget.focus?.removeListener(_zoomToFocus);
+      widget.focus?.addListener(_zoomToFocus);
+    }
     _syncRuns();
   }
 
   @override
   void dispose() {
+    widget.focus?.removeListener(_zoomToFocus);
+    _camera.dispose();
     _tick?.cancel();
     _listened?.removeListener(_onRuns);
     _own?.dispose();
     super.dispose();
+  }
+
+  /// Zooms to the focused leg, once the map can move.
+  void _zoomToFocus() {
+    final leg = widget.focus?.value;
+    if (leg == null || !_ready) return;
+    final line = legLine(leg);
+    if (line.length < 2) return;
+    _camera.fitCamera(
+      CameraFit.coordinates(
+        coordinates: [for (final p in line) toLatLng(p)],
+        padding: const EdgeInsets.all(48),
+        maxZoom: 18,
+      ),
+    );
   }
 
   void _onRuns() {
@@ -210,7 +240,12 @@ class _TripMapState extends State<TripMap> {
       ),
       excludeSemantics: true,
       child: FlutterMap(
+        mapController: _camera,
         options: MapOptions(
+          onMapReady: () {
+            _ready = true;
+            _zoomToFocus();
+          },
           initialCameraFit: CameraFit.coordinates(
             coordinates: [for (final p in points) toLatLng(p)],
             padding: const EdgeInsets.all(48),
@@ -259,11 +294,12 @@ class _TripMapState extends State<TripMap> {
         ],
       ),
     );
-    if (current == null) return map;
+    // Always in a column, so the map keeps its zoom when the card comes
+    // and goes.
     return Column(
       children: [
-        _ProgressCard(current),
-        Expanded(child: map),
+        if (current != null) _ProgressCard(current),
+        Expanded(key: const ValueKey('map'), child: map),
       ],
     );
   }

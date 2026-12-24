@@ -73,6 +73,9 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
   /// moves from "upcoming" to "live" to "ended" while the page stays open.
   Timer? _tick;
 
+  /// The walk a "show on map" tap asked the map to zoom to.
+  final _mapFocus = ValueNotifier<Leg?>(null);
+
   @override
   void initState() {
     super.initState();
@@ -95,6 +98,7 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
   void dispose() {
     _tick?.cancel();
     _live?.dispose();
+    _mapFocus.dispose();
     _tabs.dispose();
     super.dispose();
   }
@@ -124,6 +128,15 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
         ),
       );
     };
+  }
+
+  /// Switches to the map, zoomed to [walk].
+  void _showOnMap(WalkLeg walk) {
+    // Cleared first, so a second tap on the same walk zooms again.
+    _mapFocus
+      ..value = null
+      ..value = walk;
+    _tabs.animateTo(1);
   }
 
   /// The changes with the live times of the rides' runs where loaded.
@@ -193,6 +206,12 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
     }
     final stop = boardingStopOf(first);
     if (stop == null) return null;
+    // The trip starts at the stop the user chose to start from: they plan
+    // to be there, and from far away VRR finds no walk to it anyway.
+    if (widget.query?.from case final from?
+        when from.id == stop.id || from.fullName == stop.fullName) {
+      return null;
+    }
     final l10n = AppLocalizations.of(context);
     return ListCard(
       child: ListTile(
@@ -286,6 +305,7 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
           live,
           widget.now,
           opened: _walk,
+          onShowOnMap: withMap ? _showOnMap : null,
         ),
       ],
     );
@@ -304,6 +324,7 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
                   live: live,
                   now: widget.now,
                   showVehicles: onMap,
+                  focus: _mapFocus,
                 ),
               ],
             )
@@ -320,6 +341,7 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
     LiveRuns? live,
     DateTime Function() now, {
     WalkLeg? opened,
+    void Function(WalkLeg walk)? onShowOnMap,
   }) {
     final widgets = <Widget>[];
     final changeTo = {for (final change in changes) change.to: change};
@@ -332,6 +354,9 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
                 leg,
                 // The whole journey, or the way the user just asked for.
                 showDirections: legs.length == 1 || identical(leg, opened),
+                onShowOnMap: onShowOnMap == null || legLine(leg).length < 2
+                    ? null
+                    : () => onShowOnMap(leg),
               ),
             ),
           );
@@ -415,9 +440,12 @@ class _RideTile extends StatelessWidget {
 }
 
 class _WalkTile extends StatelessWidget {
-  const _WalkTile(this.leg, {this.showDirections = false});
+  const _WalkTile(this.leg, {this.showDirections = false, this.onShowOnMap});
 
   final WalkLeg leg;
+
+  /// Opens the walk on the map; null without a map.
+  final VoidCallback? onShowOnMap;
 
   /// The whole journey is this walk, so its directions are open.
   final bool showDirections;
@@ -437,6 +465,14 @@ class _WalkTile extends StatelessWidget {
         '${leg.origin.name.isolatedIn(context)} ${routeArrow(context)} '
         '${leg.destination.name.isolatedIn(context)}',
       ),
+      trailing: switch (onShowOnMap) {
+        final onPressed? => IconButton(
+          icon: const Icon(Icons.map_outlined),
+          tooltip: l10n.walkShowOnMap,
+          onPressed: onPressed,
+        ),
+        null => null,
+      },
     );
     if (leg.steps.isEmpty) return tile;
     return Column(

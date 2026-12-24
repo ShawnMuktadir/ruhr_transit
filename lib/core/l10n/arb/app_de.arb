@@ -1202,9 +1202,9 @@
   "@weatherRefreshHint": {
     "description": "TalkBack: what tapping the weather chip does when it shows the weather."
   },
-  "weatherAttribution": "Wetterdaten: Deutscher Wetterdienst, über Bright Sky",
+  "weatherAttribution": "Quelle: Deutscher Wetterdienst",
   "@weatherAttribution": {
-    "description": "Source of the weather data, required by the DWD terms."
+    "description": "Source of the weather data. The DWD terms (CC BY 4.0) require this note directly at the data, in the DWD wording \"Quelle: Deutscher Wetterdienst\"."
   },
   "tripUseLocation": "Aktuellen Standort als Start verwenden",
   "@tripUseLocation": {
@@ -1324,6 +1324,18 @@
   "meansOther": "Andere",
   "@meansOther": {
     "description": "Means-of-transport tile: the Wuppertal Schwebebahn, TaxiBus, cable cars and the rest."
+  },
+  "tripMeansShowAll": "Alle Verkehrsmittel zeigen",
+  "@tripMeansShowAll": {
+    "description": "Tooltip and TalkBack label of the arrow beside the means of transport heading; scrolls down to all tiles."
+  },
+  "backToTop": "Nach oben",
+  "@backToTop": {
+    "description": "Tooltip and TalkBack label of the button that scrolls a long page back to its top; shown at the end of the page."
+  },
+  "walkShowOnMap": "Fußweg auf der Karte zeigen",
+  "@walkShowOnMap": {
+    "description": "Tooltip of the map button on a walk in trip details; opens the Map tab zoomed to the walk."
   },
   "tripMeansTitle": "Verkehrsmittel",
   "@tripMeansTitle": {

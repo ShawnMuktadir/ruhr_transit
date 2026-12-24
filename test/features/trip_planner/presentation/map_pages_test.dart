@@ -262,6 +262,21 @@ void main() {
       expect(find.byType(TripMap, skipOffstage: false), findsNothing);
     });
 
+    testWidgets('a walk opens the map tab from its map button', (tester) async {
+      await tester.pumpWidget(
+        app(JourneyDetailsPage(journey: recorded, runs: null)),
+      );
+      expect(find.byType(TripMap), findsNothing);
+
+      final button = find.byTooltip('Show walk on map').first;
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byType(TripMap), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the map shares the runs of the details and shows vehicles '
         'only while its tab is shown', (tester) async {
       final ride = recorded.legs.first as TransitLeg;

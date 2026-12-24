@@ -16,6 +16,7 @@ import 'package:ruhr_transit/features/trip_planner/data/efa_trip_remote_source.d
 import 'package:ruhr_transit/features/trip_planner/data/trip_repository_impl.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/current_location_finder.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/trip_query.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/walk_to_stop.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/journey_details_page.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/stop_actions.dart';
@@ -251,7 +252,7 @@ void main() {
       trips = FakeTripRepository();
     });
 
-    Widget app(Journey journey) => BlocProvider(
+    Widget app(Journey journey, {TripQuery? query}) => BlocProvider(
       create: (_) => FavouriteJourneysCubit(FakeFavouriteJourneysRepository()),
       child: MaterialApp(
         locale: const Locale('en'),
@@ -265,7 +266,7 @@ void main() {
           ),
           child: child!,
         ),
-        home: JourneyDetailsPage(journey: journey, runs: null),
+        home: JourneyDetailsPage(journey: journey, query: query, runs: null),
       ),
     );
 
@@ -316,6 +317,27 @@ void main() {
       await tester.tap(find.text('Walk to Bochum Ruhr-Universität'));
       await tester.pumpAndSettle();
       expect(find.text('No walking route found.'), findsOneWidget);
+    });
+
+    testWidgets('a trip from the stop the user chose is not offered it', (
+      tester,
+    ) async {
+      const from = Stop(
+        id: 'de:05911:5554',
+        name: 'Ruhr-Universität',
+        fullName: 'Bochum Ruhr-Universität',
+        latitude: 51.4446,
+        longitude: 7.2617,
+      );
+      await tester.pumpWidget(
+        app(
+          u35,
+          query: const TripQuery(from: from, to: bochumHbf, time: LeaveNow()),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.textContaining('Walk to '), findsNothing);
     });
 
     testWidgets('a trip that already starts with a walk is not offered it', (
