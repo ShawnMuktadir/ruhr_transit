@@ -201,8 +201,10 @@ void main() {
       String short, {
       required String town,
       bool best = false,
+      List<int> classes = const [13],
     }) => {
       'id': id,
+      'productClasses': classes,
       'name': name,
       'disassembledName': short,
       'type': 'stop',
@@ -275,6 +277,124 @@ void main() {
       expect(
         [for (final stop in (result as Ok<List<Stop>>).value) stop.id],
         ['de:05111:1'],
+      );
+    });
+
+    test('a district tries its town in brackets', () async {
+      // As VRR answered live for "Maastricht" and "Maastricht Bf" (trimmed).
+      final maastricht = jsonEncode({
+        'locations': [
+          {
+            'id': 'suburbID:1:Scharn',
+            'name': 'Scharn (Maastricht)',
+            'type': 'suburb',
+            'isBest': true,
+            'matchQuality': 250,
+            'parent': {
+              'id': 'placeID:2',
+              'name': 'Scharn (Maastricht)',
+              'type': 'locality',
+            },
+          },
+        ],
+      });
+      final maastrichtBf = jsonEncode({
+        'locations': [
+          stop(
+            'NL:S:mtn',
+            'Maastricht, Noord Bf',
+            'Noord Bf',
+            town: 'Maastricht',
+          ),
+          stop(
+            'NL:S:mt',
+            'Maastricht, Bf',
+            'Bf',
+            town: 'Maastricht',
+            best: true,
+          ),
+        ],
+      });
+      final repository = repositoryAnswering(
+        (options) async =>
+            textResponse(switch (options.queryParameters['name_sf']) {
+              'Maastricht' => maastricht,
+              'Maastricht Bf' => maastrichtBf,
+              _ => '{"locations":[]}',
+            }),
+      );
+
+      final result = await repository.searchStops('Maastricht');
+
+      expect(
+        [for (final r in adapter.requests) r.uri.queryParameters['name_sf']],
+        ['Maastricht', 'Scharn (Maastricht) Bf', 'Maastricht Bf'],
+      );
+      expect(
+        [for (final stop in (result as Ok<List<Stop>>).value) stop.id],
+        ['NL:S:mt', 'NL:S:mtn'],
+      );
+    });
+
+    test('a town found by its own name does not try the brackets', () async {
+      final repository = repositoryAnswering(
+        (options) async => textResponse(
+          options.queryParameters['name_sf'] == 'Venlo Bf' ? venloBf : venlo,
+        ),
+      );
+
+      await repository.searchStops('Venlo');
+
+      expect(adapter.requests, hasLength(2));
+    });
+
+    test('stations with trains come before bus stops', () async {
+      // As VRR answered live for "Passau Bf" (trimmed): the bus stop
+      // Bahnhofstraße is its best match, the Hauptbahnhof is not.
+      final passau = jsonEncode({
+        'locations': [
+          {
+            'id': 'suburbID:1:Walding',
+            'name': 'Walding (Passau)',
+            'type': 'suburb',
+            'isBest': true,
+            'matchQuality': 250,
+          },
+        ],
+      });
+      final passauBf = jsonEncode({
+        'locations': [
+          stop(
+            'de:09262:1',
+            'Passau, Hauptbahnhof',
+            'Hauptbahnhof',
+            town: 'Passau',
+            classes: [13, 5],
+          ),
+          stop(
+            'de:09262:2',
+            'Passau, Passau, Bahnhofstraße',
+            'Passau, Bahnhofstraße',
+            town: 'Passau',
+            best: true,
+            classes: [5],
+          ),
+        ],
+      });
+      final repository = repositoryAnswering(
+        (options) async =>
+            textResponse(switch (options.queryParameters['name_sf']) {
+              'Passau' => passau,
+              'Passau Bf' => passauBf,
+              _ => '{"locations":[]}',
+            }),
+      );
+
+      final result = await repository.searchStops('Passau');
+
+      expect(
+        [for (final stop in (result as Ok<List<Stop>>).value) stop.id],
+        ['de:09262:1', 'de:09262:2'],
       );
     });
 
