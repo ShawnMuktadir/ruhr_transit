@@ -41,6 +41,7 @@ import 'package:ruhr_transit/features/stop_search/presentation/stop_search_page.
 import 'package:ruhr_transit/features/trip_planner/data/trip_mapper.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/current_location_finder.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/trip_means.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_query.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/walk_to_stop.dart';
@@ -49,11 +50,15 @@ import 'package:ruhr_transit/features/trip_planner/presentation/stop_actions.dar
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_form_cubit.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_form_page.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_map.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/trip_means_filter.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_cubit.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_page.dart';
 import 'package:ruhr_transit/features/weather/domain/weather.dart';
 import 'package:ruhr_transit/features/weather/domain/weather_repository.dart';
 import 'package:ruhr_transit/features/weather/presentation/weather_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../helpers/fake_departure_repository.dart';
 import '../helpers/fake_favourite_journeys_repository.dart';
@@ -352,6 +357,19 @@ void main() {
         ..setTo(dortmundHbf)
         ..arriveBy(DateTime(2026, 11, 2, 18, 30)),
       child: const TripFormView(),
+    ),
+    'trip form, some means of transport off': () => BlocProvider(
+      create: (_) {
+        SharedPreferencesAsyncPlatform.instance =
+            InMemorySharedPreferencesAsync.empty();
+        return ExcludedMeansCubit(SharedPreferencesAsync())
+          ..toggle(TripMeans.ice)
+          ..toggle(TripMeans.bus);
+      },
+      child: BlocProvider(
+        create: (_) => TripFormCubit(),
+        child: const TripFormView(),
+      ),
     ),
     'trip form with the weather': () => planner(
       WeatherCubit(
