@@ -216,7 +216,7 @@
   "weatherNoPosition": "Місцезнаходження не знайдено: торкніться, щоб повторити",
   "weatherFailed": "Погода зараз недоступна: торкніться, щоб повторити",
   "weatherRefreshHint": "оновити",
-  "weatherAttribution": "Дані про погоду: Deutscher Wetterdienst, через Bright Sky",
+  "weatherAttribution": "Джерело: Deutscher Wetterdienst",
   "tripUseLocation": "Використати поточне місцезнаходження як початок",
   "tripCurrentLocation": "Поточне місцезнаходження",
   "tripLocating": "Визначення вашого місцезнаходження …",

@@ -216,7 +216,7 @@
   "weatherNoPosition": "Ubicación no encontrada: toca para reintentar",
   "weatherFailed": "El tiempo no está disponible ahora: toca para reintentar",
   "weatherRefreshHint": "actualizar",
-  "weatherAttribution": "Datos del tiempo: Deutscher Wetterdienst, vía Bright Sky",
+  "weatherAttribution": "Fuente: Deutscher Wetterdienst",
   "tripUseLocation": "Usar la ubicación actual como origen",
   "tripCurrentLocation": "Ubicación actual",
   "tripLocating": "Buscando tu ubicación …",

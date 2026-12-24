@@ -1202,9 +1202,9 @@
   "@weatherRefreshHint": {
     "description": "TalkBack: what tapping the weather chip does when it shows the weather."
   },
-  "weatherAttribution": "Wetterdaten: Deutscher Wetterdienst, über Bright Sky",
+  "weatherAttribution": "Quelle: Deutscher Wetterdienst",
   "@weatherAttribution": {
-    "description": "Source of the weather data, required by the DWD terms."
+    "description": "Source of the weather data. The DWD terms (CC BY 4.0) require this note directly at the data, in the DWD wording \"Quelle: Deutscher Wetterdienst\"."
   },
   "tripUseLocation": "Aktuellen Standort als Start verwenden",
   "@tripUseLocation": {

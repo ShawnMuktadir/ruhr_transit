@@ -309,11 +309,11 @@ void main() {
 
       final greeting = tester.getSemantics(find.textContaining('Shawn')).label;
       final credit = tester
-          .getSemantics(find.textContaining('Bright Sky'))
+          .getSemantics(find.textContaining('Deutscher Wetterdienst'))
           .label;
       expect(greeting, contains('Shawn'));
-      expect(greeting, isNot(contains('Bright Sky')));
-      expect(credit, contains('Bright Sky'));
+      expect(greeting, isNot(contains('Deutscher Wetterdienst')));
+      expect(credit, contains('Deutscher Wetterdienst'));
       expect(credit, isNot(contains('Shawn')));
       semantics.dispose();
     });
