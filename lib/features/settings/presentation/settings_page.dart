@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -121,6 +123,7 @@ class SettingsPage extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => open(const LegalPage(LegalDocument.terms)),
               ),
+              _LicensesTile(packageInfo: packageInfo),
             ],
           ),
           _SectionHeader(l10n.settingsAbout),
@@ -154,34 +157,51 @@ class _AboutState extends State<_About> {
             '${data.version} (${data.buildNumber})',
           _ => null,
         };
-        return Column(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: Text(switch (snapshot) {
-                AsyncSnapshot(hasError: true) => l10n.aboutVersionUnavailable,
-                _ when version != null => l10n.aboutVersion(version),
-                // Reading the version takes a moment; a blank line rather
-                // than a spinner for so short a wait.
-                _ => '',
-              }),
-              subtitle: Text(l10n.dataAttribution),
-            ),
-            ListTile(
-              leading: const Icon(Icons.article_outlined),
-              title: Text(l10n.aboutLicenses),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => showLicensePage(
-                context: context,
-                applicationName: l10n.appTitle,
-                applicationVersion: version,
-              ),
-            ),
-          ],
+        return ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(switch (snapshot) {
+            AsyncSnapshot(hasError: true) => l10n.aboutVersionUnavailable,
+            _ when version != null => l10n.aboutVersion(version),
+            // Reading the version takes a moment; a blank line rather
+            // than a spinner for so short a wait.
+            _ => '',
+          }),
+          subtitle: Text(l10n.dataAttribution),
         );
       },
     );
   }
+}
+
+/// The licences of the code the app is built on, which their licences ask
+/// to ship with the app. Under Legal, beside the privacy policy and terms.
+class _LicensesTile extends StatelessWidget {
+  const _LicensesTile({required this.packageInfo});
+
+  final Future<PackageInfo> Function() packageInfo;
+
+  Future<void> _open(BuildContext context) async {
+    final title = AppLocalizations.of(context).appTitle;
+    // The version heads the page; without it the page still opens.
+    final version = await packageInfo().then<String?>(
+      (info) => '${info.version} (${info.buildNumber})',
+      onError: (Object _) => null,
+    );
+    if (!context.mounted) return;
+    showLicensePage(
+      context: context,
+      applicationName: title,
+      applicationVersion: version,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: const Icon(Icons.article_outlined),
+    title: Text(AppLocalizations.of(context).aboutLicenses),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: () => unawaited(_open(context)),
+  );
 }
 
 class _SectionHeader extends StatelessWidget {

@@ -299,16 +299,39 @@ void main() {
     expect(find.textContaining('Impressum'), findsNothing);
   });
 
-  testWidgets('about shows the version, attribution and licences', (
-    tester,
-  ) async {
+  testWidgets('about shows the version and attribution', (tester) async {
+    await pumpSettings(tester);
+    await tester.ensureVisible(find.text('Version 1.0.0 (1)'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Verkehrsverbund Rhein-Ruhr'), findsOneWidget);
+  });
+
+  testWidgets('the licences are under Legal, after the terms', (tester) async {
     await pumpSettings(tester);
     await tester.ensureVisible(find.text('Open source licences'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Version 1.0.0 (1)'), findsOneWidget);
-    expect(find.textContaining('Verkehrsverbund Rhein-Ruhr'), findsOneWidget);
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(
+      top('Open source licences'),
+      greaterThan(top('Terms and conditions')),
+    );
+    expect(top('Open source licences'), lessThan(top('About')));
 
+    await tester.tap(find.text('Open source licences'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsOneWidget);
+    expect(find.text('1.0.0 (1)'), findsOneWidget);
+  });
+
+  testWidgets('the licences open without the version too', (tester) async {
+    await pumpSettings(
+      tester,
+      packageInfo: () async => throw Exception('no platform'),
+    );
+    await tester.ensureVisible(find.text('Open source licences'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Open source licences'));
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);
@@ -319,9 +342,7 @@ void main() {
       tester,
       packageInfo: () async => throw Exception('no platform'),
     );
-    await tester.ensureVisible(find.text('Open source licences'));
-    await tester.pumpAndSettle();
-
+    await tester.ensureVisible(find.text('Version unavailable'));
     expect(find.text('Version unavailable'), findsOneWidget);
   });
 }
