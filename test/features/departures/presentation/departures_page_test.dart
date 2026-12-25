@@ -6,6 +6,7 @@ import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/line_badge.dart';
+import 'package:ruhr_transit/core/widgets/platform_chip.dart';
 import 'package:ruhr_transit/features/departures/domain/departure.dart';
 import 'package:ruhr_transit/features/departures/domain/departure_board.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_cubit.dart';
@@ -483,6 +484,41 @@ void main() {
     expect(
       tester.getTopLeft(destination).dy,
       greaterThanOrEqualTo(tester.getBottomLeft(badge).dy),
+    );
+  });
+
+  testWidgets('below each other, the times line up whatever the badge', (
+    tester,
+  ) async {
+    final bus349 = Departure(
+      line: '349',
+      mode: TransportMode.bus,
+      destination: 'Blankensteiner Str.',
+      plannedTime: DateTime.utc(2026, 10, 25, 17, 15),
+      platform: '03',
+      plannedPlatform: '03',
+    );
+    repository.autoReply = Ok([delayedRe16, bus349]);
+    // Tall, so both cards are on screen.
+    tester.view.physicalSize = const Size(480, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // 130 %: below each other already. The test font is wide, so "Bus 349"
+    // is narrower than half the row and "Train RE16" is not.
+    await pumpPage(tester, textScale: 1.3);
+
+    final chips = find.byType(PlatformChip);
+    expect(chips, findsNWidgets(2));
+    final badges = find.byType(LineBadge);
+    // Badges of different widths ...
+    expect(
+      tester.getSize(badges.at(0)).width,
+      isNot(tester.getSize(badges.at(1)).width),
+    );
+    // ... and still both times and platforms end at the card's edge.
+    expect(
+      tester.getTopRight(chips.at(0)).dx,
+      tester.getTopRight(chips.at(1)).dx,
     );
   });
 }
