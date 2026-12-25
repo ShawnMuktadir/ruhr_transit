@@ -443,11 +443,17 @@ class _DepartureTile extends StatelessWidget {
                     children: [
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        // The time always ends at the card's edge, so the
+                        // times line up from card to card, whatever the
+                        // badge's width.
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // Flexible: "Autobús 354" or "Трамвай 310" at
-                          // large text is wider than half a phone; the
+                          // Flexible, both: "Autobús 354" or "Трамвай 310"
+                          // at large text is wider than half a phone; the
                           // badge then wraps instead of pushing the time
-                          // off screen.
+                          // off screen. Neither is Expanded: an Expanded
+                          // time would take half the row and end in its
+                          // middle next to a short badge.
                           Flexible(
                             child: LineBadge(
                               departure.line,
@@ -455,7 +461,7 @@ class _DepartureTile extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 16),
-                          Expanded(
+                          Flexible(
                             child: _TimeAndPlatform(
                               departure,
                               reminderSet: isSet,
