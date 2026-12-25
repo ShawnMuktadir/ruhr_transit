@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -7,9 +8,12 @@ import 'package:ruhr_transit/core/domain/geo_point.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/base_map.dart';
+import 'package:ruhr_transit/core/map/map_controls.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
+import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
+import 'package:ruhr_transit/features/nearby_stops/domain/location_source.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/ride_progress.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
@@ -38,6 +42,7 @@ class TripMap extends StatefulWidget {
     this.now = DateTime.now,
     this.showVehicles = true,
     this.focus,
+    this.location,
     super.key,
   });
 
@@ -58,6 +63,10 @@ class TripMap extends StatefulWidget {
   /// A leg to zoom to when set, e.g. a walk tapped in trip details.
   final ValueListenable<Leg?>? focus;
 
+  /// Reads the user's location for the "show my location" button. Null: no
+  /// button. Read only when the button is tapped; it stays on the phone.
+  final LocationSource? location;
+
   @override
   State<TripMap> createState() => _TripMapState();
 }
@@ -77,6 +86,10 @@ class _TripMapState extends State<TripMap> {
 
   final _camera = MapController();
   var _ready = false;
+
+  /// Where the user was when they last tapped "show my location".
+  GeoPoint? _me;
+  var _locating = false;
 
   @override
   void initState() {
@@ -118,6 +131,47 @@ class _TripMapState extends State<TripMap> {
         maxZoom: 18,
       ),
     );
+  }
+
+  /// Reads the location once, shows the user's dot and moves the map
+  /// there, or says why it could not.
+  Future<void> _showMe() async {
+    final source = widget.location;
+    if (source == null || _locating) return;
+    setState(() => _locating = true);
+    final result = await source.currentLocation();
+    if (!mounted) return;
+    setState(() => _locating = false);
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    switch (result) {
+      case Located(:final latitude, :final longitude):
+        final me = GeoPoint(latitude, longitude);
+        setState(() => _me = me);
+        if (_ready) {
+          _camera.move(toLatLng(me), math.max(_camera.camera.zoom, 15));
+        }
+      case LocationOff():
+        messenger.showMessage(
+          l10n.tripHereOff,
+          action: SnackBarAction(
+            label: l10n.actionTurnOn,
+            onPressed: () => unawaited(source.openLocationSettings()),
+          ),
+        );
+      case LocationPermissionDenied(permanently: true):
+        messenger.showMessage(
+          l10n.tripHereDeniedForever,
+          action: SnackBarAction(
+            label: l10n.actionSettings,
+            onPressed: () => unawaited(source.openAppSettings()),
+          ),
+        );
+      case LocationPermissionDenied():
+        messenger.showMessage(l10n.tripHereDenied);
+      case LocationTimeout():
+        messenger.showMessage(l10n.tripHereNoPosition);
+    }
   }
 
   void _onRuns() {
@@ -290,6 +344,8 @@ class _TripMapState extends State<TripMap> {
           for (final ride in live)
             if (ride.vehicle case final point?)
               _VehicleMarker(ride.ride, point: point),
+          if (_me case final me?)
+            MarkerLayer(markers: [youMarker(context, toLatLng(me))]),
           BaseMap.credit(context, widget.now()),
         ],
       ),
@@ -299,7 +355,21 @@ class _TripMapState extends State<TripMap> {
     return Column(
       children: [
         if (current != null) _ProgressCard(current),
-        Expanded(key: const ValueKey('map'), child: map),
+        Expanded(
+          key: const ValueKey('map'),
+          // The buttons sit outside the map's summary, so TalkBack reaches
+          // them.
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              map,
+              MapControls(
+                onLocate: widget.location == null ? null : _showMe,
+                locating: _locating,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

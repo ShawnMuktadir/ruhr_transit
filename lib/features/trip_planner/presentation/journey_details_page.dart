@@ -12,6 +12,7 @@ import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/core/widgets/translate.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journey_button.dart';
+import 'package:ruhr_transit/features/nearby_stops/domain/location_source.dart';
 import 'package:ruhr_transit/features/reminders/presentation/reminder_tile.dart';
 import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/change_risk.dart';
@@ -37,6 +38,7 @@ class JourneyDetailsPage extends StatefulWidget {
     required this.journey,
     this.query,
     this.runs = _runRepository,
+    this.location = _locationSource,
     this.now = DateTime.now,
     super.key,
   });
@@ -51,10 +53,16 @@ class JourneyDetailsPage extends StatefulWidget {
   /// shows the rides without their runs.
   final VehicleRunRepository Function()? runs;
 
+  /// Reads the user's location for the map's "show my location" button;
+  /// null shows no button.
+  final LocationSource Function()? location;
+
   /// The clock the vehicles' positions are calculated for.
   final DateTime Function() now;
 
   static VehicleRunRepository _runRepository() => getIt<VehicleRunRepository>();
+
+  static LocationSource _locationSource() => getIt<LocationSource>();
 
   @override
   State<JourneyDetailsPage> createState() => _JourneyDetailsPageState();
@@ -325,6 +333,7 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
                   now: widget.now,
                   showVehicles: onMap,
                   focus: _mapFocus,
+                  location: widget.location?.call(),
                 ),
               ],
             )

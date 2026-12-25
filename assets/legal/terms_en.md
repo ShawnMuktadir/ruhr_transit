@@ -23,9 +23,18 @@ Names of transport associations, companies and services, such as VRR, Deutsche B
 
 - **Timetables and live data**: Verkehrsverbund Rhein-Ruhr (VRR, www.vrr.de), through its open timetable service.
 - **Weather**: Deutscher Wetterdienst, through Bright Sky (brightsky.dev).
-- **Maps**: basemap.de, © GeoBasis-DE / BKG, licence CC BY 4.0.
+- **Maps**: basemap.de, © GeoBasis-DE / BKG, licence CC BY 4.0. Near and across the borders: TopPlusOpen, © BKG, dl-de/by-2-0 (Datenlizenz Deutschland Namensnennung 2.0), data sources: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_topplusopen.html. Outside Germany, TopPlusOpen is based on data from OpenStreetMap (© OpenStreetMap contributors).
 
 The app shows this data as it is delivered. I do not check or change it.
+
+## What the app covers
+
+The app is free and has no paid version. Everything below applies to everyone.
+
+- **Timetables and trips**: in the VRR area and across Germany, as far as the VRR service knows them. Some stations just across the border can be found, such as Venlo or Maastricht. Many places abroad cannot be found.
+- **Maps**: Germany, and a strip of at least about 30 km beyond its borders, for example around Venlo, Maastricht, Strasbourg, Basel, Salzburg or Szczecin. Further away, the map stays blank.
+- **Weather**: for places in Germany, from the data of Deutscher Wetterdienst.
+- Tickets, prices and bookings are not part of the app.
 
 ## No guarantee
 

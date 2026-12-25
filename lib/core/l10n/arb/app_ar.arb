@@ -325,5 +325,11 @@
   "mapProgressNext": "التالية: {stop}، {time}",
   "mapProgressArrived": "{line}: وصلت إلى {stop}",
   "mapProgressEstimated": "تقدير من الأوقات المباشرة",
-  "legalShownForDevice": "معروض لـ {device}: الأجزاء الخاصة بالأجهزة الأخرى مخفية. النص الكامل متاح على الإنترنت."
+  "legalShownForDevice": "معروض لـ {device}: الأجزاء الخاصة بالأجهزة الأخرى مخفية. النص الكامل متاح على الإنترنت.",
+  "mapInfo": "حول هذه الخريطة",
+  "mapInfoGermany": "ألمانيا: خريطة كاملة",
+  "mapInfoBorder": "قرب الحدود: نحو 30 كم داخل الدول المجاورة",
+  "mapInfoFurther": "أبعد من ذلك: لا توجد خريطة",
+  "mapInfoSource": "بيانات الخريطة: BKG (basemap.de، TopPlusOpen) و OpenStreetMap",
+  "mapShowMyLocation": "إظهار موقعي"
 }

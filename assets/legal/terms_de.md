@@ -23,9 +23,18 @@ Namen von Verkehrsverbünden, Unternehmen und Diensten, etwa VRR, Deutsche Bahn 
 
 - **Fahrpläne und Echtzeitdaten**: Verkehrsverbund Rhein-Ruhr (VRR, www.vrr.de), über seine offene Fahrplanauskunft.
 - **Wetter**: Deutscher Wetterdienst, über Bright Sky (brightsky.dev).
-- **Karten**: basemap.de, © GeoBasis-DE / BKG, Lizenz CC BY 4.0.
+- **Karten**: basemap.de, © GeoBasis-DE / BKG, Lizenz CC BY 4.0. An und hinter den Grenzen: TopPlusOpen, © BKG, dl-de/by-2-0 (Datenlizenz Deutschland Namensnennung 2.0), Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_topplusopen.html. Außerhalb Deutschlands beruht TopPlusOpen auf Daten von OpenStreetMap (© OpenStreetMap-Mitwirkende).
 
 Die App zeigt diese Daten so, wie sie geliefert werden. Ich prüfe oder ändere sie nicht.
+
+## Was die App abdeckt
+
+Die App ist kostenlos und hat keine kostenpflichtige Version. Alles Folgende gilt für alle.
+
+- **Fahrpläne und Verbindungen**: im VRR-Gebiet und in ganz Deutschland, soweit die Fahrplanauskunft des VRR sie kennt. Einige Bahnhöfe direkt hinter der Grenze lassen sich finden, etwa Venlo oder Maastricht. Viele Orte im Ausland lassen sich nicht finden.
+- **Karten**: Deutschland und ein Streifen von mindestens etwa 30 km hinter den Grenzen, zum Beispiel um Venlo, Maastricht, Straßburg, Basel, Salzburg oder Stettin. Weiter entfernt bleibt die Karte leer.
+- **Wetter**: für Orte in Deutschland, aus den Daten des Deutschen Wetterdienstes.
+- Fahrkarten, Preise und Buchungen gehören nicht zur App.
 
 ## Keine Gewähr
 

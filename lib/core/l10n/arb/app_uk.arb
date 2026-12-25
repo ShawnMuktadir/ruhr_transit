@@ -325,5 +325,11 @@
   "mapProgressNext": "Далі: {stop}, {time}",
   "mapProgressArrived": "{line}: прибув до {stop}",
   "mapProgressEstimated": "Оцінка за даними в реальному часі",
-  "legalShownForDevice": "Показано для {device}: частини для інших пристроїв приховано. Повний текст доступний онлайн."
+  "legalShownForDevice": "Показано для {device}: частини для інших пристроїв приховано. Повний текст доступний онлайн.",
+  "mapInfo": "Про цю карту",
+  "mapInfoGermany": "Німеччина: повна карта",
+  "mapInfoBorder": "Біля кордону: приблизно 30 км у сусідніх країнах",
+  "mapInfoFurther": "Далі: карти немає",
+  "mapInfoSource": "Дані карти: BKG (basemap.de, TopPlusOpen) і OpenStreetMap",
+  "mapShowMyLocation": "Показати моє місцезнаходження"
 }

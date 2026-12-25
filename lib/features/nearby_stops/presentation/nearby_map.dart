@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:ruhr_transit/core/domain/geo_point.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/base_map.dart';
+import 'package:ruhr_transit/core/map/map_controls.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
 import 'package:ruhr_transit/features/nearby_stops/domain/nearby_stop.dart';
@@ -59,6 +60,15 @@ class _NearbyMapState extends State<NearbyMap> {
         max(_controller.camera.zoom, _chosenZoom),
       );
     }
+  }
+
+  /// Back to the user's dot, after panning away.
+  void _showMe() {
+    if (!_ready) return;
+    _controller.move(
+      toLatLng(widget.here),
+      max(_controller.camera.zoom, _chosenZoom),
+    );
   }
 
   @override
@@ -131,24 +141,7 @@ class _NearbyMapState extends State<NearbyMap> {
               ),
               MarkerLayer(
                 markers: [
-                  Marker(
-                    point: here,
-                    width: 22,
-                    height: 22,
-                    child: Tooltip(
-                      message: l10n.mapYou,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: const [
-                            BoxShadow(blurRadius: 4, color: Colors.black38),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  youMarker(context, here),
                   for (final nearby in widget.stops)
                     if (nearby != selected) _pin(nearby, colors, chosen: false),
                   // Last, so it lies above the others.
@@ -159,6 +152,8 @@ class _NearbyMapState extends State<NearbyMap> {
             ],
           ),
         ),
+        // Outside the map's summary, so TalkBack reaches the buttons.
+        MapControls(onLocate: _showMe),
         if (selected != null)
           Positioned(
             left: 16,

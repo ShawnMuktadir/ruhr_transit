@@ -296,6 +296,11 @@ void main() {
         journey: mapTripResponse(readEfaFixtureJson('trip_with_walk')).first,
       ),
     ),
+    'trip on the map, what the map covers': () => Scaffold(
+      body: TripMap(
+        journey: mapTripResponse(readEfaFixtureJson('trip_with_walk')).first,
+      ),
+    ),
     'trip details, details and map tabs': tripWithMap,
     'trip details, map tab chosen': tripWithMap,
     'trip details, reminder offered': () =>
@@ -528,6 +533,10 @@ void main() {
       await tester.tap(
         find.textContaining(delayedRe16.line, findRichText: true),
       );
+      await tester.pumpAndSettle();
+    },
+    'trip on the map, what the map covers': (tester) async {
+      await tester.tap(find.byIcon(Icons.info_outline));
       await tester.pumpAndSettle();
     },
     'nearby stops, on the map': (tester) async {

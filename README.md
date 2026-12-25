@@ -111,6 +111,7 @@ dart run build_runner build
 | Timetable and realtime | [VRR open service](https://www.opendata-oepnv.de/ht/de/organisation/verkehrsverbuende/vrr/openvrr/start) (EFA, rapidJSON) | OpenData ÖPNV usage agreement: live, user-triggered queries only, no bulk use |
 | Weather | [Bright Sky](https://brightsky.dev), serving Deutscher Wetterdienst open data | Germany only |
 | Maps | [basemap.de](https://basemap.de) by BKG | CC BY 4.0, © GeoBasis-DE / BKG |
+| Maps near and across the borders | [TopPlusOpen](https://gdz.bkg.bund.de) by BKG, about 30 km past Germany's borders | dl-de/by-2-0, © BKG; abroad based on OpenStreetMap |
 
 Timetable information is provided by Verkehrsverbund Rhein-Ruhr (VRR). All
 information without guarantee. RuhrTransit is not an app of VRR.
@@ -142,7 +143,7 @@ The app has no accounts, no ads and no analytics.
   the ride's details for a reminder.
 - **Sent to Bright Sky:** your coordinates, rounded to about 1 km, for the
   weather, when the planner opens and location is allowed.
-- **Sent to basemap.de:** the map area shown, through the map images requested.
+- **Sent to basemap.de and TopPlusOpen (both BKG):** the map area shown, through the map images requested.
 - **Opened in Google Translate:** a VRR notice or delay reason (German), only
   when the app is in another language and you tap "Translate". It opens in the
   Translate app or the browser; nothing about you is in the text.
