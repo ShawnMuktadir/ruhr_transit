@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:ruhr_transit/core/connectivity/offline_banner.dart';
 import 'package:ruhr_transit/core/domain/geo_point.dart';
 
 /// basemap.de, the official map of Germany by the federal mapping agency
@@ -75,6 +78,16 @@ class _Tiles extends StatefulWidget {
 class _TilesState extends State<_Tiles> {
   late final _provider = BaseMap.tileProvider();
 
+  /// Loads the map again when the phone is back online: images that failed
+  /// offline otherwise stay grey until the page is opened again.
+  final _reset = StreamController<void>.broadcast();
+
+  @override
+  void dispose() {
+    unawaited(_reset.close());
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -84,10 +97,16 @@ class _TilesState extends State<_Tiles> {
       userAgentPackageName: 'de.muktadir.ruhrtransit',
       maxNativeZoom: BaseMap.maxZoom.toInt(),
       tileProvider: _provider,
+      reset: _reset.stream,
+      // Failed images are tried again once they scroll back into view.
+      evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
     );
-    // Inverted as a whole: a filter on each tile leaves faint lines between
-    // them.
-    return dark ? darkModeTilesContainerBuilder(context, tiles) : tiles;
+    return OnReconnect(
+      onReconnect: () => _reset.add(null),
+      // Inverted as a whole: a filter on each tile leaves faint lines
+      // between them.
+      child: dark ? darkModeTilesContainerBuilder(context, tiles) : tiles,
+    );
   }
 }
 

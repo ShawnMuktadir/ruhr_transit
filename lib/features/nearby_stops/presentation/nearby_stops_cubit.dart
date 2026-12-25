@@ -70,6 +70,25 @@ class NearbyStopsCubit extends Cubit<NearbyStopsState> {
     }
   }
 
+  /// Back on the page or in the app, e.g. from the settings: tries again
+  /// if the location was the problem and may be fixed now. Never shows the
+  /// permission dialog by itself: a denied permission is only re-checked.
+  Future<void> resumed() async {
+    switch (state) {
+      case NearbyLocationProblem(problem: LocationPermissionDenied()) ||
+          NearbyIntro():
+        if (await _location.hasPermission()) await load();
+      case NearbyLocationProblem(problem: LocationOff() || LocationTimeout()):
+        await load();
+      case NearbyLocating() ||
+          NearbyLoading() ||
+          NearbyLoaded() ||
+          NearbyLocationProblem() ||
+          NearbyFailed():
+        return;
+    }
+  }
+
   Future<void> openAppSettings() => _location.openAppSettings();
 
   Future<void> openLocationSettings() => _location.openLocationSettings();

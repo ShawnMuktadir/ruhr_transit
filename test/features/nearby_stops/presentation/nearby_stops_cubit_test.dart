@@ -166,4 +166,58 @@ void main() {
     expect(location.appSettingsOpened, 1);
     expect(location.locationSettingsOpened, 1);
   });
+  group('coming back to the page', () {
+    test('location turned on meanwhile: loads again', () async {
+      location.result = const LocationOff();
+      await cubit.load();
+      expect(cubit.state, isA<NearbyLocationProblem>());
+
+      location.result = bochumHbfLocation;
+      await cubit.resumed();
+
+      expect(cubit.state, isA<NearbyLoaded>());
+      expect(location.calls, 2);
+    });
+
+    test('permission allowed in the settings meanwhile: loads again', () async {
+      location.result = const LocationPermissionDenied(permanently: true);
+      await cubit.load();
+
+      location
+        ..permissionGranted = true
+        ..result = bochumHbfLocation;
+      await cubit.resumed();
+
+      expect(cubit.state, isA<NearbyLoaded>());
+    });
+
+    test('permission still denied: does not ask again', () async {
+      location.result = const LocationPermissionDenied(permanently: false);
+      await cubit.load();
+
+      await cubit.resumed();
+
+      // Asking on every return would nag: only the button asks.
+      expect(location.calls, 1);
+      expect(cubit.state, isA<NearbyLocationProblem>());
+    });
+
+    test('from the intro once the permission was granted', () async {
+      await cubit.start();
+      expect(cubit.state, isA<NearbyIntro>());
+
+      location.permissionGranted = true;
+      await cubit.resumed();
+
+      expect(cubit.state, isA<NearbyLoaded>());
+    });
+
+    test('stops already shown: nothing happens', () async {
+      await cubit.load();
+
+      await cubit.resumed();
+
+      expect(location.calls, 1);
+    });
+  });
 }
