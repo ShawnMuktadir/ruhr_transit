@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ruhr_transit/app.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/l10n/app_language.dart';
+import 'package:ruhr_transit/core/network/extra_root_certificates.dart';
 import 'package:ruhr_transit/features/favourites/domain/favourites_repository.dart';
 import 'package:ruhr_transit/features/language/domain/language_repository.dart';
 import 'package:ruhr_transit/features/onboarding/domain/onboarding_repository.dart';
@@ -15,6 +16,8 @@ import 'package:ruhr_transit/features/widget_sync/domain/widget_sync.dart';
 Future<void> main() async {
   // Plugins (shared_preferences) need the binding before runApp.
   WidgetsFlutterBinding.ensureInitialized();
+  // Before any connection: Android 7.0 lacks roots the map and weather use.
+  trustExtraRootCertificates();
   await initializeReminderAlarms();
   configureDependencies();
   // Loaded up front, so the start screen never flashes the empty state and
