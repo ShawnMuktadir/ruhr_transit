@@ -28,7 +28,8 @@ void main() {
       expect(text, isNot(contains('<script')), reason: file.path);
       expect(
         RegExp(
-          r'(src|href)="https?://(?!www\.bkg\.bund\.de|brightsky\.dev|'
+          r'(src|href)="https?://(?!www\.bkg\.bund\.de|sgx\.geodatenzentrum\.de|'
+          r'brightsky\.dev|'
           r'policies\.google\.com)',
         ).hasMatch(text),
         isFalse,

@@ -325,5 +325,11 @@
   "mapProgressNext": "Sonraki: {stop}, {time}",
   "mapProgressArrived": "{line}: {stop} durağına vardı",
   "mapProgressEstimated": "Canlı saatlerden tahmin",
-  "legalShownForDevice": "{device} için gösteriliyor: diğer cihazlara ait bölümler gizlendi. Metnin tamamı çevrimiçi."
+  "legalShownForDevice": "{device} için gösteriliyor: diğer cihazlara ait bölümler gizlendi. Metnin tamamı çevrimiçi.",
+  "mapInfo": "Bu harita hakkında",
+  "mapInfoGermany": "Almanya: tam harita",
+  "mapInfoBorder": "Sınıra yakın: komşu ülkelere yaklaşık 30 km",
+  "mapInfoFurther": "Daha uzakta: harita yok",
+  "mapInfoSource": "Harita verileri: BKG (basemap.de, TopPlusOpen) ve OpenStreetMap",
+  "mapShowMyLocation": "Konumumu göster"
 }

@@ -35,9 +35,9 @@ Für Fahrplanauskünfte verbindet sich die App mit der Fahrplanauskunft der Verk
 
 Wenn Sie den Standortzugriff erlaubt haben, zeigt die App das Wetter an Ihrem Ort. Sie sendet Ihre Koordinaten, **auf etwa 1 km gerundet**, an Bright Sky (api.brightsky.dev), einen kostenlosen Dienst mit Daten des Deutschen Wetterdienstes. Das geschieht, wenn Sie den Bereich "Verbindung" öffnen, und erneut, wenn Sie nach 30 Minuten oder mehr in die App zurückkehren. Ohne Standortzugriff fragt die App nur, wenn Sie auf die Wetteranzeige tippen. Bright Sky veröffentlicht keine eigene Datenschutzerklärung. Informationen: https://brightsky.dev
 
-### basemap.de (Karten)
+### basemap.de und TopPlusOpen (Karten)
 
-Wenn eine Karte angezeigt wird, lädt die App die Kartenbilder für den sichtbaren Bereich von basemap.de, einem Dienst des Bundesamts für Kartographie und Geodäsie (BKG, sgx.geodatenzentrum.de). Das BKG erfährt, welcher Bereich angezeigt wird. Bei der Karte "Haltestellen in der Nähe" ist das ungefähr Ihr Standort. Datenschutzerklärung des BKG: https://www.bkg.bund.de/datenschutz
+Wenn eine Karte angezeigt wird, lädt die App die Kartenbilder für den sichtbaren Bereich von basemap.de und, an und hinter den Grenzen, von TopPlusOpen. Beides sind Dienste des Bundesamts für Kartographie und Geodäsie (BKG, sgx.geodatenzentrum.de). Das BKG erfährt, welcher Bereich angezeigt wird. Bei der Karte "Haltestellen in der Nähe" ist das ungefähr Ihr Standort. Datenschutzerklärung des BKG: https://www.bkg.bund.de/datenschutz
 
 ### Google Übersetzer (nur wenn Sie tippen)
 

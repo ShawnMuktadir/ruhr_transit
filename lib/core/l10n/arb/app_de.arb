@@ -1830,5 +1830,29 @@
         "example": "Android"
       }
     }
+  },
+  "mapInfo": "Über diese Karte",
+  "@mapInfo": {
+    "description": "Button in the map's top corner and title of the sheet it opens, which says in a few lines what the map covers."
+  },
+  "mapInfoGermany": "Deutschland: ganze Karte",
+  "@mapInfoGermany": {
+    "description": "Line in the map info sheet: Germany is fully mapped."
+  },
+  "mapInfoBorder": "An der Grenze: etwa 30 km ins Nachbarland",
+  "@mapInfoBorder": {
+    "description": "Line in the map info sheet: the map reaches about 30 km past Germany's borders."
+  },
+  "mapInfoFurther": "Weiter weg: keine Karte",
+  "@mapInfoFurther": {
+    "description": "Line in the map info sheet: past that strip the map is blank."
+  },
+  "mapInfoSource": "Kartendaten: BKG (basemap.de, TopPlusOpen) und OpenStreetMap",
+  "@mapInfoSource": {
+    "description": "Line in the map info sheet naming the map providers. Keep the names basemap.de, TopPlusOpen, BKG and OpenStreetMap as they are."
+  },
+  "mapShowMyLocation": "Meinen Standort zeigen",
+  "@mapShowMyLocation": {
+    "description": "Round button on the map, under the info button: moves the map to the user's current location."
   }
 }

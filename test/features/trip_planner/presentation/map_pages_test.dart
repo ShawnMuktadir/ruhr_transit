@@ -8,6 +8,7 @@ import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/base_map.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/favourites/presentation/favourites_cubit.dart';
+import 'package:ruhr_transit/features/nearby_stops/domain/location_source.dart';
 import 'package:ruhr_transit/features/nearby_stops/presentation/nearby_map.dart';
 import 'package:ruhr_transit/features/nearby_stops/presentation/nearby_stops_cubit.dart';
 import 'package:ruhr_transit/features/nearby_stops/presentation/nearby_stops_page.dart';
@@ -73,6 +74,91 @@ void main() {
         findsOneWidget,
       );
       semantics.dispose();
+    });
+
+    testWidgets('"show my location" puts the user on the map', (tester) async {
+      final location = FakeLocationSource();
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: TripMap(journey: recorded, location: location),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byTooltip('Your location'), findsNothing);
+
+      await tester.tap(find.byTooltip('Show my location'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(location.calls, 1);
+      expect(find.byTooltip('Your location'), findsOneWidget);
+    });
+
+    testWidgets('"show my location" says when location is off, with a way '
+        'to turn it on', (tester) async {
+      final location = FakeLocationSource()..result = const LocationOff();
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: TripMap(journey: recorded, location: location),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Show my location'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Location services are turned off.'), findsOneWidget);
+      // The snack bar slides in first.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Turn on'));
+      await tester.pump();
+      expect(location.locationSettingsOpened, 1);
+      expect(find.byTooltip('Your location'), findsNothing);
+    });
+
+    testWidgets('TalkBack reaches the map buttons, outside the map summary', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: TripMap(journey: recorded, location: FakeLocationSource()),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.byTooltip('About this map')),
+        isSemantics(
+          tooltip: 'About this map',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byTooltip('Show my location')),
+        isSemantics(
+          tooltip: 'Show my location',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('no location button without a way to read the location', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(Scaffold(body: TripMap(journey: recorded))));
+      await tester.pump();
+      expect(find.byTooltip('Show my location'), findsNothing);
+      expect(find.byTooltip('About this map'), findsOneWidget);
     });
 
     testWidgets('shows the vehicle where its run puts it', (tester) async {
@@ -237,7 +323,7 @@ void main() {
     testWidgets('trip details have a map tab only when there is something '
         'to draw', (tester) async {
       await tester.pumpWidget(
-        app(JourneyDetailsPage(journey: recorded, runs: null)),
+        app(JourneyDetailsPage(location: null, journey: recorded, runs: null)),
       );
       expect(find.widgetWithText(Tab, 'Details'), findsOneWidget);
       expect(find.widgetWithText(Tab, 'Map'), findsOneWidget);
@@ -256,7 +342,7 @@ void main() {
 
       // The sample journeys have no points: no tabs, only the details.
       await tester.pumpWidget(
-        app(JourneyDetailsPage(journey: directS1, runs: null)),
+        app(JourneyDetailsPage(location: null, journey: directS1, runs: null)),
       );
       expect(find.byType(TabBar), findsNothing);
       expect(find.byType(TripMap, skipOffstage: false), findsNothing);
@@ -264,7 +350,7 @@ void main() {
 
     testWidgets('a walk opens the map tab from its map button', (tester) async {
       await tester.pumpWidget(
-        app(JourneyDetailsPage(journey: recorded, runs: null)),
+        app(JourneyDetailsPage(location: null, journey: recorded, runs: null)),
       );
       expect(find.byType(TripMap), findsNothing);
 
@@ -299,6 +385,7 @@ void main() {
       await tester.pumpWidget(
         app(
           JourneyDetailsPage(
+            location: null,
             journey: recorded,
             runs: () {
               asked++;
@@ -367,6 +454,50 @@ void main() {
       await tester.tap(find.text('List'));
       await tester.pump();
       expect(find.byType(NearbyMap), findsNothing);
+    });
+
+    testWidgets('has the map buttons, and TalkBack reaches them', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          BlocProvider(
+            create: (_) => NearbyStopsCubit(
+              FakeLocationSource()..permissionGranted = true,
+              FakeNearbyStopsRepository(),
+            )..load(),
+            child: const NearbyStopsView(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.text('Map'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        tester.getSemantics(find.byTooltip('About this map')),
+        isSemantics(
+          tooltip: 'About this map',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byTooltip('Show my location')),
+        isSemantics(
+          tooltip: 'Show my location',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      // Back to the user after panning away: nothing to ask, no error.
+      await tester.tap(find.byTooltip('Show my location'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
     });
   });
 }

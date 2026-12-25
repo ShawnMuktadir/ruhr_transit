@@ -325,5 +325,11 @@
   "mapProgressNext": "Next: {stop}, {time}",
   "mapProgressArrived": "{line}: arrived at {stop}",
   "mapProgressEstimated": "Estimated from live times",
-  "legalShownForDevice": "Shown for {device}: parts for other devices are left out. The full text is online."
+  "legalShownForDevice": "Shown for {device}: parts for other devices are left out. The full text is online.",
+  "mapInfo": "About this map",
+  "mapInfoGermany": "Germany: full map",
+  "mapInfoBorder": "Near the border: about 30 km into neighbouring countries",
+  "mapInfoFurther": "Further away: no map",
+  "mapInfoSource": "Map data: BKG (basemap.de, TopPlusOpen) and OpenStreetMap",
+  "mapShowMyLocation": "Show my location"
 }

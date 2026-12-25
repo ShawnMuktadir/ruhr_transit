@@ -35,9 +35,9 @@ For timetable information the app connects to the timetable service of the Verke
 
 If you have allowed location access, the app shows the weather where you are. It sends your coordinates, **rounded to about 1 km**, to Bright Sky (api.brightsky.dev), a free service that provides data of the Deutscher Wetterdienst. This happens when you open "Plan trip", and again when you come back to the app after 30 minutes or more. Without location access the app only asks when you tap the weather display. Bright Sky does not publish a privacy policy of its own. Information: https://brightsky.dev
 
-### basemap.de (maps)
+### basemap.de and TopPlusOpen (maps)
 
-When a map is shown, the app loads the map images for the area on screen from basemap.de, a service of the Federal Agency for Cartography and Geodesy (BKG, sgx.geodatenzentrum.de). BKG learns which area is shown. On the "Stops near me" map, this is roughly where you are. Privacy policy of BKG: https://www.bkg.bund.de/datenschutz
+When a map is shown, the app loads the map images for the area on screen from basemap.de and, near and across the borders, from TopPlusOpen. Both are services of the Federal Agency for Cartography and Geodesy (BKG, sgx.geodatenzentrum.de). BKG learns which area is shown. On the "Stops near me" map, this is roughly where you are. Privacy policy of BKG: https://www.bkg.bund.de/datenschutz
 
 ### Google Translate (only when you tap)
 

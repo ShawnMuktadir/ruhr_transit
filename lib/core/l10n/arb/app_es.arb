@@ -325,5 +325,11 @@
   "mapProgressNext": "Siguiente: {stop}, {time}",
   "mapProgressArrived": "{line}: llegó a {stop}",
   "mapProgressEstimated": "Estimado con horarios en tiempo real",
-  "legalShownForDevice": "Mostrado para {device}: se omiten las partes de otros dispositivos. El texto completo está en línea."
+  "legalShownForDevice": "Mostrado para {device}: se omiten las partes de otros dispositivos. El texto completo está en línea.",
+  "mapInfo": "Sobre este mapa",
+  "mapInfoGermany": "Alemania: mapa completo",
+  "mapInfoBorder": "Cerca de la frontera: unos 30 km en los países vecinos",
+  "mapInfoFurther": "Más lejos: sin mapa",
+  "mapInfoSource": "Datos del mapa: BKG (basemap.de, TopPlusOpen) y OpenStreetMap",
+  "mapShowMyLocation": "Mostrar mi ubicación"
 }
