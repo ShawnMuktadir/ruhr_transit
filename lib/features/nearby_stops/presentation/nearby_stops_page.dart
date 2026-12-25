@@ -15,6 +15,7 @@ import 'package:ruhr_transit/core/widgets/centered_message.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
 import 'package:ruhr_transit/core/widgets/now_builder.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
+import 'package:ruhr_transit/core/widgets/when_shown_again.dart';
 import 'package:ruhr_transit/features/departures/domain/departure.dart';
 import 'package:ruhr_transit/features/departures/domain/departure_board.dart';
 import 'package:ruhr_transit/features/departures/domain/departure_repository.dart';
@@ -55,14 +56,19 @@ class NearbyStopsView extends StatelessWidget {
   /// rows show none.
   final DepartureRepository Function()? departures;
 
-  /// Retries what failed when the phone is back online.
+  /// Retries what failed when the phone is back online, or when the user
+  /// comes back to the page.
   @override
   Widget build(BuildContext context) => OnReconnect(
     onReconnect: () {
       final cubit = context.read<NearbyStopsCubit>();
       if (cubit.state is NearbyFailed) unawaited(cubit.load());
     },
-    child: Builder(builder: _build),
+    // Back from the settings, where location may have been turned on.
+    child: WhenShownAgain(
+      onShownAgain: () => unawaited(context.read<NearbyStopsCubit>().resumed()),
+      child: Builder(builder: _build),
+    ),
   );
 
   Widget _build(BuildContext context) {
