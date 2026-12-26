@@ -92,6 +92,8 @@
   "navPlan": "Маршрут",
   "navNearby": "Поруч",
   "navFavourites": "Обране",
+  "navDepartures": "Відправлення",
+  "navNearbyShort": "Поруч",
   "navSettings": "Параметри",
   "favouritesJourneys": "Поїздки",
   "favouritesStops": "Зупинки",

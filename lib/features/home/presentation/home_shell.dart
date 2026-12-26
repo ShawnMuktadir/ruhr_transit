@@ -5,9 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/result.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
+import 'package:ruhr_transit/core/widgets/floating_dock.dart';
 import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
 import 'package:ruhr_transit/features/favourite_journeys/domain/favourite_journey.dart';
+import 'package:ruhr_transit/features/home/presentation/departures_tab.dart';
 import 'package:ruhr_transit/features/home/presentation/favourites_tab.dart';
 import 'package:ruhr_transit/features/nearby_stops/domain/location_source.dart';
 import 'package:ruhr_transit/features/nearby_stops/presentation/nearby_stops_page.dart';
@@ -27,7 +29,7 @@ import 'package:ruhr_transit/features/trip_planner/presentation/trip_form_page.d
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_page.dart';
 import 'package:ruhr_transit/features/weather/presentation/weather_chip.dart';
 
-enum HomeTab { plan, nearby, favourites, settings }
+enum HomeTab { plan, nearby, favourites, departures, settings }
 
 /// The main screen: a navigation bar with one navigator per tab.
 ///
@@ -51,7 +53,6 @@ class HomeShellState extends State<HomeShell> {
   final _navigators = {
     for (final tab in HomeTab.values) tab: GlobalKey<NavigatorState>(),
   };
-  final _segment = ValueNotifier(FavouritesSegment.journeys);
 
   /// One focus scope per tab, which remembers the tab's focused field: a
   /// stop picker left open has its field focused and the keyboard up again
@@ -67,7 +68,6 @@ class HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
-    _segment.dispose();
     for (final scope in _focusScopes.values) {
       scope.dispose();
     }
@@ -115,12 +115,11 @@ class HomeShellState extends State<HomeShell> {
     }
   }
 
-  /// Opens [stop]'s board above the favourite stops, e.g. for a tap on the
-  /// home-screen widget. Back returns to the stops.
+  /// Opens [stop]'s board in the Departures tab, e.g. for a tap on the
+  /// home-screen widget. Back returns to the favourite stops.
   void openBoard(Stop stop) {
-    _segment.value = FavouritesSegment.stops;
     _inTab(
-      HomeTab.favourites,
+      HomeTab.departures,
       (navigator) => unawaited(navigator.openPage(DeparturesPage(stop: stop))),
     );
   }
@@ -249,10 +248,8 @@ class HomeShellState extends State<HomeShell> {
       ),
     ),
     HomeTab.nearby => const NearbyStopsPage(),
-    HomeTab.favourites => FavouritesTab(
-      segment: _segment,
-      onOpenJourney: planJourney,
-    ),
+    HomeTab.favourites => FavouritesTab(onOpenJourney: planJourney),
+    HomeTab.departures => const DeparturesTab(),
     HomeTab.settings => const SettingsPage(),
   };
 
@@ -292,37 +289,45 @@ class HomeShellState extends State<HomeShell> {
               ],
             ),
           ),
-          // Material grows the labels up to 1.3x; "Einstellungen" then no
-          // longer fits a tab on a 360 dp phone and is cut off. 1.15x still
-          // fits; the icons and screen reader labels are not affected.
-          bottomNavigationBar: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.15,
-            child: NavigationBar(
-              selectedIndex: _tab.index,
-              onDestinationSelected: (index) => _select(HomeTab.values[index]),
-              destinations: [
-                NavigationDestination(
-                  icon: const Icon(Icons.directions_outlined),
-                  selectedIcon: const Icon(Icons.directions),
-                  label: l10n.navPlan,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.near_me_outlined),
-                  selectedIcon: const Icon(Icons.near_me),
-                  label: l10n.navNearby,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.star_outline),
-                  selectedIcon: const Icon(Icons.star),
-                  label: l10n.navFavourites,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.settings_outlined),
-                  selectedIcon: const Icon(Icons.settings),
-                  label: l10n.navSettings,
-                ),
-              ],
+          extendBody: true,
+          bottomNavigationBar: FloatingDock<HomeTab>(
+            selected: _tab,
+            onSelected: _select,
+            leading: [
+              DockItem(
+                value: HomeTab.nearby,
+                icon: Icons.near_me_outlined,
+                selectedIcon: Icons.near_me,
+                label: l10n.navNearby,
+                shortLabel: l10n.navNearbyShort,
+              ),
+              DockItem(
+                value: HomeTab.favourites,
+                icon: Icons.star_outline_rounded,
+                selectedIcon: Icons.star_rounded,
+                label: l10n.navFavourites,
+              ),
+            ],
+            centre: DockItem(
+              value: HomeTab.plan,
+              icon: Icons.directions_rounded,
+              selectedIcon: Icons.directions_rounded,
+              label: l10n.navPlan,
             ),
+            trailing: [
+              DockItem(
+                value: HomeTab.departures,
+                icon: Icons.departure_board_outlined,
+                selectedIcon: Icons.departure_board,
+                label: l10n.navDepartures,
+              ),
+              DockItem(
+                value: HomeTab.settings,
+                icon: Icons.settings_outlined,
+                selectedIcon: Icons.settings,
+                label: l10n.navSettings,
+              ),
+            ],
           ),
         ),
       ),

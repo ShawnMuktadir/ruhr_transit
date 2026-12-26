@@ -546,6 +546,14 @@
   "@navFavourites": {
     "description": "Bottom navigation tab: saved journeys and stops."
   },
+  "navDepartures": "Abfahrten",
+  "@navDepartures": {
+    "description": "Bottom navigation tab and page title: favourite stops and their departures."
+  },
+  "navNearbyShort": "In der Nähe",
+  "@navNearbyShort": {
+    "description": "Short name of the nearby stops tab, shown in the bottom dock where space is tight."
+  },
   "navSettings": "Einstellungen",
   "@navSettings": {
     "description": "Bottom navigation tab and settings page title."

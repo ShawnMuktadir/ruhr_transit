@@ -92,6 +92,8 @@
   "navPlan": "Plan trip",
   "navNearby": "Stops near me",
   "navFavourites": "Favourites",
+  "navDepartures": "Departures",
+  "navNearbyShort": "Nearby",
   "navSettings": "Settings",
   "favouritesJourneys": "Journeys",
   "favouritesStops": "Stops",

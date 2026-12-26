@@ -6,6 +6,7 @@ import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
+import 'package:ruhr_transit/core/widgets/floating_dock.dart';
 import 'package:ruhr_transit/core/widgets/page_title.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/features/reminders/domain/reminder.dart';
@@ -26,7 +27,9 @@ class RemindersPage extends StatelessWidget {
       body: reminders.isEmpty
           ? CenteredMessage(l10n.remindersEmpty, icon: Icons.notifications_none)
           : ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                vertical: 8,
+              ).clearOfDock(context),
               children: [
                 for (final Reminder reminder in reminders)
                   ListCard(
