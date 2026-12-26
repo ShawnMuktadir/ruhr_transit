@@ -4,7 +4,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/base_map.dart';
 import 'package:ruhr_transit/features/favourites/presentation/favourites_cubit.dart';
 import 'package:ruhr_transit/features/nearby_stops/domain/nearby_stop.dart';
@@ -15,6 +14,7 @@ import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
 
 import '../../../helpers/fake_favourites_repository.dart';
 import '../../../helpers/fake_nearby_stops.dart';
+import '../../../helpers/test_app.dart';
 
 Stop _stop(String name, Set<TransportMode> modes) => Stop(
   id: name,
@@ -58,10 +58,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider(
         create: (_) => FavouritesCubit(favourites, initial: favourites.saved),
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        child: testApp(
           home: BlocProvider(
             create: (_) => NearbyStopsCubit(
               FakeLocationSource()..permissionGranted = true,

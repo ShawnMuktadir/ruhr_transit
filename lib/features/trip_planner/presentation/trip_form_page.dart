@@ -8,6 +8,7 @@ import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/back_to_top.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
+import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/core/widgets/optional_provider.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/scroll_more_hint.dart';
@@ -201,10 +202,8 @@ class TripFormView extends StatelessWidget {
                       icon: const Icon(Icons.search),
                       label: Text(l10n.tripSearch),
                       onPressed: switch (state.query) {
-                        final query? => () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => TripResultsPage(query: query),
-                          ),
+                        final query? => () => context.openPage(
+                          TripResultsPage(query: query),
                         ),
                         null => null,
                       },

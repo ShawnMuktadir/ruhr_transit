@@ -17,7 +17,7 @@ class EfaStopRemoteSource {
       queryParameters: {
         'type_sf': 'any',
         'name_sf': query,
-        'coordOutputFormat': 'WGS84[dd.ddddd]',
+        'coordOutputFormat': efaCoordFormat,
       },
       cancelToken: cancelToken,
     );
@@ -30,7 +30,6 @@ class EfaStopRemoteSource {
     required double latitude,
     required double longitude,
   }) async {
-    const wgs84 = 'WGS84[dd.ddddd]';
     final response = await _dio.get<String>(
       'XML_STOPFINDER_REQUEST',
       queryParameters: {
@@ -38,8 +37,8 @@ class EfaStopRemoteSource {
         // EFA expects longitude first: lon:lat:format.
         'name_sf':
             '${longitude.toStringAsFixed(4)}:'
-            '${latitude.toStringAsFixed(4)}:$wgs84',
-        'coordOutputFormat': wgs84,
+            '${latitude.toStringAsFixed(4)}:$efaCoordFormat',
+        'coordOutputFormat': efaCoordFormat,
       },
     );
     return decodeEfaJson(response.data);

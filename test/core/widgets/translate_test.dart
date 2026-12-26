@@ -3,7 +3,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/platform/open_link.dart';
 import 'package:ruhr_transit/core/widgets/translate.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_cubit.dart';
@@ -16,6 +15,7 @@ import '../../helpers/fake_departure_repository.dart';
 import '../../helpers/fake_favourites_repository.dart';
 import '../../helpers/fake_stop_repository.dart';
 import '../../helpers/fake_trip_repository.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   late List<String> opened;
@@ -38,12 +38,7 @@ void main() {
 
   Widget app(Widget home, {String locale = 'en'}) => BlocProvider(
     create: (_) => FavouritesCubit(FakeFavouritesRepository()),
-    child: MaterialApp(
-      locale: Locale(locale),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: home,
-    ),
+    child: testApp(home: home, locale: Locale(locale)),
   );
 
   test('the link goes from German to the app language, at most 5000 chars', () {

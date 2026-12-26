@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/result.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
+import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
 import 'package:ruhr_transit/features/favourite_journeys/domain/favourite_journey.dart';
 import 'package:ruhr_transit/features/home/presentation/favourites_tab.dart';
@@ -120,11 +121,7 @@ class HomeShellState extends State<HomeShell> {
     _segment.value = FavouritesSegment.stops;
     _inTab(
       HomeTab.favourites,
-      (navigator) => unawaited(
-        navigator.push(
-          MaterialPageRoute<void>(builder: (_) => DeparturesPage(stop: stop)),
-        ),
-      ),
+      (navigator) => unawaited(navigator.openPage(DeparturesPage(stop: stop))),
     );
   }
 
@@ -149,11 +146,8 @@ class HomeShellState extends State<HomeShell> {
           _inTab(
             HomeTab.plan,
             (navigator) => unawaited(
-              navigator.push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      JourneyDetailsPage(journey: journey, query: query),
-                ),
+              navigator.openPage(
+                JourneyDetailsPage(journey: journey, query: query),
               ),
             ),
           );
@@ -174,13 +168,8 @@ class HomeShellState extends State<HomeShell> {
     if (query == null) return;
     _inTab(
       HomeTab.plan,
-      (navigator) => unawaited(
-        navigator.push(
-          MaterialPageRoute<void>(
-            builder: (_) => TripResultsPage(query: query),
-          ),
-        ),
-      ),
+      (navigator) =>
+          unawaited(navigator.openPage(TripResultsPage(query: query))),
     );
   }
 

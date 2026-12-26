@@ -8,6 +8,7 @@ import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
 import 'package:ruhr_transit/core/widgets/line_badge.dart';
+import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/core/widgets/translate.dart';
@@ -128,13 +129,7 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
             : const LeaveNow(),
         excluded: query.excluded,
       );
-      unawaited(
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => TripResultsPage(query: onward),
-          ),
-        ),
-      );
+      unawaited(context.openPage(TripResultsPage(query: onward)));
     };
   }
 

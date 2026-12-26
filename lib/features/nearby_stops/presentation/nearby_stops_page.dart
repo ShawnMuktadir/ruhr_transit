@@ -7,13 +7,13 @@ import 'package:ruhr_transit/core/connectivity/offline_banner.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/domain/geo_point.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
-import 'package:ruhr_transit/core/error/failure_message.dart';
 import 'package:ruhr_transit/core/error/result.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
 import 'package:ruhr_transit/core/widgets/now_builder.dart';
+import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/core/widgets/page_title.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/core/widgets/when_shown_again.dart';
@@ -115,8 +115,8 @@ class NearbyStopsView extends StatelessWidget {
               departures: departures,
             ),
           NearbyLocationProblem(:final problem) => _LocationProblem(problem),
-          NearbyFailed(:final failure) => CenteredMessage.retry(
-            failureMessage(l10n, failure),
+          NearbyFailed(:final failure) => CenteredMessage.failure(
+            failure,
             onRetry: cubit.load,
           ),
         },
@@ -187,11 +187,7 @@ class _StopList extends StatelessWidget {
                 CustomSemanticsAction(label: l10n.stopPlanFromHere): () =>
                     actions.planFrom(nearby.stop),
               CustomSemanticsAction(label: l10n.stopDepartures): () =>
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => DeparturesPage(stop: nearby.stop),
-                    ),
-                  ),
+                  context.openPage(DeparturesPage(stop: nearby.stop)),
             },
             child: StopTile(
               nearby.stop,
@@ -281,13 +277,8 @@ class _NearbyResultsState extends State<_NearbyResults> {
   NearbyStop? _selected;
 
   /// Without a position there is no map to show it on.
-  void _openDepartures(NearbyStop nearby) => unawaited(
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DeparturesPage(stop: nearby.stop),
-      ),
-    ),
-  );
+  void _openDepartures(NearbyStop nearby) =>
+      unawaited(context.openPage(DeparturesPage(stop: nearby.stop)));
 
   /// A tap in the list or on a pin: shows the stop on the map.
   void _select(NearbyStop? nearby) => setState(() {

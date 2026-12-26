@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/theme/app_theme.dart';
 import 'package:ruhr_transit/core/widgets/platform_chip.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   Future<void> pumpChip(
@@ -13,12 +13,10 @@ void main() {
     ThemeData? theme,
   }) async {
     await tester.pumpWidget(
-      MaterialApp(
-        locale: Locale(locale),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: theme ?? AppTheme.light,
+      testApp(
         home: Scaffold(body: Center(child: chip)),
+        locale: Locale(locale),
+        theme: theme ?? AppTheme.light,
       ),
     );
     // A new theme animates in.

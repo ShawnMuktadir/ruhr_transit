@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
+import 'package:ruhr_transit/core/widgets/app_sheet.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/optional_provider.dart';
@@ -160,49 +161,31 @@ Future<void> chooseReminder(
 }) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final lead = await showModalBottomSheet<Duration>(
-    context: context,
-    // Over the whole screen, tab bar included, like the app's other sheets.
-    useRootNavigator: true,
-    showDragHandle: true,
+  final lead = await AppSheet.show<Duration>(
+    context,
+    title: l10n.reminderSheetTitle,
     // At large text the choices need more than half the screen.
-    isScrollControlled: true,
-    builder: (context) => SafeArea(
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Semantics(
-                header: true,
-                container: true,
-                child: Text(
-                  l10n.reminderSheetTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ),
-            for (final lead in leads)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                title: Text(label(lead)),
-                onTap: () => Navigator.of(context).pop(lead),
-              ),
-            if (remove != null)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                leading: const Icon(Icons.notifications_off_outlined),
-                title: Text(l10n.reminderRemove),
-                onTap: () {
-                  remove();
-                  Navigator.of(context).pop();
-                },
-              ),
-          ],
-        ),
-      ),
+    tall: true,
+    builder: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final lead in leads)
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+            title: Text(label(lead)),
+            onTap: () => Navigator.of(context).pop(lead),
+          ),
+        if (remove != null)
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+            leading: const Icon(Icons.notifications_off_outlined),
+            title: Text(l10n.reminderRemove),
+            onTap: () {
+              remove();
+              Navigator.of(context).pop();
+            },
+          ),
+      ],
     ),
   );
   if (lead == null) return;

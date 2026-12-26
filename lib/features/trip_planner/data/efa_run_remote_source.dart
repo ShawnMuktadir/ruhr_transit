@@ -29,7 +29,7 @@ class EfaRunRemoteSource {
             'useRealtime': '1',
             // Points as latitude/longitude for the map (EFA's own
             // projection otherwise).
-            'coordOutputFormat': 'WGS84[dd.ddddd]',
+            'coordOutputFormat': efaCoordFormat,
           },
           cancelToken: cancelToken,
         )

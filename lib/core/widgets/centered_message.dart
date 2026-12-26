@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ruhr_transit/core/error/failure.dart';
+import 'package:ruhr_transit/core/error/failure_message.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 
 /// A centred text with an optional button below, for idle, empty and error
@@ -7,7 +9,8 @@ import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 /// Scrollable, so a long message with buttons still fits at large font
 /// sizes, and pull-to-refresh works around it.
 class CenteredMessage extends StatelessWidget {
-  const CenteredMessage(this.text, {this.action, this.icon, super.key});
+  const CenteredMessage(this.text, {this.action, this.icon, super.key})
+    : failure = null;
 
   /// An error that a new try may fix, with a [RetryButton].
   CenteredMessage.retry(
@@ -15,7 +18,20 @@ class CenteredMessage extends StatelessWidget {
     required VoidCallback onRetry,
     this.icon,
     super.key,
-  }) : action = RetryButton(onRetry);
+  }) : action = RetryButton(onRetry),
+       failure = null;
+
+  /// A [failure], in words, with a [RetryButton].
+  CenteredMessage.failure(
+    Failure this.failure, {
+    required VoidCallback onRetry,
+    this.icon,
+    super.key,
+  }) : text = '',
+       action = RetryButton(onRetry);
+
+  /// Shown as its message instead of [text].
+  final Failure? failure;
 
   final String text;
   final Widget? action;
@@ -46,7 +62,13 @@ class CenteredMessage extends StatelessWidget {
                     const SizedBox(height: 16),
                   ],
                   Text(
-                    text,
+                    switch (failure) {
+                      final failure? => failureMessage(
+                        AppLocalizations.of(context),
+                        failure,
+                      ),
+                      null => text,
+                    },
                     style: Theme.of(context).textTheme.bodyLarge,
                     textAlign: TextAlign.center,
                   ),

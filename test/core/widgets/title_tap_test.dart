@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/title_tap.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
-  Widget page({VoidCallback? onTap, String? hint}) => MaterialApp(
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
+  Widget page({VoidCallback? onTap, String? hint}) => testApp(
     home: Scaffold(
       appBar: AppBar(
         title: TitleTap(onTap: onTap, hint: hint, child: const Text('Title')),

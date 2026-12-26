@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/nearby_stops/domain/location_source.dart';
 import 'package:ruhr_transit/features/weather/domain/weather.dart';
 import 'package:ruhr_transit/features/weather/presentation/weather_chip.dart';
@@ -13,6 +12,7 @@ import 'package:ruhr_transit/features/weather/presentation/weather_cubit.dart';
 
 import '../../../helpers/fake_nearby_stops.dart';
 import '../../../helpers/fake_weather_repository.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   late FakeLocationSource location;
@@ -231,20 +231,15 @@ void main() {
       final weatherCubit = cubit();
       final loaded = weatherCubit.load();
       await tester.pumpWidget(
-        MaterialApp(
-          locale: Locale(lang),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-            child: child!,
-          ),
+        testApp(
           home: Scaffold(
             body: BlocProvider.value(
               value: weatherCubit,
               child: const WeatherChip(),
             ),
           ),
+          locale: Locale(lang),
+          use24HourFormat: true,
         ),
       );
       await tester.runAsync(() => loaded);

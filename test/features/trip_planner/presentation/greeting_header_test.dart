@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/greeting_header.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   // Local times: the greeting follows the phone's clock.
@@ -37,13 +37,11 @@ void main() {
       String? name,
       Locale locale = const Locale('en'),
     }) => tester.pumpWidget(
-      MaterialApp(
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+      testApp(
         home: Scaffold(
           body: GreetingHeader(displayName: name, now: now),
         ),
+        locale: locale,
       ),
     );
 

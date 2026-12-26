@@ -6,7 +6,6 @@ import 'package:ruhr_transit/core/domain/geo_point.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/network/dio_factory.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/nearby_stops/domain/location_source.dart';
@@ -27,6 +26,7 @@ import '../../helpers/fake_nearby_stops.dart';
 import '../../helpers/fake_stop_repository.dart';
 import '../../helpers/fake_trip_repository.dart';
 import '../../helpers/fixtures.dart';
+import '../../helpers/test_app.dart';
 
 DateTime _utc(int hour, int minute) => DateTime.utc(2026, 11, 4, hour, minute);
 
@@ -193,10 +193,8 @@ void main() {
   });
 
   group('PlanFromStopButton', () {
-    Widget app({ValueChanged<Stop>? planFrom}) => MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+    Widget app({ValueChanged<Stop>? planFrom}) => testApp(
+      home: const Scaffold(body: PlanFromStopButton(bochumHbf)),
       builder: planFrom == null
           ? null
           : (context, child) => TripActions(
@@ -204,7 +202,6 @@ void main() {
               walkToStop: () => throw StateError('Not used'),
               child: child!,
             ),
-      home: const Scaffold(body: PlanFromStopButton(bochumHbf)),
     );
 
     testWidgets('plans from the stop', (tester) async {
@@ -254,10 +251,8 @@ void main() {
 
     Widget app(Journey journey, {TripQuery? query}) => BlocProvider(
       create: (_) => FavouriteJourneysCubit(FakeFavouriteJourneysRepository()),
-      child: MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+      child: testApp(
+        home: JourneyDetailsPage(journey: journey, query: query, runs: null),
         builder: (context, child) => TripActions(
           planFrom: (_) {},
           walkToStop: () => WalkToStop(
@@ -266,7 +261,6 @@ void main() {
           ),
           child: child!,
         ),
-        home: JourneyDetailsPage(journey: journey, query: query, runs: null),
       ),
     );
 

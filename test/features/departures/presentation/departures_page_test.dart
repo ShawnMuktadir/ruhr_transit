@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/line_badge.dart';
 import 'package:ruhr_transit/core/widgets/platform_chip.dart';
 import 'package:ruhr_transit/features/departures/domain/departure.dart';
@@ -18,6 +17,7 @@ import '../../../helpers/fake_departure_repository.dart';
 import '../../../helpers/fake_favourites_repository.dart';
 import '../../../helpers/fake_stop_repository.dart';
 import '../../../helpers/fake_widget_sync.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   late FakeDepartureRepository repository;
@@ -51,19 +51,11 @@ void main() {
     await tester.pumpWidget(
       BlocProvider(
         create: (_) => FavouritesCubit(favourites, initial: favourites.saved),
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          // Times are shown in the device time zone, which differs between
-          // machines; 24-hour format at least fixes the pattern.
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              alwaysUse24HourFormat: true,
-              textScaler: TextScaler.linear(textScale),
-            ),
-            child: child!,
-          ),
+        // Times are shown in the device time zone, which differs between
+        // machines; 24-hour format at least fixes the pattern.
+        child: testApp(
+          use24HourFormat: true,
+          textScale: textScale,
           home: visible == null
               ? board
               : ValueListenableBuilder(

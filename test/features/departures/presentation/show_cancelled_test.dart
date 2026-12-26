@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_cubit.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
 import 'package:ruhr_transit/features/departures/presentation/show_cancelled_cubit.dart';
@@ -14,6 +13,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import '../../../helpers/fake_departure_repository.dart';
 import '../../../helpers/fake_favourites_repository.dart';
 import '../../../helpers/fake_stop_repository.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   late ShowCancelledCubit showCancelled;
@@ -36,10 +36,7 @@ void main() {
             create: (_) => FavouritesCubit(FakeFavouritesRepository()),
           ),
         ],
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        child: testApp(
           home: BlocProvider(
             create: (_) =>
                 DeparturesCubit(repository, bochumHbf.id, now: () => boardTime)

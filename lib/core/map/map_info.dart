@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
-import 'package:ruhr_transit/core/widgets/heading.dart';
+import 'package:ruhr_transit/core/widgets/app_sheet.dart';
 
 /// The ⓘ button of [MapControls]. It opens [MapInfoSheet], which says in a
 /// few plain lines what the map covers, so a blank area abroad is not taken
@@ -63,46 +63,35 @@ abstract final class MapInfoSheet {
       leading: Icon(icon, color: color),
       title: Text(text),
     );
-    return showModalBottomSheet<void>(
-      context: context,
-      // Over the whole screen, tab bar included, not just the tab.
-      useRootNavigator: true,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Heading(l10n.mapInfo),
-              ),
-              line(
-                Icons.check_circle_outline,
-                l10n.mapInfoGermany,
-                color: colors.primary,
-              ),
-              line(
-                Icons.check_circle_outline,
-                l10n.mapInfoBorder,
-                color: colors.primary,
-              ),
-              line(
-                Icons.block,
-                l10n.mapInfoFurther,
-                color: colors.onSurfaceVariant,
-              ),
-              const Divider(indent: 16, endIndent: 16),
-              line(
-                Icons.map_outlined,
-                l10n.mapInfoSource,
-                color: colors.onSurfaceVariant,
-              ),
-              const SizedBox(height: 8),
-            ],
+    return AppSheet.show<void>(
+      context,
+      title: l10n.mapInfo,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          line(
+            Icons.check_circle_outline,
+            l10n.mapInfoGermany,
+            color: colors.primary,
           ),
-        ),
+          line(
+            Icons.check_circle_outline,
+            l10n.mapInfoBorder,
+            color: colors.primary,
+          ),
+          line(
+            Icons.block,
+            l10n.mapInfoFurther,
+            color: colors.onSurfaceVariant,
+          ),
+          const Divider(indent: 16, endIndent: 16),
+          line(
+            Icons.map_outlined,
+            l10n.mapInfoSource,
+            color: colors.onSurfaceVariant,
+          ),
+          const SizedBox(height: 8),
+        ],
       ),
     );
   }

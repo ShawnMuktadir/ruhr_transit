@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:ruhr_transit/core/error/failure.dart';
+import 'package:ruhr_transit/core/error/failure_message.dart';
+import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 
 /// Shows [text] in a snack bar, replacing the one shown, so quick actions
 /// never queue up old messages.
@@ -28,4 +31,8 @@ extension ShowMessage on ScaffoldMessengerState {
         ),
       );
   }
+
+  /// A [failure], in words.
+  void showFailure(Failure failure) =>
+      showMessage(failureMessage(AppLocalizations.of(context), failure));
 }

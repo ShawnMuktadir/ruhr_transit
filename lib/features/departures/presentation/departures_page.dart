@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/connectivity/offline_banner.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
-import 'package:ruhr_transit/core/error/failure_message.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
@@ -147,14 +146,12 @@ class DeparturesView extends StatelessWidget {
                   state is DeparturesLoaded && state.refreshFailure != null,
               listener: (context, state) {
                 final failure = (state as DeparturesLoaded).refreshFailure!;
-                ScaffoldMessenger.of(
-                  context,
-                ).showMessage(failureMessage(l10n, failure));
+                ScaffoldMessenger.of(context).showFailure(failure);
               },
               builder: (context, state) => switch (state) {
                 DeparturesLoading() => const AppLoader(),
-                DeparturesFailed(:final failure) => CenteredMessage.retry(
-                  failureMessage(l10n, failure),
+                DeparturesFailed(:final failure) => CenteredMessage.failure(
+                  failure,
                   onRetry: cubit.load,
                 ),
                 // Checks every 30 s which departures have left; loads nothing.

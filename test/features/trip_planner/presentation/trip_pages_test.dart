@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/platform_chip.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
@@ -32,6 +31,7 @@ import '../../../helpers/fake_settings.dart';
 import '../../../helpers/fake_stop_repository.dart';
 import '../../../helpers/fake_trip_repository.dart';
 import '../../../helpers/fake_vehicle_run_repository.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   late FakeTripRepository repository;
@@ -56,17 +56,8 @@ void main() {
             ProfileCubit(FakeProfileRepository(), FakeAuthRepository()),
       ),
     ],
-    child: MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      // Times show in the device time zone; 24-hour format fixes the pattern.
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
-      home: home,
-    ),
+    // Times show in the device time zone; 24-hour format fixes the pattern.
+    child: testApp(use24HourFormat: true, home: home),
   );
 
   String localTime(DateTime utc) {

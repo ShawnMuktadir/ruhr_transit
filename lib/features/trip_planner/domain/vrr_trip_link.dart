@@ -1,3 +1,4 @@
+import 'package:ruhr_transit/core/network/efa_json.dart';
 import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
 
 /// A link to VRR's web journey planner with the same start, destination and
@@ -35,5 +36,5 @@ Map<String, String> _place(String role, Stop stop) =>
         // EFA's coordinate format: longitude first.
         'name_$role':
             '${stop.longitude.toStringAsFixed(5)}:'
-            '${stop.latitude.toStringAsFixed(5)}:WGS84[dd.ddddd]',
+            '${stop.latitude.toStringAsFixed(5)}:$efaCoordFormat',
       };

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/profile/presentation/profile_cubit.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_means.dart';
@@ -21,6 +20,7 @@ import '../../../helpers/fake_favourite_journeys_repository.dart';
 import '../../../helpers/fake_settings.dart';
 import '../../../helpers/fake_stop_repository.dart';
 import '../../../helpers/fake_trip_repository.dart';
+import '../../../helpers/test_app.dart';
 
 const _query = TripQuery(from: bochumHbf, to: dortmundHbf, time: LeaveNow());
 
@@ -46,12 +46,7 @@ void main() {
             ProfileCubit(FakeProfileRepository(), FakeAuthRepository()),
       ),
     ],
-    child: MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: home,
-    ),
+    child: testApp(home: home),
   );
 
   group('ExcludedMeansCubit', () {

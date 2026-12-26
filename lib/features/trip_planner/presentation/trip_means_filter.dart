@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/storage/setting_cubit.dart';
+import 'package:ruhr_transit/core/widgets/app_sheet.dart';
 import 'package:ruhr_transit/core/widgets/heading.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_means.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -463,27 +464,16 @@ class TripMeansNote extends StatelessWidget {
 
 /// The tiles in a sheet, from the results; a change searches again.
 abstract final class TripMeansSheet {
-  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    useRootNavigator: true,
-    showDragHandle: true,
+  static Future<void> show(BuildContext context) => AppSheet.show<void>(
+    context,
+    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
     // The sheet's route is outside the page's providers.
     builder: (sheet) => BlocProvider.value(
       value: context.read<ExcludedMeansCubit>(),
-      child: const SafeArea(
-        // Scrolls on a short screen or at a large text size.
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TripMeansHeader(),
-              SizedBox(height: 12),
-              TripMeansGrid(),
-            ],
-          ),
-        ),
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [TripMeansHeader(), SizedBox(height: 12), TripMeansGrid()],
       ),
     ),
   );

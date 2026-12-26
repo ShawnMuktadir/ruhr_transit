@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/network/efa_transport.dart';
 import 'package:ruhr_transit/core/widgets/line_badge.dart';
 import 'package:ruhr_transit/core/widgets/page_title.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/route_title.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   group('readEfaLine', () {
@@ -53,10 +53,7 @@ void main() {
   });
 
   Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-    MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+    testApp(
       home: Scaffold(body: Center(child: child)),
     ),
   );
@@ -93,10 +90,7 @@ void main() {
         ..devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        testApp(
           home: Builder(
             builder: (context) => MediaQuery(
               data: MediaQuery.of(

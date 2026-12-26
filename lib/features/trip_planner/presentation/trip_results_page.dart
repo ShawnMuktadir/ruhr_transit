@@ -5,13 +5,13 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/connectivity/offline_banner.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
-import 'package:ruhr_transit/core/error/failure_message.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
 import 'package:ruhr_transit/core/widgets/now_builder.dart';
+import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/core/widgets/optional_provider.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/core/widgets/when_shown_again.dart';
@@ -123,16 +123,14 @@ class TripResultsView extends StatelessWidget {
               (loaded.laterFailure ??
               loaded.earlierFailure ??
               loaded.refreshFailure)!;
-          ScaffoldMessenger.of(
-            context,
-          ).showMessage(failureMessage(l10n, failure));
+          ScaffoldMessenger.of(context).showFailure(failure);
         },
         builder: (context, state) => _WithMeansNote(
           cubit.query.excluded,
           child: switch (state) {
             TripResultsLoading() => AppLoader(message: wait),
-            TripResultsFailed(:final failure) => CenteredMessage.retry(
-              failureMessage(l10n, failure),
+            TripResultsFailed(:final failure) => CenteredMessage.failure(
+              failure,
               onRetry: cubit.load,
             ),
             TripResultsLoaded(:final journeys) when journeys.isEmpty =>
@@ -399,11 +397,7 @@ class _JourneyCard extends StatelessWidget {
       return;
     }
     unawaited(
-      navigator.push(
-        MaterialPageRoute<void>(
-          builder: (_) => JourneyDetailsPage(journey: current, query: query),
-        ),
-      ),
+      navigator.openPage(JourneyDetailsPage(journey: current, query: query)),
     );
   }
 

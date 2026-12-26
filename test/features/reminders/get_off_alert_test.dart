@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/reminders/data/reminder_repository_impl.dart';
 import 'package:ruhr_transit/features/reminders/data/scheduled_reminder_alarms.dart';
@@ -24,6 +23,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import '../../helpers/fake_favourite_journeys_repository.dart';
 import '../../helpers/fake_reminders.dart';
 import '../../helpers/fake_vehicle_run_repository.dart';
+import '../../helpers/test_app.dart';
 
 DateTime _utc(int hour, int minute) => DateTime.utc(2026, 11, 4, hour, minute);
 
@@ -295,12 +295,7 @@ void main() {
           ),
         ),
       ],
-      child: MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: home,
-      ),
+      child: testApp(home: home),
     );
 
     testWidgets('a ride in trip details sets and removes the alert', (

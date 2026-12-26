@@ -27,7 +27,7 @@ class EfaTripRemoteSource {
         'useRealtime': '1',
         // EFA returns fewer when it finds fewer; live it sent 3 to 4.
         'calcNumberOfTrips': '5',
-        'coordOutputFormat': 'WGS84[dd.ddddd]',
+        'coordOutputFormat': efaCoordFormat,
         if (query.excluded.isNotEmpty) ...{
           'excludedMeans': 'checkbox',
           for (final productClass in TripMeans.excludedClasses(query.excluded))
@@ -63,7 +63,7 @@ class EfaTripRemoteSource {
         'name_origin': fromId,
         'type_destination': 'any',
         'name_destination': toId,
-        'coordOutputFormat': 'WGS84[dd.ddddd]',
+        'coordOutputFormat': efaCoordFormat,
         'excludedMeans': 'checkbox',
         for (final productClass in TripMeans.excludedClasses(
           TripMeans.values.toSet(),

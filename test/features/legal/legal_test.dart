@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/l10n/app_language.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/legal/domain/legal_platform.dart';
 import 'package:ruhr_transit/features/legal/presentation/legal_page.dart';
 import 'package:ruhr_transit/features/legal/presentation/markdown_view.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   group('parseMarkdown', () {
@@ -225,13 +225,11 @@ Last.
     }) async {
       final page = LegalPage(document);
       await tester.pumpWidget(
-        MaterialApp(
-          locale: Locale(locale),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        testApp(
           home: bundle == null
               ? page
               : DefaultAssetBundle(bundle: bundle, child: page),
+          locale: Locale(locale),
         ),
       );
       await tester.pumpAndSettle();

@@ -4,7 +4,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/domain/geo_point.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/base_map.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/favourites/presentation/favourites_cubit.dart';
@@ -24,6 +23,7 @@ import '../../../helpers/fake_nearby_stops.dart';
 import '../../../helpers/fake_trip_repository.dart';
 import '../../../helpers/fake_vehicle_run_repository.dart';
 import '../../../helpers/fixtures.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   // The disk cache needs a plugin that does not run in tests.
@@ -41,12 +41,7 @@ void main() {
       ),
       BlocProvider(create: (_) => FavouritesCubit(FakeFavouritesRepository())),
     ],
-    child: MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: home,
-    ),
+    child: testApp(home: home),
   );
 
   /// U35, a walk, bus 368: recorded with every point.

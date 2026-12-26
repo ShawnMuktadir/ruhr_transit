@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/connectivity/offline_banner.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
-import 'package:ruhr_transit/core/error/failure_message.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
@@ -177,8 +176,8 @@ class _StopSearchBodyState extends State<StopSearchBody> {
               // Saved stops still work without internet.
               StopSearchFailed(:final query, failure: NetworkFailure()) =>
                 _OfflineResults(query, onPicked: widget.onPicked),
-              StopSearchFailed(:final failure) => CenteredMessage.retry(
-                failureMessage(l10n, failure),
+              StopSearchFailed(:final failure) => CenteredMessage.failure(
+                failure,
                 onRetry: context.read<StopSearchCubit>().retry,
               ),
             },

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
 import 'package:ruhr_transit/features/stop_search/presentation/stop_tile.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   testWidgets(
@@ -25,10 +25,7 @@ void main() {
         ..devicePixelRatio = 2.625;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        testApp(
           home: Scaffold(
             body: StopTile(
               station,
