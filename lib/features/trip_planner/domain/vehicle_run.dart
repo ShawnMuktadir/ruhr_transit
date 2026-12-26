@@ -135,13 +135,17 @@ class VehicleRun {
   /// a stop point of it (`20005194|0|5`, parent `de:05911:5194`): seen for
   /// the RE1 at 05:03 from Bochum Hbf, 2026-11-30. So [stopId] also
   /// matches a run stop of that station.
-  int? indexOf(String stopId, {String? parentId}) {
-    final exact = stops.indexWhere((stop) => stop.id == stopId);
+  ///
+  /// Searches from [start], for a run that passes the stop more than once,
+  /// like a ring line.
+  int? indexOf(String stopId, {String? parentId, int start = 0}) {
+    final exact = stops.indexWhere((stop) => stop.id == stopId, start);
     if (exact >= 0) return exact;
     final station = stops.indexWhere(
       (stop) =>
           stop.parentId != null &&
           (stop.parentId == parentId || stop.parentId == stopId),
+      start,
     );
     return station >= 0 ? station : null;
   }
