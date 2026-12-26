@@ -30,14 +30,21 @@ class RemindersPage extends StatelessWidget {
                 for (final Reminder reminder in reminders)
                   ListCard(
                     child: ListTile(
-                      leading: const Icon(Icons.notifications_active),
-                      title: Text(
-                        l10n.reminderNotifyBody(
+                      leading: Icon(switch (reminder.kind) {
+                        ReminderKind.leave => Icons.notifications_active,
+                        ReminderKind.getOff => Icons.directions_walk,
+                      }),
+                      title: Text(switch (reminder.kind) {
+                        ReminderKind.leave => l10n.reminderNotifyBody(
                           reminder.line,
                           reminder.stopName.isolatedIn(context),
                           formatClockTime(context, reminder.departure),
                         ),
-                      ),
+                        ReminderKind.getOff => l10n.getOffListTitle(
+                          reminder.line,
+                          reminder.stopName.isolatedIn(context),
+                        ),
+                      }),
                       subtitle: Text(
                         l10n.reminderSetFor(
                           formatClockTime(context, reminder.notifyAt),

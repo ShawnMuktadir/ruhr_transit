@@ -14,8 +14,18 @@ const reminderLeads = [
   Duration(minutes: 30),
 ];
 
-/// A notification to leave in time for the first ride of a journey. Holds
-/// everything the alarm needs while the app is closed.
+/// What a [Reminder] is for.
+enum ReminderKind {
+  /// Leave in time for the first ride.
+  leave,
+
+  /// Get off at the next stop: comes when the vehicle leaves the stop
+  /// before the one to get off at.
+  getOff,
+}
+
+/// A notification to leave in time for the first ride of a journey, or to
+/// get off a ride. Holds everything the alarm needs while the app is closed.
 class Reminder {
   const Reminder({
     required this.id,
@@ -36,6 +46,7 @@ class Reminder {
     this.boardStop,
     this.tripFrom,
     this.tripTo,
+    this.kind = ReminderKind.leave,
   });
 
   /// A reminder for one departure at [stop]: nothing to walk.
@@ -105,6 +116,50 @@ class Reminder {
     return null;
   }
 
+  /// An alert to get off [ride] at its last stop, one stop before it: it
+  /// comes when the vehicle leaves the stop before, or 2 minutes before
+  /// arriving when there is none between.
+  static Reminder forGetOff(
+    TransitLeg ride, {
+    required int id,
+    required String languageCode,
+    required bool use24HourFormat,
+  }) {
+    final arrival = ride.destination.time;
+    final before = ride.intermediateStops.lastOrNull?.time;
+    final gap = before == null ? null : arrival.difference(before);
+    return Reminder(
+      id: id,
+      key: keyOfGetOff(ride),
+      line: ride.line,
+      mode: ride.mode,
+      stopName: ride.destination.name,
+      platform: ride.destination.platform,
+      plannedDeparture: ride.destination.plannedTime,
+      departure: arrival,
+      walkBefore: Duration.zero,
+      // A stop more than 10 minutes back says nothing about "soon".
+      lead: gap == null || gap < const Duration(minutes: 1)
+          ? getOffLeadWithoutStop
+          : (gap > getOffMaxLead ? getOffMaxLead : gap),
+      languageCode: languageCode,
+      use24HourFormat: use24HourFormat,
+      runKey: ride.runKey,
+      originStopId: ride.destinationId?.id,
+      originParentId: ride.destinationId?.parentId,
+      kind: ReminderKind.getOff,
+    );
+  }
+
+  /// Before arriving, when no stop lies between.
+  static const getOffLeadWithoutStop = Duration(minutes: 2);
+  static const getOffMaxLead = Duration(minutes: 10);
+
+  /// Tells whether [ride] already has an alert to get off.
+  static String keyOfGetOff(TransitLeg ride) =>
+      'off|${ride.line}|${ride.destination.name}|'
+      '${ride.destination.plannedTime.toIso8601String()}';
+
   /// Tells whether a journey already has a reminder; null without a ride.
   static String? keyOf(Journey journey) {
     for (final leg in journey.legs) {
@@ -118,15 +173,18 @@ class Reminder {
 
   final int id;
   final String key;
+  final ReminderKind kind;
   final String line;
   final TransportMode? mode;
   final String stopName;
   final String? platform;
 
-  /// In UTC, from the timetable.
+  /// In UTC, from the timetable. For [ReminderKind.getOff] the arrival at
+  /// the stop to get off at.
   final DateTime plannedDeparture;
 
-  /// In UTC, the best known departure of the ride; later with a delay.
+  /// In UTC, the best known departure of the ride; later with a delay. For
+  /// [ReminderKind.getOff] the best known arrival at the stop to get off at.
   final DateTime departure;
 
   /// From leaving to the ride's departure: the walk to the stop, if any.
@@ -142,6 +200,9 @@ class Reminder {
 
   /// For asking VRR about delays; null when the ride has no known run.
   final RunKey? runKey;
+
+  /// The stop whose time is watched in the run: where the ride starts, or
+  /// for [ReminderKind.getOff] where the user gets off.
   final String? originStopId;
   final String? originParentId;
 
@@ -192,6 +253,7 @@ class Reminder {
     boardStop: boardStop,
     tripFrom: tripFrom,
     tripTo: tripTo,
+    kind: kind,
   );
 }
 

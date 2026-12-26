@@ -115,6 +115,36 @@ class RemindersCubit extends Cubit<List<Reminder>> {
     ),
   );
 
+  /// The set alert to get off [ride], if any.
+  Reminder? getOffAlertFor(TransitLeg ride) {
+    final key = Reminder.keyOfGetOff(ride);
+    return state.where((reminder) => reminder.key == key).firstOrNull;
+  }
+
+  /// Whether an alert to get off [ride] would still come in time.
+  bool canAlertGetOff(TransitLeg ride) {
+    final alert = Reminder.forGetOff(
+      ride,
+      id: 0,
+      languageCode: 'en',
+      use24HourFormat: true,
+    );
+    return alert.notifyAt.isAfter(_now());
+  }
+
+  Future<ReminderOutcome> addGetOff(
+    TransitLeg ride, {
+    required String languageCode,
+    required bool use24HourFormat,
+  }) => _add(
+    (id) => Reminder.forGetOff(
+      ride,
+      id: id,
+      languageCode: languageCode,
+      use24HourFormat: use24HourFormat,
+    ),
+  );
+
   Future<ReminderOutcome> addForDeparture(
     Departure departure,
     Stop stop, {

@@ -83,6 +83,71 @@ class ReminderTile extends StatelessWidget {
   }
 }
 
+/// On a ride in the trip details: a notification to get off, one stop
+/// before [ride]'s last stop, or the one that is set. Nothing once it is too
+/// late, or where no [RemindersCubit] is provided.
+class GetOffAlertTile extends StatelessWidget {
+  const GetOffAlertTile(this.ride, {super.key});
+
+  final TransitLeg ride;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.maybeRead<RemindersCubit>() == null) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.watch<RemindersCubit>();
+    final stop = ride.destination.name;
+    if (cubit.getOffAlertFor(ride) case final alert?) {
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        leading: Icon(
+          Icons.notifications_active,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        title: Text(l10n.getOffAlertOn(stop)),
+        subtitle: Text(
+          l10n.reminderSetFor(formatClockTime(context, alert.notifyAt)),
+        ),
+        trailing: IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: l10n.getOffAlertRemove,
+          onPressed: () => unawaited(cubit.remove(alert)),
+        ),
+      );
+    }
+    if (!cubit.canAlertGetOff(ride)) return const SizedBox.shrink();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        icon: const Icon(Icons.notifications_outlined),
+        label: Text(l10n.getOffAlertAdd(stop)),
+        onPressed: () => unawaited(_set(context, cubit)),
+      ),
+    );
+  }
+
+  Future<void> _set(BuildContext context, RemindersCubit cubit) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final outcome = await cubit.addGetOff(
+      ride,
+      languageCode: Localizations.localeOf(context).languageCode,
+      use24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    final (message, :action) = reminderOutcomeMessage(
+      l10n,
+      cubit,
+      outcome,
+      set: l10n.getOffAlertAdded,
+      setInexact: l10n.getOffAlertInexact,
+    );
+    messenger.showMessage(message, action: action);
+  }
+}
+
 /// Asks when the reminder should come, sets it with [set], and says how
 /// that went. With [remove], also offers to take a set reminder away.
 Future<void> chooseReminder(
@@ -143,10 +208,24 @@ Future<void> chooseReminder(
   if (lead == null) return;
 
   final outcome = await set(lead);
+  final (message, :action) = reminderOutcomeMessage(l10n, cubit, outcome);
+  messenger.showMessage(message, action: action);
+}
+
+/// What to tell the user after setting a reminder: the message, and a way
+/// to fix it where there is one. [set] and [setInexact] replace the
+/// messages on success.
+(String, {SnackBarAction? action}) reminderOutcomeMessage(
+  AppLocalizations l10n,
+  RemindersCubit cubit,
+  ReminderOutcome outcome, {
+  String? set,
+  String? setInexact,
+}) {
   final (String message, SnackBarAction? action) = switch (outcome) {
-    ReminderOutcome.set => (l10n.reminderAdded, null),
+    ReminderOutcome.set => (set ?? l10n.reminderAdded, null),
     ReminderOutcome.setInexact => (
-      l10n.reminderInexact,
+      setInexact ?? l10n.reminderInexact,
       SnackBarAction(
         label: l10n.reminderAllowExact,
         onPressed: () => unawaited(cubit.allowExact()),
@@ -162,5 +241,5 @@ Future<void> chooseReminder(
     ReminderOutcome.tooLate => (l10n.reminderTooLate, null),
     ReminderOutcome.failed => (l10n.reminderFailed, null),
   };
-  messenger.showMessage(message, action: action);
+  return (message, action: action);
 }

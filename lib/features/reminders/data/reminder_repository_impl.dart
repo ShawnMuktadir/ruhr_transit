@@ -31,6 +31,7 @@ class ReminderRepositoryImpl implements ReminderRepository {
   static Map<String, Object?> _write(Reminder r) => {
     'id': r.id,
     'key': r.key,
+    'kind': r.kind.name,
     'line': r.line,
     'mode': r.mode?.name,
     'stopName': r.stopName,
@@ -93,6 +94,12 @@ class ReminderRepositoryImpl implements ReminderRepository {
         boardStop: _readStop(json['boardStop']),
         tripFrom: _readStop(json['tripFrom']),
         tripTo: _readStop(json['tripTo']),
+        // Saved before alerts to get off: all were to leave.
+        kind:
+            ReminderKind.values
+                .where((kind) => kind.name == json['kind'])
+                .firstOrNull ??
+            ReminderKind.leave,
       );
     }
     return null;

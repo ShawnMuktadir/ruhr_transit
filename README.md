@@ -35,6 +35,8 @@ texts (see [Release](#release)).
 **Staying on time**
 - Reminders 5 to 30 minutes before a ride, for trips and departures, updated
   with the current delay. They also work with the app closed
+- An alert to get off: on any ride, a notification one stop before your stop,
+  when the vehicle leaves the stop before. Also with the app closed
 - Weather at your location on the planner, with a hint when rain or snow is
   coming, and a background that follows the sky
 
@@ -118,8 +120,8 @@ information without guarantee. RuhrTransit is not an app of VRR.
 
 Departures refresh only when the user asks, as the VRR terms require. The widget
 shows what the app fetched last. The one request without a tap at that moment is
-for a reminder the user has set: when it is due, the app asks VRR for the ride's
-delay.
+for a reminder or an alert to get off that the user has set: when it is due,
+the app asks VRR for the ride's delay.
 
 Both base URLs are in `lib/core/config/app_config.dart` and can be overridden:
 
@@ -174,10 +176,13 @@ the full text.
 - Platforms come only from VRR. For some trains, often replacement trains or
   ones starting their run, it has none; the app then says "Platform not
   announced yet" instead of guessing. VRR does not say whether one will come.
-- Weather and maps cover Germany only.
-- On iPhone, reminders come at the time known when they were set (iOS lets no
-  app check the delay in the background), and there is no home-screen widget
-  yet.
+- Weather covers Germany only; maps cover Germany and about 30 km beyond.
+- On iPhone, reminders and alerts to get off come at the time known when they
+  were set (iOS lets no app check the delay in the background), and there is no
+  home-screen widget yet.
+- On Android 12 and newer, alarms are only on time when "Alarms & reminders" is
+  allowed for the app. Without it Android may deliver an alert to get off a few
+  minutes late, possibly after the stop; the app says so and offers the setting.
 
 ## Release
 

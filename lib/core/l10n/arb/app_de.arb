@@ -1854,5 +1854,75 @@
   "mapShowMyLocation": "Meinen Standort zeigen",
   "@mapShowMyLocation": {
     "description": "Round button on the map, under the info button: moves the map to the user's current location."
+  },
+  "getOffAlertAdd": "Vor {stop} erinnern",
+  "@getOffAlertAdd": {
+    "description": "Button on a ride in trip details: a notification one stop before the stop to get off at.",
+    "placeholders": {
+      "stop": {
+        "type": "String",
+        "example": "Essen Hbf"
+      }
+    }
+  },
+  "getOffAlertOn": "Hinweis vor {stop} ist an",
+  "@getOffAlertOn": {
+    "description": "On a ride in trip details while the alert to get off is set.",
+    "placeholders": {
+      "stop": {
+        "type": "String",
+        "example": "Essen Hbf"
+      }
+    }
+  },
+  "getOffAlertRemove": "Hinweis ausschalten",
+  "@getOffAlertRemove": {
+    "description": "Tooltip: turns the alert to get off off again."
+  },
+  "getOffAlertAdded": "Hinweis an. Er kommt, wenn das Fahrzeug die Haltestelle davor verlässt.",
+  "@getOffAlertAdded": {
+    "description": "Snack bar after setting the alert to get off."
+  },
+  "getOffNotifyTitle": "Nächster Halt: {stop}, aussteigen",
+  "@getOffNotifyTitle": {
+    "description": "Title of the notification to get off at the next stop.",
+    "placeholders": {
+      "stop": {
+        "type": "String",
+        "example": "Essen Hbf"
+      }
+    }
+  },
+  "getOffNotifyBody": "{line} kommt um {time} an",
+  "@getOffNotifyBody": {
+    "description": "The ride and its arrival in the notification to get off.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "RE1"
+      },
+      "time": {
+        "type": "String",
+        "example": "23:07"
+      }
+    }
+  },
+  "getOffListTitle": "{line}: an {stop} aussteigen",
+  "@getOffListTitle": {
+    "description": "An alert to get off in the list of reminders.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "RE1"
+      },
+      "stop": {
+        "type": "String",
+        "example": "Essen Hbf"
+      }
+    }
+  },
+  "getOffAlertInexact": "Hinweis an, aber er kann einige Minuten zu spät kommen, vielleicht erst nach deinem Halt.",
+  "@getOffAlertInexact": {
+    "description": "Snack bar after setting the alert to get off when Android may deliver it late; offers the setting for on-time alarms."
   }
 }

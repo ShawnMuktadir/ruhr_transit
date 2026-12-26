@@ -81,7 +81,11 @@ class ReminderWorker {
           reminder.originStopId ?? key.stopId,
           parentId: reminder.originParentId,
         );
-        return stop == null ? reminder.departure : run.stops[stop].departure;
+        if (stop == null) return reminder.departure;
+        return switch (reminder.kind) {
+          ReminderKind.leave => run.stops[stop].departure,
+          ReminderKind.getOff => run.stops[stop].arrival,
+        };
       case Err():
         return reminder.departure;
     }
@@ -96,6 +100,9 @@ class ReminderWorker {
   Reminder reminder, {
   required DateTime now,
 }) {
+  if (reminder.kind == ReminderKind.getOff) {
+    return getOffTexts(l10n, reminder);
+  }
   // Rounded up: an alarm fires a moment after its time, and a 10-minute
   // reminder should not say 9.
   final minutes = (reminder.leaveAt.difference(now).inSeconds + 59) ~/ 60;
@@ -127,4 +134,26 @@ String reminderClock(DateTime time, bool use24HourFormat) {
   if (use24HourFormat) return '${two(local.hour)}:${two(local.minute)}';
   final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
   return '$hour:${two(local.minute)} ${local.hour < 12 ? 'AM' : 'PM'}';
+}
+
+/// "Next stop: Essen Hbf, get off" and "RE1 arrives at 23:07 · Platform 3 ·
+/// 4 min late".
+({String title, String body}) getOffTexts(
+  AppLocalizations l10n,
+  Reminder reminder,
+) {
+  final delay = reminder.departure
+      .difference(reminder.plannedDeparture)
+      .inMinutes;
+  return (
+    title: l10n.getOffNotifyTitle(reminder.stopName),
+    body: [
+      l10n.getOffNotifyBody(
+        reminder.line,
+        reminderClock(reminder.departure, reminder.use24HourFormat),
+      ),
+      ?platformLabel(l10n, reminder.platform, mode: reminder.mode),
+      if (delay > 0) l10n.departureLate(delay),
+    ].join(' · '),
+  );
 }
