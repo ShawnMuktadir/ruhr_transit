@@ -548,7 +548,17 @@ void main() {
       await tester.tap(find.text('Karte'));
       await tester.pump();
       await tester.pump();
-      await tester.tap(find.byIcon(Icons.location_on).first);
+      // A pin clear of the map's credit line, which a taller title bar at
+      // large text can move over the first one.
+      final credit = tester.getRect(find.textContaining('GeoBasis-DE'));
+      final pin = find
+          .byIcon(Icons.location_on)
+          .evaluate()
+          .firstWhere(
+            (pin) =>
+                tester.getCenter(find.byWidget(pin.widget)).dy < credit.top,
+          );
+      await tester.tap(find.byWidget(pin.widget));
       await tester.pump();
     },
     'trip details, choosing a reminder': (tester) =>

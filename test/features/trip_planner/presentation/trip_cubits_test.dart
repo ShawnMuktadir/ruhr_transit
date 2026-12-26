@@ -47,6 +47,21 @@ void main() {
       expect(cubit.state.to, bochumHbf);
     });
 
+    test('edit puts a whole search back, keeping "current location"', () {
+      cubit.setFromHere(bochumHbf);
+      final query = TripQuery(
+        from: dortmundHbf,
+        to: bochumHbf,
+        time: ArriveBy(DateTime(2026, 11, 2, 9)),
+      );
+      cubit.edit(query);
+
+      expect(cubit.state.from, dortmundHbf);
+      expect(cubit.state.to, bochumHbf);
+      expect(cubit.state.time, isA<ArriveBy>());
+      expect(cubit.state.here, bochumHbf);
+    });
+
     test('depart and arrive start from now and keep a chosen time', () {
       cubit.departAt();
       expect(

@@ -5,7 +5,7 @@ import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/network/efa_transport.dart';
 import 'package:ruhr_transit/core/widgets/line_badge.dart';
-import 'package:ruhr_transit/core/widgets/two_line_title.dart';
+import 'package:ruhr_transit/core/widgets/page_title.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/route_title.dart';
 
 void main() {
@@ -94,6 +94,9 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => MediaQuery(
               data: MediaQuery.of(
@@ -145,7 +148,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await pumpTitle(tester, 1);
       expect(
-        tester.getSemantics(find.byType(TwoLineTitle)),
+        tester.getSemantics(find.byType(PageTitle)),
         isSemantics(
           label: 'Berlin, S+U Hauptbahnhof → Passau, Hauptbahnhof',
           isHeader: true,

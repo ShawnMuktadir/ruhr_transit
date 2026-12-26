@@ -339,5 +339,7 @@
   "getOffNotifyTitle": "Next stop: {stop}, get off",
   "getOffNotifyBody": "{line} arrives at {time}",
   "getOffListTitle": "{line}: get off at {stop}",
-  "getOffAlertInexact": "Alert on, but it may come a few minutes late, maybe after your stop."
+  "getOffAlertInexact": "Alert on, but it may come a few minutes late, maybe after your stop.",
+  "titleTapToTop": "scroll to the top",
+  "titleTapChangeSearch": "change the search"
 }

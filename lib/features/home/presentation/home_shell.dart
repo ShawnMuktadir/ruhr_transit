@@ -184,6 +184,12 @@ class HomeShellState extends State<HomeShell> {
     );
   }
 
+  /// Puts [query] back into the planner and opens it, to change it.
+  void changeSearch(TripQuery query) {
+    _tripForm.edit(query);
+    _inTab(HomeTab.plan, (_) {});
+  }
+
   /// Fills "Von" with [stop], opens the planner and asks for the destination
   /// if that is all that is missing.
   void planFrom(Stop stop) {
@@ -272,6 +278,7 @@ class HomeShellState extends State<HomeShell> {
       child: TripActions(
         planFrom: planFrom,
         walkToStop: _walkToStop,
+        changeSearch: changeSearch,
         child: Scaffold(
           body: NotificationListener<NavigationNotification>(
             onNotification: _onTabNavigation,

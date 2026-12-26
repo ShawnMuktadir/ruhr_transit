@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
+import 'package:ruhr_transit/core/widgets/page_title.dart';
 import 'package:ruhr_transit/features/favourite_journeys/domain/favourite_journey.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_list.dart';
 import 'package:ruhr_transit/features/stop_search/presentation/stop_search_page.dart';
@@ -35,7 +36,7 @@ class FavouritesTab extends StatelessWidget {
     Widget label(String text) =>
         FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navFavourites)),
+      appBar: PageTitle.appBar(context, title: l10n.navFavourites),
       body: ValueListenableBuilder(
         valueListenable: segment,
         builder: (context, selected, _) => Column(

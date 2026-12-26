@@ -339,5 +339,7 @@
   "getOffNotifyTitle": "Sonraki durak: {stop}, inin",
   "getOffNotifyBody": "{line} {time} saatinde varır",
   "getOffListTitle": "{line}: {stop} durağında inin",
-  "getOffAlertInexact": "Uyarı açık, ancak birkaç dakika geç gelebilir, belki durağınızdan sonra."
+  "getOffAlertInexact": "Uyarı açık, ancak birkaç dakika geç gelebilir, belki durağınızdan sonra.",
+  "titleTapToTop": "en üste kaydır",
+  "titleTapChangeSearch": "aramayı değiştir"
 }
