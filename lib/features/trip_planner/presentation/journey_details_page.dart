@@ -442,6 +442,7 @@ class _RideTile extends StatelessWidget {
               ),
             ),
           if (leg.notes.isNotEmpty) TranslateButton(leg.notes.join('\n')),
+          GetOffAlertTile(leg),
         ],
       ),
     );

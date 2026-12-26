@@ -331,5 +331,13 @@
   "mapInfoBorder": "قرب الحدود: نحو 30 كم داخل الدول المجاورة",
   "mapInfoFurther": "أبعد من ذلك: لا توجد خريطة",
   "mapInfoSource": "بيانات الخريطة: BKG (basemap.de، TopPlusOpen) و OpenStreetMap",
-  "mapShowMyLocation": "إظهار موقعي"
+  "mapShowMyLocation": "إظهار موقعي",
+  "getOffAlertAdd": "نبّهني قبل {stop}",
+  "getOffAlertOn": "التنبيه قبل {stop} مفعّل",
+  "getOffAlertRemove": "إيقاف التنبيه",
+  "getOffAlertAdded": "التنبيه مفعّل. يصلك عندما تغادر المركبة المحطة السابقة.",
+  "getOffNotifyTitle": "المحطة التالية: {stop}، انزل",
+  "getOffNotifyBody": "{line} يصل في {time}",
+  "getOffListTitle": "{line}: انزل في {stop}",
+  "getOffAlertInexact": "التنبيه مفعّل، لكنه قد يتأخر بضع دقائق، وربما بعد محطتك."
 }

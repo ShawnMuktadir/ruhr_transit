@@ -331,5 +331,13 @@
   "mapInfoBorder": "Біля кордону: приблизно 30 км у сусідніх країнах",
   "mapInfoFurther": "Далі: карти немає",
   "mapInfoSource": "Дані карти: BKG (basemap.de, TopPlusOpen) і OpenStreetMap",
-  "mapShowMyLocation": "Показати моє місцезнаходження"
+  "mapShowMyLocation": "Показати моє місцезнаходження",
+  "getOffAlertAdd": "Нагадати перед {stop}",
+  "getOffAlertOn": "Нагадування перед {stop} увімкнено",
+  "getOffAlertRemove": "Вимкнути нагадування",
+  "getOffAlertAdded": "Нагадування увімкнено. Воно прийде, коли транспорт залишить попередню зупинку.",
+  "getOffNotifyTitle": "Наступна зупинка: {stop}, виходьте",
+  "getOffNotifyBody": "{line} прибуває о {time}",
+  "getOffListTitle": "{line}: вийти на {stop}",
+  "getOffAlertInexact": "Нагадування увімкнено, але воно може запізнитися на кілька хвилин, можливо, після вашої зупинки."
 }

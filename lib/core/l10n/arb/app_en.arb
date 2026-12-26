@@ -331,5 +331,13 @@
   "mapInfoBorder": "Near the border: about 30 km into neighbouring countries",
   "mapInfoFurther": "Further away: no map",
   "mapInfoSource": "Map data: BKG (basemap.de, TopPlusOpen) and OpenStreetMap",
-  "mapShowMyLocation": "Show my location"
+  "mapShowMyLocation": "Show my location",
+  "getOffAlertAdd": "Alert me before {stop}",
+  "getOffAlertOn": "Alert before {stop} is on",
+  "getOffAlertRemove": "Turn off the alert",
+  "getOffAlertAdded": "Alert on. It comes when the vehicle leaves the stop before.",
+  "getOffNotifyTitle": "Next stop: {stop}, get off",
+  "getOffNotifyBody": "{line} arrives at {time}",
+  "getOffListTitle": "{line}: get off at {stop}",
+  "getOffAlertInexact": "Alert on, but it may come a few minutes late, maybe after your stop."
 }

@@ -331,5 +331,13 @@
   "mapInfoBorder": "Cerca de la frontera: unos 30 km en los países vecinos",
   "mapInfoFurther": "Más lejos: sin mapa",
   "mapInfoSource": "Datos del mapa: BKG (basemap.de, TopPlusOpen) y OpenStreetMap",
-  "mapShowMyLocation": "Mostrar mi ubicación"
+  "mapShowMyLocation": "Mostrar mi ubicación",
+  "getOffAlertAdd": "Avísame antes de {stop}",
+  "getOffAlertOn": "Aviso antes de {stop} activado",
+  "getOffAlertRemove": "Desactivar el aviso",
+  "getOffAlertAdded": "Aviso activado. Llega cuando el vehículo sale de la parada anterior.",
+  "getOffNotifyTitle": "Próxima parada: {stop}, bájate",
+  "getOffNotifyBody": "{line} llega a las {time}",
+  "getOffListTitle": "{line}: bájate en {stop}",
+  "getOffAlertInexact": "Aviso activado, pero puede llegar unos minutos tarde, quizá después de tu parada."
 }

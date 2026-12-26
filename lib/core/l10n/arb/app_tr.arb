@@ -331,5 +331,13 @@
   "mapInfoBorder": "Sınıra yakın: komşu ülkelere yaklaşık 30 km",
   "mapInfoFurther": "Daha uzakta: harita yok",
   "mapInfoSource": "Harita verileri: BKG (basemap.de, TopPlusOpen) ve OpenStreetMap",
-  "mapShowMyLocation": "Konumumu göster"
+  "mapShowMyLocation": "Konumumu göster",
+  "getOffAlertAdd": "{stop} öncesinde uyar",
+  "getOffAlertOn": "{stop} öncesi uyarı açık",
+  "getOffAlertRemove": "Uyarıyı kapat",
+  "getOffAlertAdded": "Uyarı açık. Araç bir önceki duraktan ayrıldığında gelir.",
+  "getOffNotifyTitle": "Sonraki durak: {stop}, inin",
+  "getOffNotifyBody": "{line} {time} saatinde varır",
+  "getOffListTitle": "{line}: {stop} durağında inin",
+  "getOffAlertInexact": "Uyarı açık, ancak birkaç dakika geç gelebilir, belki durağınızdan sonra."
 }
