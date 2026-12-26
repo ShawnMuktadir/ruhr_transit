@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/departures/domain/departure_repository.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
 import 'package:ruhr_transit/features/favourites/presentation/favourites_cubit.dart';
@@ -23,6 +22,7 @@ import '../../../helpers/fake_favourites_repository.dart';
 import '../../../helpers/fake_recent_stops_repository.dart';
 import '../../../helpers/fake_stop_repository.dart';
 import '../../../helpers/fake_widget_sync.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   late FakeStopRepository repository;
@@ -59,10 +59,7 @@ void main() {
             create: (_) => RecentStopsCubit(recent, initial: recent.saved),
           ),
         ],
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        child: testApp(
           home: BlocProvider(
             create: (_) => StopSearchCubit(repository),
             child: StopSearchView(
@@ -457,10 +454,7 @@ void main() {
               create: (_) => RecentStopsCubit(recent, initial: recent.saved),
             ),
           ],
-          child: MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+          child: testApp(
             home: Builder(
               builder: (context) => TextButton(
                 onPressed: () async =>

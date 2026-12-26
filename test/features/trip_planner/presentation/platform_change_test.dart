@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/profile/presentation/profile_cubit.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
@@ -17,6 +16,7 @@ import '../../../helpers/fake_favourite_journeys_repository.dart';
 import '../../../helpers/fake_settings.dart';
 import '../../../helpers/fake_stop_repository.dart';
 import '../../../helpers/fake_trip_repository.dart';
+import '../../../helpers/test_app.dart';
 
 DateTime _utc(int hour, int minute) => DateTime.utc(2026, 11, 2, hour, minute);
 
@@ -54,12 +54,7 @@ Widget _app(Widget home) => MultiBlocProvider(
           ProfileCubit(FakeProfileRepository(), FakeAuthRepository()),
     ),
   ],
-  child: MaterialApp(
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: home,
-  ),
+  child: testApp(home: home),
 );
 
 void main() {

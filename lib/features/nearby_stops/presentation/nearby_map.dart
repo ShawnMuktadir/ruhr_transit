@@ -6,6 +6,7 @@ import 'package:ruhr_transit/core/domain/geo_point.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/base_map.dart';
 import 'package:ruhr_transit/core/map/map_controls.dart';
+import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
 import 'package:ruhr_transit/features/nearby_stops/domain/nearby_stop.dart';
@@ -225,11 +226,7 @@ class _ChosenStopCard extends StatelessWidget {
               children: [
                 PlanFromStopButton(stop),
                 TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => DeparturesPage(stop: stop),
-                    ),
-                  ),
+                  onPressed: () => context.openPage(DeparturesPage(stop: stop)),
                   child: Text(l10n.stopDepartures),
                 ),
               ],

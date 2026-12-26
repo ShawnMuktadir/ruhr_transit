@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/home/presentation/favourites_tab.dart';
 
 import '../../helpers/fake_favourite_journeys_repository.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   late ValueNotifier<FavouritesSegment> segment;
@@ -18,21 +18,14 @@ void main() {
       BlocProvider(
         create: (_) =>
             FavouriteJourneysCubit(FakeFavouriteJourneysRepository()),
-        child: MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
-          ),
+        child: testApp(
           home: FavouritesTab(
             segment: segment,
             onOpenJourney: (_) {},
             stops: const Text('stops segment'),
           ),
+          locale: const Locale('de'),
+          textScale: textScale,
         ),
       ),
     );

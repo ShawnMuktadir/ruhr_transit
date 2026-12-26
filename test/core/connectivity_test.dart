@@ -5,7 +5,6 @@ import 'package:ruhr_transit/core/connectivity/connectivity.dart';
 import 'package:ruhr_transit/core/connectivity/offline_banner.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_cubit.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
@@ -20,6 +19,7 @@ import '../helpers/fake_favourite_journeys_repository.dart';
 import '../helpers/fake_favourites_repository.dart';
 import '../helpers/fake_stop_repository.dart';
 import '../helpers/fake_trip_repository.dart';
+import '../helpers/test_app.dart';
 
 void main() {
   late FakeConnectivitySource source;
@@ -36,12 +36,9 @@ void main() {
             FavouriteJourneysCubit(FakeFavouriteJourneysRepository()),
       ),
     ],
-    child: MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => OfflineBanner(child: child!),
+    child: testApp(
       home: home,
+      builder: (context, child) => OfflineBanner(child: child!),
     ),
   );
 

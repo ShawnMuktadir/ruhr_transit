@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
+import 'package:ruhr_transit/core/widgets/app_sheet.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/translate.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
@@ -99,15 +100,13 @@ class _NoticeTile extends StatelessWidget {
     );
   }
 
-  Future<void> _showFullText(BuildContext context) =>
-      showModalBottomSheet<void>(
-        context: context,
-        // Above the navigation bar, which would otherwise cover its end.
-        useRootNavigator: true,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (context) => _NoticeSheet(notice),
-      );
+  Future<void> _showFullText(BuildContext context) => AppSheet.show<void>(
+    context,
+    tall: true,
+    maxHeightFactor: 0.8,
+    padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+    builder: (context) => _NoticeSheet(notice),
+  );
 }
 
 /// The whole notice, scrollable, at most most of the screen high.
@@ -120,65 +119,53 @@ class _NoticeSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final summary = notice.summary;
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_SeverityStyle.of(context, notice.severity).label
-                case final label?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  label,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: notice.severity == TripNoticeSeverity.warning
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            Semantics(
-              header: true,
-              container: true,
-              child: Text(
-                notice.title,
-                textDirection: germanText,
-                style: theme.textTheme.titleLarge,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_SeverityStyle.of(context, notice.severity).label case final label?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: notice.severity == TripNoticeSeverity.warning
+                    ? theme.colorScheme.error
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.bold,
               ),
             ),
-            if (summary != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                summary,
-                textDirection: germanText,
-                style: theme.textTheme.titleSmall,
-              ),
-            ],
-            if (notice.text.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              SelectableText(
-                notice.text,
-                textDirection: germanText,
-                style: theme.textTheme.bodyLarge,
-              ),
-            ],
-            const SizedBox(height: 8),
-            TranslateButton(
-              [
-                notice.title,
-                notice.text,
-              ].where((t) => t.isNotEmpty).join('\n\n'),
-            ),
-          ],
+          ),
+        Semantics(
+          header: true,
+          container: true,
+          child: Text(
+            notice.title,
+            textDirection: germanText,
+            style: theme.textTheme.titleLarge,
+          ),
         ),
-      ),
+        if (summary != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            summary,
+            textDirection: germanText,
+            style: theme.textTheme.titleSmall,
+          ),
+        ],
+        if (notice.text.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          SelectableText(
+            notice.text,
+            textDirection: germanText,
+            style: theme.textTheme.bodyLarge,
+          ),
+        ],
+        const SizedBox(height: 8),
+        TranslateButton(
+          [notice.title, notice.text].where((t) => t.isNotEmpty).join('\n\n'),
+        ),
+      ],
     );
   }
 }

@@ -1,23 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/journey.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_widgets.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   Future<void> pumpTimes(WidgetTester tester, List<TripStop> stops) =>
       tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-            child: child!,
-          ),
+        testApp(
           home: Scaffold(
             body: Column(children: [for (final s in stops) TripTimeText(s)]),
           ),
+          use24HourFormat: true,
         ),
       );
 

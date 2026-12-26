@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/features/favourite_journeys/domain/favourite_journey.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journey_button.dart';
@@ -12,6 +11,7 @@ import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
 
 import '../../../helpers/fake_favourite_journeys_repository.dart';
 import '../../../helpers/fake_stop_repository.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   late FakeFavouriteJourneysRepository repository;
@@ -33,10 +33,7 @@ void main() {
   Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
     BlocProvider(
       create: (_) => FavouriteJourneysCubit(repository),
-      child: MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+      child: testApp(
         home: child is FavouriteJourneyButton
             ? Scaffold(appBar: AppBar(actions: [child]))
             : Scaffold(body: child),

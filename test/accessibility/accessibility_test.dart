@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/base_map.dart';
 import 'package:ruhr_transit/core/theme/app_theme.dart';
 import 'package:ruhr_transit/features/departures/domain/departure.dart';
@@ -72,6 +71,7 @@ import '../helpers/fake_trip_repository.dart';
 import '../helpers/fake_vehicle_run_repository.dart';
 import '../helpers/fake_weather_repository.dart';
 import '../helpers/fixtures.dart';
+import '../helpers/test_app.dart';
 
 /// Every screen, in light and dark, at 100, 130 and 200 % font size, on a
 /// phone-sized screen: no layout overflow (an overflow fails the test by
@@ -668,23 +668,16 @@ void main() {
                 ),
               ),
             ],
-            child: MaterialApp(
+            child: testApp(
               locale: Locale(locale),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
               themeMode: brightness == Brightness.dark
                   ? ThemeMode.dark
                   : ThemeMode.light,
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: TextScaler.linear(textScale),
-                  // A still picture, as the sky's movement never settles.
-                  disableAnimations: true,
-                ),
-                child: child!,
-              ),
+              textScale: textScale,
+              // A still picture, as the sky's movement never settles.
+              disableAnimations: true,
               home: build(),
             ),
           ),

@@ -15,13 +15,12 @@ class EfaCoordRemoteSource {
     required int radiusMeters,
     CancelToken? cancelToken,
   }) async {
-    const wgs84 = 'WGS84[dd.ddddd]';
     final response = await _dio.get<String>(
       'XML_COORD_REQUEST',
       queryParameters: {
         // EFA expects longitude first: lon:lat:format.
-        'coord': '$longitude:$latitude:$wgs84',
-        'coordOutputFormat': wgs84,
+        'coord': '$longitude:$latitude:$efaCoordFormat',
+        'coordOutputFormat': efaCoordFormat,
         // Only stops; without the filter EFA also returns POIs and streets.
         'inclFilter': '1',
         'type_1': 'STOP',

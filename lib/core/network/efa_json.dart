@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+/// EFA's coordinate system for points sent and asked for
+/// (`coord`, `coordOutputFormat`): decimal degrees.
+const efaCoordFormat = 'WGS84[dd.ddddd]';
+
 /// Decodes an EFA rapidJSON body into its top-level object.
 ///
 /// Throws a [FormatException] if the body is missing, not JSON, or not a

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
+import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
@@ -88,9 +89,7 @@ class StopTile extends StatelessWidget {
         trailing: action,
         onTap: switch (onSelected) {
           final onSelected? => () => onSelected(stop),
-          null => () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => DeparturesPage(stop: stop)),
-          ),
+          null => () => context.openPage(DeparturesPage(stop: stop)),
         },
       ),
     );

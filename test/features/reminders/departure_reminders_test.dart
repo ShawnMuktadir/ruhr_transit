@@ -5,7 +5,6 @@ import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/domain/transport_mode.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/departures/data/departure_mapper.dart';
 import 'package:ruhr_transit/features/departures/domain/departure.dart';
 import 'package:ruhr_transit/features/departures/domain/departure_repository.dart';
@@ -47,6 +46,7 @@ import '../../helpers/fake_vehicle_run_repository.dart';
 import '../../helpers/fake_weather_repository.dart';
 import '../../helpers/fake_widget_sync.dart';
 import '../../helpers/fixtures.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   group('departures from VRR', () {
@@ -118,10 +118,7 @@ void main() {
               ),
             ),
           ],
-          child: MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+          child: testApp(
             home: BlocProvider(
               create: (_) => DeparturesCubit(
                 departures,
@@ -269,12 +266,7 @@ void main() {
                   ProfileCubit(FakeProfileRepository(), FakeAuthRepository()),
             ),
           ],
-          child: const MaterialApp(
-            locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: HomeShell(),
-          ),
+          child: testApp(home: const HomeShell()),
         ),
       );
       await tester.pumpAndSettle();
@@ -342,10 +334,7 @@ void main() {
       await tester.pumpWidget(
         BlocProvider(
           create: (_) => FavouritesCubit(FakeFavouritesRepository()),
-          child: MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+          child: testApp(
             home: BlocProvider(
               create: (_) => NearbyStopsCubit(
                 FakeLocationSource()..permissionGranted = true,

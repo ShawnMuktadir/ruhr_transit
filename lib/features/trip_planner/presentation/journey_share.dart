@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/platform/share.dart';
+import 'package:ruhr_transit/core/widgets/app_sheet.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
-import 'package:ruhr_transit/core/widgets/heading.dart';
 import 'package:ruhr_transit/core/widgets/platform_chip.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
@@ -119,41 +119,32 @@ abstract final class JourneyShareSheet {
         '${query?.from.fullName ?? journey.departure.name} → '
         '${query?.to.fullName ?? journey.arrival.name}';
     final messenger = ScaffoldMessenger.of(context);
-    return showModalBottomSheet<void>(
-      context: context,
-      // Over the whole screen, tab bar included, not just the tab.
-      useRootNavigator: true,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Heading(l10n.tripShare),
-            ),
-            ListTile(
-              leading: const Icon(Icons.copy_outlined),
-              title: Text(l10n.tripCopy),
-              onTap: () async {
-                Navigator.of(sheet).pop();
-                await Clipboard.setData(ClipboardData(text: text));
-                if (!await systemConfirmsCopy()) {
-                  messenger.showMessage(l10n.tripCopied);
-                }
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.share_outlined),
-              title: Text(l10n.tripShareAction),
-              onTap: () {
-                Navigator.of(sheet).pop();
-                unawaited(shareText(text, subject: subject));
-              },
-            ),
-          ],
-        ),
+    return AppSheet.show<void>(
+      context,
+      title: l10n.tripShare,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.copy_outlined),
+            title: Text(l10n.tripCopy),
+            onTap: () async {
+              Navigator.of(sheet).pop();
+              await Clipboard.setData(ClipboardData(text: text));
+              if (!await systemConfirmsCopy()) {
+                messenger.showMessage(l10n.tripCopied);
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.share_outlined),
+            title: Text(l10n.tripShareAction),
+            onTap: () {
+              Navigator.of(sheet).pop();
+              unawaited(shareText(text, subject: subject));
+            },
+          ),
+        ],
       ),
     );
   }

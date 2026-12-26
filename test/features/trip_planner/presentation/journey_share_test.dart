@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/platform/share.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/profile/presentation/profile_cubit.dart';
@@ -18,6 +17,7 @@ import '../../../helpers/fake_favourite_journeys_repository.dart';
 import '../../../helpers/fake_settings.dart';
 import '../../../helpers/fake_stop_repository.dart';
 import '../../../helpers/fake_trip_repository.dart';
+import '../../../helpers/test_app.dart';
 
 const _query = TripQuery(from: bochumHbf, to: dortmundHbf, time: LeaveNow());
 
@@ -40,16 +40,7 @@ Widget _app(Widget home, {Locale locale = const Locale('en')}) =>
               ProfileCubit(FakeProfileRepository(), FakeAuthRepository()),
         ),
       ],
-      child: MaterialApp(
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-          child: child!,
-        ),
-        home: home,
-      ),
+      child: testApp(home: home, locale: locale, use24HourFormat: true),
     );
 
 void main() {

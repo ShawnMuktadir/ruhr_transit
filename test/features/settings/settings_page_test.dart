@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/platform/system_settings.dart';
 import 'package:ruhr_transit/features/language/presentation/locale_cubit.dart';
 import 'package:ruhr_transit/features/legal/presentation/legal_page.dart';
@@ -14,6 +13,7 @@ import 'package:ruhr_transit/features/settings/presentation/settings_page.dart';
 import 'package:ruhr_transit/features/settings/presentation/theme_cubit.dart';
 
 import '../../helpers/fake_settings.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   late FakeThemeRepository theme;
@@ -48,19 +48,17 @@ void main() {
           BlocProvider(create: (_) => ProfileCubit(profile, auth)),
         ],
         child: Builder(
-          builder: (context) => MaterialApp(
-            locale:
-                context.watch<LocaleCubit>().state?.locale ??
-                const Locale('en'),
-            themeMode: context.watch<ThemeCubit>().state,
-            theme: ThemeData.light(),
-            darkTheme: ThemeData.dark(),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context) => testApp(
             home: SettingsPage(
               packageInfo: packageInfo,
               openAccessibility: openAccessibility ?? () async {},
             ),
+            locale:
+                context.watch<LocaleCubit>().state?.locale ??
+                const Locale('en'),
+            theme: ThemeData.light(),
+            darkTheme: ThemeData.dark(),
+            themeMode: context.watch<ThemeCubit>().state,
           ),
         ),
       ),

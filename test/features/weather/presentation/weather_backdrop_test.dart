@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/theme/app_theme.dart';
 import 'package:ruhr_transit/features/favourite_journeys/domain/favourite_journey.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
@@ -22,6 +21,7 @@ import '../../../helpers/fake_favourite_journeys_repository.dart';
 import '../../../helpers/fake_nearby_stops.dart';
 import '../../../helpers/fake_settings.dart';
 import '../../../helpers/fake_weather_repository.dart';
+import '../../../helpers/test_app.dart';
 
 /// The WCAG contrast of two opaque colours, from 1 to 21.
 double _contrast(Color a, Color b) {
@@ -197,17 +197,10 @@ void main() {
               )..load(),
             ),
           ],
-          child: MaterialApp(
+          child: testApp(
             locale: const Locale('de'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
             theme: AppTheme.light,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(disableAnimations: disableAnimations),
-              child: child!,
-            ),
+            disableAnimations: disableAnimations,
             home: TickerMode(
               enabled: tickers,
               child: const TripFormView(showWeather: true),

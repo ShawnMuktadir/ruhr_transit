@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/failure.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/departures/domain/departure.dart';
 import 'package:ruhr_transit/features/departures/domain/departure_repository.dart';
 import 'package:ruhr_transit/features/departures/presentation/departures_page.dart';
@@ -21,6 +20,7 @@ import '../../../helpers/fake_departure_repository.dart';
 import '../../../helpers/fake_favourites_repository.dart';
 import '../../../helpers/fake_nearby_stops.dart';
 import '../../../helpers/fake_widget_sync.dart';
+import '../../../helpers/test_app.dart';
 
 void main() {
   late FakeLocationSource location;
@@ -50,10 +50,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider(
         create: (_) => FavouritesCubit(favourites),
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        child: testApp(
           home: BlocProvider(
             create: (_) {
               final cubit = NearbyStopsCubit(location, repository);

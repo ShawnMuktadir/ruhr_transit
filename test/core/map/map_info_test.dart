@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/map/map_info.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   testWidgets('the ⓘ button says in short lines what the map covers', (
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: Stack(children: [MapInfoButton()])),
+      testApp(
+        home: const Scaffold(body: Stack(children: [MapInfoButton()])),
       ),
     );
 

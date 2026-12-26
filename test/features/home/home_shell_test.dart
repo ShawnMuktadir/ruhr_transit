@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/result.dart';
-import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/features/favourite_journeys/domain/favourite_journey.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/favourites/presentation/favourites_cubit.dart';
@@ -31,6 +30,7 @@ import '../../helpers/fake_settings.dart';
 import '../../helpers/fake_stop_repository.dart';
 import '../../helpers/fake_trip_repository.dart';
 import '../../helpers/fake_weather_repository.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   late FakeLocationSource location;
@@ -99,12 +99,7 @@ void main() {
                 ProfileCubit(FakeProfileRepository(), FakeAuthRepository()),
           ),
         ],
-        child: const MaterialApp(
-          locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: HomeShell(),
-        ),
+        child: testApp(home: const HomeShell()),
       ),
     );
     await tester.pumpAndSettle();
