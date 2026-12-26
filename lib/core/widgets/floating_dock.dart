@@ -78,6 +78,15 @@ class FloatingDock<T> extends StatelessWidget {
   static const double _sideMargin = 16;
   static const double _bottomGap = 8;
 
+  /// Free space above the round button, so the last line of a page (the
+  /// VRR credit) never touches it.
+  static const double _topGap = 12;
+
+  /// How far the page fades out behind the dock: from a little above it
+  /// to halfway down the round button, from where it is hidden.
+  static const double _fadeAbove = 12;
+  static const double _fade = _fadeAbove + _topGap + overhang / 2;
+
   // The design's colours, used in light mode.
   static const Color _lightDock = Color(0xFFFFFFFF);
   static const Color _lightActive = Color(0xFF3B5B8A);
@@ -93,6 +102,8 @@ class FloatingDock<T> extends StatelessWidget {
       inactive: light ? _lightInactive : scheme.onSurfaceVariant,
       button: light ? _lightActive : scheme.primary,
       onButton: light ? Colors.white : scheme.onPrimary,
+      outline: scheme.outlineVariant.withValues(alpha: light ? 0.6 : 1),
+      page: scheme.surface,
     );
     final all = [...leading, centre, ...trailing];
     final localizations = MaterialLocalizations.of(context);
@@ -107,10 +118,10 @@ class FloatingDock<T> extends StatelessWidget {
       onTap: () => onSelected(item.value),
     );
 
-    return Padding(
+    final dock = Padding(
       padding: EdgeInsets.fromLTRB(
         _sideMargin,
-        0,
+        _topGap,
         _sideMargin,
         MediaQuery.paddingOf(context).bottom + _bottomGap,
       ),
@@ -125,7 +136,10 @@ class FloatingDock<T> extends StatelessWidget {
               Positioned.fill(
                 top: overhang,
                 child: CustomPaint(
-                  painter: _DockPainter(color: colors.dock),
+                  painter: _DockPainter(
+                    color: colors.dock,
+                    outline: colors.outline,
+                  ),
                   child: Row(
                     children: [
                       for (final i in leading) Expanded(child: item(i)),
@@ -157,6 +171,36 @@ class FloatingDock<T> extends StatelessWidget {
         ),
       ),
     );
+
+    // The page fades out behind the dock, so text scrolling under it does
+    // not show through round the dock or in the notch, and the dock reads
+    // as a layer of its own.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          top: -_fadeAbove,
+          child: IgnorePointer(
+            child: Column(
+              children: [
+                Container(
+                  height: _fade,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [colors.page.withValues(alpha: 0), colors.page],
+                    ),
+                  ),
+                ),
+                Expanded(child: ColoredBox(color: colors.page)),
+              ],
+            ),
+          ),
+        ),
+        dock,
+      ],
+    );
   }
 }
 
@@ -167,6 +211,8 @@ class _DockColors {
     required this.inactive,
     required this.button,
     required this.onButton,
+    required this.outline,
+    required this.page,
   });
 
   final Color dock;
@@ -174,6 +220,12 @@ class _DockColors {
   final Color inactive;
   final Color button;
   final Color onButton;
+
+  /// A hairline round the dock, so it keeps its edge on a white page.
+  final Color outline;
+
+  /// The page colour, faded in behind the dock.
+  final Color page;
 }
 
 Duration _duration(BuildContext context) =>
@@ -333,9 +385,10 @@ class _CentreButton<T> extends StatelessWidget {
 
 /// The dock: a rounded bar with a smooth notch around the round button.
 class _DockPainter extends CustomPainter {
-  const _DockPainter({required this.color});
+  const _DockPainter({required this.color, required this.outline});
 
   final Color color;
+  final Color outline;
 
   static const double _radius = 28;
 
@@ -374,15 +427,31 @@ class _DockPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final path = dockPath(size);
     canvas
+      // A wide soft shadow lifts the dock off the page, a tight one gives
+      // it an edge; together they read as raised, not just grey.
       ..drawPath(
-        path.shift(const Offset(0, 4)),
+        path.shift(const Offset(0, 8)),
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.12)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+      )
+      ..drawPath(
+        path.shift(const Offset(0, 1)),
         Paint()
           ..color = Colors.black.withValues(alpha: 0.08)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
       )
-      ..drawPath(path, Paint()..color = color);
+      ..drawPath(path, Paint()..color = color)
+      ..drawPath(
+        path,
+        Paint()
+          ..color = outline
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
   }
 
   @override
-  bool shouldRepaint(_DockPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(_DockPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.outline != outline;
 }
