@@ -77,9 +77,16 @@ class ReminderWorker {
     if (key == null) return reminder.departure;
     switch (await _runs.run(key)) {
       case Ok(value: final run):
+        // The stop to get off at comes after the one where the ride starts:
+        // a ring line passes it before too.
+        final start = switch (reminder.kind) {
+          ReminderKind.leave => 0,
+          ReminderKind.getOff => (run.indexOf(key.stopId) ?? -1) + 1,
+        };
         final stop = run.indexOf(
           reminder.originStopId ?? key.stopId,
           parentId: reminder.originParentId,
+          start: start,
         );
         if (stop == null) return reminder.departure;
         return switch (reminder.kind) {

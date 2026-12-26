@@ -159,6 +159,72 @@ void main() {
       await worker().fire(9);
       expect(notifier.shown, hasLength(1));
     });
+
+    test(
+      'a ring line: watches the stop after boarding, not the start',
+      () async {
+        // The 390 leaves Hbf at 08:00, takes the user on at A (08:05) and
+        // comes back to Hbf at 08:21, 3 min late.
+        final ride = TransitLeg(
+          line: '390',
+          mode: TransportMode.bus,
+          direction: 'Hbf',
+          origin: TripStop(name: 'A', plannedTime: _utc(8, 5)),
+          destination: TripStop(name: 'Hbf', plannedTime: _utc(8, 21)),
+          intermediateStops: [TripStop(name: 'B', plannedTime: _utc(8, 15))],
+          runKey: RunKey(
+            lineId: 'vrr:390',
+            tripCode: '7',
+            stopId: 'A1',
+            plannedDeparture: _utc(8, 5),
+          ),
+          destinationId: const StopRef('HBF1', parentId: 'HBF'),
+        );
+        reminders = FakeReminderRepository([
+          Reminder.forGetOff(
+            ride,
+            id: 9,
+            languageCode: 'en',
+            use24HourFormat: true,
+          ),
+        ]);
+        runs.reply = Ok(
+          VehicleRun([
+            RunStop(
+              id: 'HBF1',
+              parentId: 'HBF',
+              name: 'Hbf',
+              departurePlanned: _utc(8, 0),
+            ),
+            RunStop(
+              id: 'A1',
+              name: 'A',
+              arrivalPlanned: _utc(8, 5),
+              departurePlanned: _utc(8, 5),
+            ),
+            RunStop(
+              id: 'B1',
+              name: 'B',
+              arrivalPlanned: _utc(8, 15),
+              departurePlanned: _utc(8, 15),
+            ),
+            RunStop(
+              id: 'HBF1',
+              parentId: 'HBF',
+              name: 'Hbf',
+              arrivalPlanned: _utc(8, 21),
+              arrivalEstimated: _utc(8, 24),
+            ),
+          ], isRealtime: true),
+        );
+        now = _utc(8, 15);
+        await worker().fire(9);
+
+        // Not dropped as past, but moved to the late arrival.
+        expect(notifier.shown, isEmpty);
+        expect(alarms.scheduled[9]?.$1, _utc(8, 18));
+      },
+    );
   });
 
   test('on iOS the notification itself is scheduled, written to get off', () {
