@@ -19,6 +19,10 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
+        // Flutter leaves 4 before the back button but none after the last
+        // action, so its icon sat 12 from the edge instead of 16, out of
+        // line with the cards.
+        actionsPadding: const EdgeInsetsDirectional.only(end: 4),
       ),
       // One look for every card: lists, trips, settings. Tonal, flat, with
       // a hairline so cards stand out in light mode too.
