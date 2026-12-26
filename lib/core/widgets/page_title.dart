@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:ruhr_transit/core/widgets/title_tap.dart';
 
-/// An app bar title with a smaller line below, e.g. a stop over its town.
-/// A long name wraps onto a second line rather than being cut off, and the
-/// bar grows to fit (see [appBar]).
-class TwoLineTitle extends StatelessWidget {
-  const TwoLineTitle({
+/// The title of every page's app bar: one line, or a name with a smaller
+/// line below, e.g. a stop over its town. A long name wraps onto a second
+/// line rather than being cut off, and the bar grows to fit (see [appBar]).
+/// A tap scrolls the page back to the top (see [TitleTap]).
+class PageTitle extends StatelessWidget {
+  const PageTitle({
     required this.title,
     this.subtitle,
     this.semanticsLabel,
@@ -31,6 +33,8 @@ class TwoLineTitle extends StatelessWidget {
     String? semanticsLabel,
     List<Widget> actions = const [],
     PreferredSizeWidget? bottom,
+    VoidCallback? onTitleTap,
+    String? titleTapHint,
   }) {
     final theme = Theme.of(context);
     // The back button, each action and the spacing around the title, plus
@@ -56,19 +60,31 @@ class TwoLineTitle extends StatelessWidget {
     }
 
     final lines =
-        height(title, theme.textTheme.titleMedium) +
+        height(title, _titleStyle(theme, subtitle)) +
         height(subtitle, theme.textTheme.bodyMedium);
     return AppBar(
       toolbarHeight: math.max(kToolbarHeight, lines + 16),
-      title: TwoLineTitle(
-        title: title,
-        subtitle: subtitle,
-        semanticsLabel: semanticsLabel,
+      // A tap on the title scrolls to the top, or does [onTitleTap].
+      title: TitleTap(
+        onTap: onTitleTap,
+        hint: titleTapHint,
+        child: PageTitle(
+          title: title,
+          subtitle: subtitle,
+          semanticsLabel: semanticsLabel,
+        ),
       ),
       actions: actions,
       bottom: bottom,
     );
   }
+
+  /// As large as a plain app bar title when alone; smaller above a second
+  /// line.
+  static TextStyle? _titleStyle(ThemeData theme, String? subtitle) =>
+      subtitle == null
+      ? theme.appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge
+      : theme.textTheme.titleMedium;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +103,7 @@ class TwoLineTitle extends StatelessWidget {
             title,
             maxLines: _maxLines,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium,
+            style: _titleStyle(theme, subtitle),
           ),
           if (subtitle != null)
             Text(

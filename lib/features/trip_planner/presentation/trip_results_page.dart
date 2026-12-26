@@ -23,6 +23,7 @@ import 'package:ruhr_transit/features/trip_planner/domain/trip_repository.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/journey_details_page.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/journey_share.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/route_title.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/stop_actions.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_means_filter.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_cubit.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_state.dart';
@@ -85,11 +86,15 @@ class TripResultsView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<TripResultsCubit>();
     final wait = query.leavesNrw ? l10n.tripLeavesNrwWait : null;
+    final changeSearch = TripActions.maybeOf(context)?.changeSearch;
     return Scaffold(
       appBar: RouteTitle.appBar(
         context,
         from: query.from.fullName,
         to: query.to.fullName,
+        // Back to the planner with this search, to change it.
+        onTitleTap: changeSearch == null ? null : () => changeSearch(query),
+        titleTapHint: changeSearch == null ? null : l10n.titleTapChangeSearch,
         actions: [
           if (context.maybeRead<ExcludedMeansCubit>() != null)
             IconButton(

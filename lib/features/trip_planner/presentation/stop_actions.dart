@@ -6,6 +6,7 @@ import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/current_location_finder.dart';
+import 'package:ruhr_transit/features/trip_planner/domain/trip_query.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/walk_to_stop.dart';
 
 /// What a stop can do outside the planner, provided by the home shell above
@@ -14,12 +15,16 @@ class TripActions extends InheritedWidget {
   const TripActions({
     required this.planFrom,
     required this.walkToStop,
+    this.changeSearch,
     required super.child,
     super.key,
   });
 
   /// Fills "Von" in the planner, opens it and asks for the destination.
   final ValueChanged<Stop> planFrom;
+
+  /// Puts a search back into the planner and opens it, to change it.
+  final ValueChanged<TripQuery>? changeSearch;
 
   /// Made when needed, as it needs the location and trip services.
   final WalkToStop Function() walkToStop;

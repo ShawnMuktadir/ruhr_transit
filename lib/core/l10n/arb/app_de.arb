@@ -1924,5 +1924,13 @@
   "getOffAlertInexact": "Hinweis an, aber er kann einige Minuten zu spät kommen, vielleicht erst nach deinem Halt.",
   "@getOffAlertInexact": {
     "description": "Snack bar after setting the alert to get off when Android may deliver it late; offers the setting for on-time alarms."
+  },
+  "titleTapToTop": "nach oben scrollen",
+  "@titleTapToTop": {
+    "description": "Screen reader hint for tapping an app bar title: \"double-tap to …\". The page scrolls back to the top."
+  },
+  "titleTapChangeSearch": "die Suche ändern",
+  "@titleTapChangeSearch": {
+    "description": "Screen reader hint for tapping the route in the results' app bar: \"double-tap to …\". Opens the planner with this search."
   }
 }

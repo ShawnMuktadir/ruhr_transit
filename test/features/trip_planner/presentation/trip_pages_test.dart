@@ -20,6 +20,7 @@ import 'package:ruhr_transit/features/trip_planner/domain/trip_repository.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/journey_details_page.dart';
+import 'package:ruhr_transit/features/trip_planner/presentation/stop_actions.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_form_cubit.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_form_page.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_results_cubit.dart';
@@ -383,6 +384,39 @@ void main() {
         expect(find.textContaining('leaves NRW'), findsOneWidget);
         expect(find.text('Try again'), findsOneWidget);
       });
+    });
+
+    testWidgets('a tap on the route changes the search', (tester) async {
+      final changed = <TripQuery>[];
+      await tester.pumpWidget(
+        app(
+          TripActions(
+            planFrom: (_) {},
+            walkToStop: () => throw UnimplementedError(),
+            changeSearch: changed.add,
+            child: BlocProvider(
+              create: (_) => TripResultsCubit(
+                repository,
+                query,
+                now: () => DateTime.utc(2026, 11, 2, 7),
+              )..load(),
+              child: const TripResultsView(query: query),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.text('Bochum, Hbf')),
+        isSemantics(hasTapAction: true, onTapHint: 'change the search'),
+      );
+      semantics.dispose();
+
+      await tester.tap(find.text('Bochum, Hbf'));
+      await tester.pump();
+      expect(changed, [query]);
     });
 
     testWidgets('cards show times, delays, lines and transfers', (

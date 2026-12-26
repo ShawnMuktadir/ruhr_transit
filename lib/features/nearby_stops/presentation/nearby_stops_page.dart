@@ -14,6 +14,7 @@ import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
 import 'package:ruhr_transit/core/widgets/now_builder.dart';
+import 'package:ruhr_transit/core/widgets/page_title.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
 import 'package:ruhr_transit/core/widgets/when_shown_again.dart';
 import 'package:ruhr_transit/features/departures/domain/departure.dart';
@@ -75,8 +76,9 @@ class NearbyStopsView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<NearbyStopsCubit>();
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.nearbyTitle),
+      appBar: PageTitle.appBar(
+        context,
+        title: l10n.nearbyTitle,
         actions: [
           BlocSelector<NearbyStopsCubit, NearbyStopsState, bool>(
             selector: (state) =>

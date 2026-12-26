@@ -7,6 +7,7 @@ import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/platform/open_link.dart';
 import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
+import 'package:ruhr_transit/core/widgets/page_title.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/features/legal/domain/legal_platform.dart';
 import 'package:ruhr_transit/features/legal/presentation/markdown_view.dart';
@@ -132,11 +133,12 @@ class _LegalPageState extends State<LegalPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(switch (widget.document) {
+      appBar: PageTitle.appBar(
+        context,
+        title: switch (widget.document) {
           LegalDocument.privacy => l10n.privacyPolicy,
           LegalDocument.terms => l10n.termsOfUse,
-        }),
+        },
         actions: [
           IconButton(
             icon: const Icon(Icons.open_in_new),

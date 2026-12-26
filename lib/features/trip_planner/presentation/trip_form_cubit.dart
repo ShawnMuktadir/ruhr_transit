@@ -58,6 +58,16 @@ class TripFormCubit extends Cubit<TripFormState> {
     TripFormState(from: here, to: state.to, time: state.time, here: here),
   );
 
+  /// Puts [query] back into the form, to change it.
+  void edit(TripQuery query) => emit(
+    TripFormState(
+      from: query.from,
+      to: query.to,
+      time: query.time,
+      here: state.here,
+    ),
+  );
+
   void swap() => emit(
     TripFormState(
       from: state.to,

@@ -15,12 +15,12 @@ import 'package:ruhr_transit/core/widgets/data_attribution.dart';
 import 'package:ruhr_transit/core/widgets/line_badge.dart';
 import 'package:ruhr_transit/core/widgets/now_builder.dart';
 import 'package:ruhr_transit/core/widgets/optional_provider.dart';
+import 'package:ruhr_transit/core/widgets/page_title.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/platform_chip.dart';
 import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/core/widgets/translate.dart';
 import 'package:ruhr_transit/core/widgets/transport_mode_icon.dart';
-import 'package:ruhr_transit/core/widgets/two_line_title.dart';
 import 'package:ruhr_transit/core/widgets/when_shown_again.dart';
 import 'package:ruhr_transit/features/departures/domain/departure.dart';
 import 'package:ruhr_transit/features/departures/domain/departure_repository.dart';
@@ -101,7 +101,7 @@ class DeparturesView extends StatelessWidget {
     return Scaffold(
       // The stop's name in full, its town below: an app bar cuts a long
       // "Bochum, Hbf/Boulevard" off after a few letters.
-      appBar: TwoLineTitle.appBar(
+      appBar: PageTitle.appBar(
         context,
         title: stop.name.isolatedIn(context),
         subtitle: stop.locality?.isolatedIn(context),
