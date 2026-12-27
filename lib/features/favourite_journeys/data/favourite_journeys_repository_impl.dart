@@ -16,6 +16,7 @@ class FavouriteJourneysRepositoryImpl implements FavouriteJourneysRepository {
         (row) => OrderingTerm.asc(row.savedAt),
         // Saved within the same second (drift stores seconds): stable order.
         (row) => OrderingTerm.asc(row.fromId),
+        (row) => OrderingTerm.asc(row.viaId),
         (row) => OrderingTerm.asc(row.toId),
       ]);
     return query.watch().map(
@@ -24,6 +25,7 @@ class FavouriteJourneysRepositoryImpl implements FavouriteJourneysRepository {
           FavouriteJourney(
             from: row.fromStop,
             to: row.toStop,
+            via: row.viaStop,
             label: row.label,
             savedAt: row.savedAt,
           ),
@@ -38,15 +40,22 @@ class FavouriteJourneysRepositoryImpl implements FavouriteJourneysRepository {
         FavouriteJourneysCompanion.insert(
           fromId: journey.from.id,
           toId: journey.to.id,
+          viaId: Value(journey.via?.id ?? ''),
           fromStop: journey.from,
           toStop: journey.to,
+          viaStop: Value(journey.via),
           label: Value(journey.label),
           savedAt: journey.savedAt,
         ),
       );
 
   @override
-  Future<void> remove(Stop from, Stop to) => (_db.delete(
-    _db.favouriteJourneys,
-  )..where((row) => row.fromId.equals(from.id) & row.toId.equals(to.id))).go();
+  Future<void> remove(Stop from, Stop to, {Stop? via}) =>
+      (_db.delete(_db.favouriteJourneys)..where(
+            (row) =>
+                row.fromId.equals(from.id) &
+                row.viaId.equals(via?.id ?? '') &
+                row.toId.equals(to.id),
+          ))
+          .go();
 }

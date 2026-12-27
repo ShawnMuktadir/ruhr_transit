@@ -114,10 +114,11 @@ class TripFormView extends StatelessWidget {
               null => IconButtonTheme.of(context),
             },
             child: BlocBuilder<TripFormCubit, TripFormState>(
-              // Saved journeys have no stop on the way yet.
-              builder: (context, state) => state.via == null
-                  ? FavouriteJourneyButton(from: state.from, to: state.to)
-                  : const SizedBox.shrink(),
+              builder: (context, state) => FavouriteJourneyButton(
+                from: state.from,
+                to: state.to,
+                via: state.via,
+              ),
             ),
           ),
         ],

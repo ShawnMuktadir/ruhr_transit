@@ -107,8 +107,8 @@ void main() {
       expect(pickerTitles.last, 'Choose a stop on the way');
       expect(find.text('Via'), findsOneWidget);
       expect(find.byTooltip('Add a stop on the way'), findsNothing);
-      // Saved journeys have no stop on the way yet.
-      expect(find.byTooltip('Save journey'), findsNothing);
+      // Can be saved with the stop on the way.
+      expect(find.byTooltip('Save journey'), findsOneWidget);
       final cubit = BlocProvider.of<TripFormCubit>(
         tester.element(find.byType(TripFormView)),
       );
@@ -387,10 +387,12 @@ void main() {
         find.textContaining('via ${kortumstr10.fullName}'),
         findsOneWidget,
       );
-      expect(find.byTooltip('Save journey'), findsNothing);
+      expect(find.byTooltip('Save journey'), findsOneWidget);
     });
 
-    testWidgets('trip details with a stop on the way: no save', (tester) async {
+    testWidgets('trip details with a stop on the way can be saved', (
+      tester,
+    ) async {
       const via = TripQuery(
         from: bochumHbf,
         to: dortmundHbf,
@@ -407,7 +409,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byTooltip('Share trip'), findsOneWidget);
-      expect(find.byTooltip('Save journey'), findsNothing);
+      expect(find.byTooltip('Save journey'), findsOneWidget);
     });
 
     group('leaving NRW', () {

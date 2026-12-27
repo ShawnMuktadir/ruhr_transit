@@ -8,5 +8,5 @@ abstract interface class FavouriteJourneysRepository {
   /// Adds [journey], or replaces the one between the same stops.
   Future<void> save(FavouriteJourney journey);
 
-  Future<void> remove(Stop from, Stop to);
+  Future<void> remove(Stop from, Stop to, {Stop? via});
 }

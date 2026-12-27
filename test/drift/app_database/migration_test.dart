@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,7 +58,26 @@ void main() {
     expect(rows.single.fromStop.fullName, 'Bochum, Hbf');
     expect(rows.single.toStop.id, 'de:05913:131');
     expect(rows.single.label, 'Work');
+    // Saved before stops on the way existed: none.
+    expect(rows.single.viaId, '');
+    expect(rows.single.viaStop, isNull);
     expect(rows.single.savedAt.toUtc(), DateTime.utc(2026, 11, 1, 7));
+
+    // The same ends with a stop on the way are a second journey now.
+    await db
+        .into(db.favouriteJourneys)
+        .insert(
+          FavouriteJourneysCompanion.insert(
+            fromId: 'de:05911:5194',
+            toId: 'de:05913:131',
+            viaId: const Value('de:05513:5613'),
+            fromStop: rows.single.fromStop,
+            toStop: rows.single.toStop,
+            viaStop: Value(rows.single.toStop),
+            savedAt: DateTime.utc(2026, 12, 27, 9),
+          ),
+        );
+    expect(await db.select(db.favouriteJourneys).get(), hasLength(2));
     await db.close();
   });
 }

@@ -106,6 +106,39 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('a journey with a stop on the way shows and opens it', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      repository.saved = [
+        FavouriteJourney(
+          from: bochumHbf,
+          to: dortmundHbf,
+          via: kortumstr10,
+          savedAt: DateTime.utc(2026, 11, 1, 9),
+        ),
+      ];
+      await pumpList(tester);
+
+      expect(
+        find.text('Bochum, Hbf → via ${kortumstr10.fullName} → Dortmund, Hbf'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          RegExp(
+            'Bochum, Hbf to Dortmund, Hbf, '
+            'via ${RegExp.escape(kortumstr10.fullName)}',
+          ),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.textContaining('via'));
+      expect(opened.single.via, kortumstr10);
+      semantics.dispose();
+    });
+
     testWidgets('swiping removes a journey, undo brings it back', (
       tester,
     ) async {
@@ -186,8 +219,13 @@ void main() {
     IconButton button(WidgetTester tester) =>
         tester.widget<IconButton>(find.byType(IconButton));
 
-    Future<void> pumpButton(WidgetTester tester, Stop? from, Stop? to) async {
-      await pump(tester, FavouriteJourneyButton(from: from, to: to));
+    Future<void> pumpButton(
+      WidgetTester tester,
+      Stop? from,
+      Stop? to, {
+      Stop? via,
+    }) async {
+      await pump(tester, FavouriteJourneyButton(from: from, to: to, via: via));
       await tester.pump();
     }
 
@@ -217,6 +255,25 @@ void main() {
       await tester.tap(find.byTooltip('Remove saved journey'));
       await tester.pumpAndSettle();
       expect(repository.saved, isEmpty);
+    });
+
+    testWidgets('saves a journey with a stop on the way', (tester) async {
+      repository.saved = [toWork];
+      await pumpButton(tester, bochumHbf, dortmundHbf, via: kortumstr10);
+      // Saved without the stop on the way: a different journey.
+      expect(button(tester).isSelected, isFalse);
+
+      await tester.tap(find.byType(IconButton));
+      await tester.pump();
+
+      expect(button(tester).isSelected, isTrue);
+      expect(repository.saved.last.via, kortumstr10);
+      expect(repository.saved, hasLength(2));
+    });
+
+    testWidgets('is off when the stop on the way is an end', (tester) async {
+      await pumpButton(tester, bochumHbf, dortmundHbf, via: dortmundHbf);
+      expect(button(tester).onPressed, isNull);
     });
 
     testWidgets('the other direction is a different journey', (tester) async {
