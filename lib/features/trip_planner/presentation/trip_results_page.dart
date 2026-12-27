@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -607,24 +606,13 @@ class _WithMeansNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final means = context.maybeRead<ExcludedMeansCubit>();
-    if (means == null && excluded.isEmpty) return child;
-    // With "trains only" on, the chip says it; the list of what is off
-    // would be long.
-    final trainsOnly = setEquals(excluded, TripMeans.notTrains);
+    if (excluded.isEmpty) return child;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (means != null)
-          const Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
-            child: TrainsOnlyChip(),
-          ),
-        if (excluded.isNotEmpty && !trainsOnly)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: TripMeansNote(excluded),
-          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: TripMeansNote(excluded),
+        ),
         Expanded(child: child),
       ],
     );

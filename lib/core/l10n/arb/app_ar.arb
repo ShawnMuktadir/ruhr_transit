@@ -66,7 +66,6 @@
   "tripRemoveVia": "إزالة المحطة التي في الطريق",
   "tripViaIsEnd": "لا يمكن أن تكون المحطة التي في الطريق هي البداية أو الوجهة.",
   "tripViaStop": "مرورًا بـ {stop}",
-  "tripTrainsOnly": "القطارات فقط",
   "tripReplacementBus": "حافلة بديلة",
   "tripReplacementBusDetail": "حافلة بديلة: لا يعمل القطار في هذا الجزء.",
   "tripResultsEmpty": "لم يتم العثور على رحلات بين هاتين المحطتين.",

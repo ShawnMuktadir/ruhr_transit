@@ -349,8 +349,7 @@
         "example": "Gelsenkirchen, Hbf"
       }
     }
-  },  "tripTrainsOnly": "Nur Züge",
-  "@tripTrainsOnly": {
+  },  "@tripTrainsOnly": {
     "description": "Chip on the trip results that turns off everything but trains."
   },  "tripReplacementBus": "Ersatzbus",
   "@tripReplacementBus": {

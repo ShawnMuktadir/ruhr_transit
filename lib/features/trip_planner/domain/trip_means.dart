@@ -40,18 +40,6 @@ enum TripMeans {
 
   final Set<int> productClasses;
 
-  /// Trains on rails of the railway: regional, S-Bahn and long distance.
-  static const trains = {
-    regionalTrain,
-    suburbanTrain,
-    ice,
-    intercity,
-    flixtrain,
-  };
-
-  /// What "trains only" turns off. Rail replacement buses count as buses.
-  static Set<TripMeans> get notTrains => values.toSet().difference(trains);
-
   /// The product classes to leave out for [excluded], sorted.
   static List<int> excludedClasses(Set<TripMeans> excluded) =>
       [for (final means in excluded) ...means.productClasses]..sort();
