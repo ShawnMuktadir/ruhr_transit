@@ -32,6 +32,8 @@ import 'package:ruhr_transit/features/settings/domain/theme_repository.dart';
 import 'package:ruhr_transit/features/settings/presentation/theme_cubit.dart';
 import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
 import 'package:ruhr_transit/features/trip_planner/presentation/trip_means_filter.dart';
+import 'package:ruhr_transit/features/whats_new/data/whats_new_store.dart';
+import 'package:ruhr_transit/features/whats_new/presentation/whats_new.dart';
 import 'package:ruhr_transit/features/widget_sync/domain/widget_sync.dart';
 
 class RuhrTransitApp extends StatefulWidget {
@@ -213,8 +215,12 @@ class _RuhrTransitAppState extends State<RuhrTransitApp>
           // Above every page and dialog route.
           builder: (context, child) => OfflineBanner(child: child!),
           home: BlocBuilder<OnboardingCubit, bool>(
-            builder: (context, completed) =>
-                completed ? HomeShell(key: _shellKey) : const OnboardingPage(),
+            builder: (context, completed) => completed
+                ? WhatsNewGate(
+                    store: getIt<WhatsNewStore>(),
+                    child: HomeShell(key: _shellKey),
+                  )
+                : const OnboardingPage(),
           ),
         ),
       ),

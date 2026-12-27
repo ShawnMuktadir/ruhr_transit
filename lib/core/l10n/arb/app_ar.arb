@@ -352,5 +352,8 @@
   "getOffListTitle": "{line}: انزل في {stop}",
   "getOffAlertInexact": "التنبيه مفعّل، لكنه قد يتأخر بضع دقائق، وربما بعد محطتك.",
   "titleTapToTop": "التمرير إلى الأعلى",
-  "titleTapChangeSearch": "تغيير البحث"
+  "titleTapChangeSearch": "تغيير البحث",
+  "whatsNewTitle": "الجديد",
+  "whatsNewVersion": "الإصدار {version}",
+  "whatsNewDone": "حسنًا"
 }

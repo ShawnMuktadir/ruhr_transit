@@ -352,5 +352,8 @@
   "getOffListTitle": "{line}: get off at {stop}",
   "getOffAlertInexact": "Alert on, but it may come a few minutes late, maybe after your stop.",
   "titleTapToTop": "scroll to the top",
-  "titleTapChangeSearch": "change the search"
+  "titleTapChangeSearch": "change the search",
+  "whatsNewTitle": "What's new",
+  "whatsNewVersion": "Version {version}",
+  "whatsNewDone": "Got it"
 }
