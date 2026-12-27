@@ -24,6 +24,10 @@ class EfaTripRemoteSource {
         'name_origin': query.from.id,
         'type_destination': 'any',
         'name_destination': query.to.id,
+        if (query.via case final via?) ...{
+          'type_via': 'any',
+          'name_via': via.id,
+        },
         'useRealtime': '1',
         // EFA returns fewer when it finds fewer; live it sent 3 to 4.
         'calcNumberOfTrips': '5',

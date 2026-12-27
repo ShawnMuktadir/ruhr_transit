@@ -74,6 +74,23 @@ void main() {
       expect(later.state, isEmpty);
     });
 
+    test('trains only, and every means again', () async {
+      await means.trainsOnly(on: true);
+      expect(means.isTrainsOnly, isTrue);
+      expect(means.state, {
+        TripMeans.subway,
+        TripMeans.tram,
+        TripMeans.bus,
+        TripMeans.onDemand,
+        TripMeans.ferry,
+        TripMeans.other,
+      });
+
+      await means.trainsOnly(on: false);
+      expect(means.isTrainsOnly, isFalse);
+      expect(means.state, isEmpty);
+    });
+
     test('the last means that is on stays on', () async {
       for (final m in TripMeans.values) {
         await means.toggle(m);
@@ -435,6 +452,31 @@ void main() {
       await tester.pump();
       expect(repository.queries, hasLength(2));
       expect(repository.queries.last.time, isA<DepartAt>());
+    });
+
+    testWidgets('trains only with one tap, and back', (tester) async {
+      await tester.pumpWidget(app(const TripResultsPage(query: _query)));
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Trains only'));
+      await tester.pumpAndSettle();
+
+      expect(repository.queries.last.excluded, TripMeans.notTrains);
+      expect(
+        tester.widget<FilterChip>(find.byType(FilterChip)).selected,
+        isTrue,
+      );
+      // The chip says it; no long list of what is off.
+      expect(find.textContaining('Without'), findsNothing);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Trains only'));
+      await tester.pumpAndSettle();
+
+      expect(repository.queries.last.excluded, isEmpty);
+      expect(
+        tester.widget<FilterChip>(find.byType(FilterChip)).selected,
+        isFalse,
+      );
     });
 
     testWidgets('a change in the filter sheet searches again', (tester) async {

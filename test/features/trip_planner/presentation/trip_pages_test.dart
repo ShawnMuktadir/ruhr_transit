@@ -90,6 +90,41 @@ void main() {
     FilledButton searchButton(WidgetTester tester) =>
         tester.widget<FilledButton>(find.byType(FilledButton));
 
+    testWidgets('adds a stop on the way and removes it again', (tester) async {
+      picks = [bochumHbf, dortmundHbf, kortumstr10];
+      await pumpForm(tester);
+      await tester.tap(find.text('Choose start'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choose destination'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Save journey'), findsOneWidget);
+      final card = find.byType(Card).first;
+      final height = tester.getSize(card).height;
+
+      await tester.tap(find.byTooltip('Add a stop on the way'));
+      await tester.pumpAndSettle();
+
+      expect(pickerTitles.last, 'Choose a stop on the way');
+      expect(find.text('Via'), findsOneWidget);
+      expect(find.byTooltip('Add a stop on the way'), findsNothing);
+      // Saved journeys have no stop on the way yet.
+      expect(find.byTooltip('Save journey'), findsNothing);
+      final cubit = BlocProvider.of<TripFormCubit>(
+        tester.element(find.byType(TripFormView)),
+      );
+      expect(cubit.state.query?.via, kortumstr10);
+      expect(searchButton(tester).onPressed, isNotNull);
+
+      await tester.tap(find.byTooltip('Remove the stop on the way'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Via'), findsNothing);
+      expect(find.byTooltip('Add a stop on the way'), findsOneWidget);
+      expect(cubit.state.query?.via, isNull);
+      // Closed again, without a gap where it was.
+      expect(tester.getSize(card).height, height);
+    });
+
     testWidgets('picks both stops, swaps them and searches', (tester) async {
       picks = [bochumHbf, dortmundHbf];
       await pumpForm(tester);
@@ -288,6 +323,60 @@ void main() {
       );
       await tester.pump();
     }
+
+    testWidgets('a stop on the way shows in the title', (tester) async {
+      const via = TripQuery(
+        from: bochumHbf,
+        to: dortmundHbf,
+        via: kortumstr10,
+        time: LeaveNow(),
+      );
+      await tester.pumpWidget(
+        app(
+          BlocProvider(
+            create: (_) => TripResultsCubit(
+              repository,
+              via,
+              now: () => DateTime.utc(2026, 11, 2, 7),
+            )..load(),
+            child: const TripResultsView(query: via),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        find.bySemanticsLabel(
+          RegExp('Bochum, Hbf → ${RegExp.escape(kortumstr10.fullName)} → '),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('via ${kortumstr10.fullName}'),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Save journey'), findsNothing);
+    });
+
+    testWidgets('trip details with a stop on the way: no save', (tester) async {
+      const via = TripQuery(
+        from: bochumHbf,
+        to: dortmundHbf,
+        via: kortumstr10,
+        time: LeaveNow(),
+      );
+      await tester.pumpWidget(
+        app(JourneyDetailsPage(journey: directS1, query: via)),
+      );
+      await tester.pump();
+
+      expect(
+        find.textContaining('via ${kortumstr10.fullName}'),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Share trip'), findsOneWidget);
+      expect(find.byTooltip('Save journey'), findsNothing);
+    });
 
     group('leaving NRW', () {
       const outside = TripQuery(

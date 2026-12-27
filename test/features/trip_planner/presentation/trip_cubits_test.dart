@@ -47,6 +47,41 @@ void main() {
       expect(cubit.state.to, bochumHbf);
     });
 
+    test('a stop on the way: kept on swap, never an end, removable', () {
+      cubit
+        ..setFrom(bochumHbf)
+        ..setTo(dortmundHbf)
+        ..setVia(kortumstr10);
+      expect(cubit.state.query?.via, kortumstr10);
+
+      cubit.swap();
+      expect(cubit.state.from, dortmundHbf);
+      expect(cubit.state.via, kortumstr10);
+
+      cubit.setVia(dortmundHbf);
+      expect(cubit.state.isViaAnEnd, isTrue);
+      expect(cubit.state.query, isNull);
+
+      cubit.clearVia();
+      expect(cubit.state.via, isNull);
+      expect(cubit.state.query?.via, isNull);
+      expect(cubit.state.query?.to, bochumHbf);
+    });
+
+    test('edit keeps the stop on the way', () {
+      cubit.edit(
+        const TripQuery(
+          from: bochumHbf,
+          to: dortmundHbf,
+          via: kortumstr10,
+          time: LeaveNow(),
+        ),
+      );
+      expect(cubit.state.via, kortumstr10);
+      expect(cubit.state.query?.via, kortumstr10);
+      expect(cubit.state.query?.withTime(const LeaveNow()).via, kortumstr10);
+    });
+
     test('edit puts a whole search back, keeping "current location"', () {
       cubit.setFromHere(bochumHbf);
       final query = TripQuery(

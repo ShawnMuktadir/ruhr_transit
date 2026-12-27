@@ -149,6 +149,27 @@ void main() {
     });
   });
 
+  test('a stop on the way is sent by its ID', () async {
+    final repository = repositoryAnswering(
+      (_) async => textResponse(readEfaFixture('trip_bochum_dortmund')),
+    );
+
+    await repository.trips(
+      const TripQuery(
+        from: bochumHbf,
+        to: dortmundHbf,
+        via: kortumstr10,
+        time: LeaveNow(),
+      ),
+    );
+
+    expect(adapter.requests.single.uri.queryParameters, {
+      ...common,
+      'type_via': 'any',
+      'name_via': kortumstr10.id,
+    });
+  });
+
   test('means of transport turned off are left out by VRR', () async {
     final repository = repositoryAnswering(
       (_) async => textResponse(readEfaFixture('trip_bochum_dortmund')),

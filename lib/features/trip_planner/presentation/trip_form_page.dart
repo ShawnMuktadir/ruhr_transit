@@ -53,6 +53,16 @@ class TripFormView extends StatelessWidget {
   /// The clock the greeting is for.
   final DateTime Function() now;
 
+  /// Lets the user pick the stop on the way.
+  Future<void> _pickVia(BuildContext context) async {
+    final cubit = context.read<TripFormCubit>();
+    final stop = await pickStop(
+      context,
+      title: AppLocalizations.of(context).tripChooseVia,
+    );
+    if (stop != null) cubit.setVia(stop);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -104,8 +114,10 @@ class TripFormView extends StatelessWidget {
               null => IconButtonTheme.of(context),
             },
             child: BlocBuilder<TripFormCubit, TripFormState>(
-              builder: (context, state) =>
-                  FavouriteJourneyButton(from: state.from, to: state.to),
+              // Saved journeys have no stop on the way yet.
+              builder: (context, state) => state.via == null
+                  ? FavouriteJourneyButton(from: state.from, to: state.to)
+                  : const SizedBox.shrink(),
             ),
           ),
         ],
@@ -129,46 +141,65 @@ class TripFormView extends StatelessWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Column(
-                              children: [
-                                _StopField(
-                                  label: l10n.tripFrom,
-                                  placeholder: l10n.tripChooseFrom,
-                                  icon: Icons.trip_origin,
-                                  stop: state.from,
-                                  isHere:
-                                      state.from != null &&
-                                      state.from == state.here,
-                                  trailing: switch (here) {
-                                    final here? => _HereButton(here),
-                                    null => null,
-                                  },
-                                  onTap: () async {
-                                    final stop = await pickStop(
-                                      context,
-                                      title: l10n.tripChooseFrom,
-                                    );
-                                    if (stop != null) cubit.setFrom(stop);
-                                  },
+                            child: _StopFields(
+                              from: _StopField(
+                                label: l10n.tripFrom,
+                                placeholder: l10n.tripChooseFrom,
+                                icon: Icons.trip_origin,
+                                stop: state.from,
+                                isHere:
+                                    state.from != null &&
+                                    state.from == state.here,
+                                trailing: switch (here) {
+                                  final here? => _HereButton(here),
+                                  null => null,
+                                },
+                                onTap: () async {
+                                  final stop = await pickStop(
+                                    context,
+                                    title: l10n.tripChooseFrom,
+                                  );
+                                  if (stop != null) cubit.setFrom(stop);
+                                },
+                              ),
+                              via: switch (state.via) {
+                                final via? => _StopField(
+                                  label: l10n.tripVia,
+                                  placeholder: l10n.tripChooseVia,
+                                  icon: Icons.radio_button_checked,
+                                  stop: via,
+                                  trailing: IconButton(
+                                    icon: const Icon(Icons.close),
+                                    tooltip: l10n.tripRemoveVia,
+                                    onPressed: () {
+                                      cubit.clearVia();
+                                      FocusScope.of(context).unfocus();
+                                    },
+                                  ),
+                                  onTap: () => _pickVia(context),
                                 ),
-                                const Divider(height: 1, indent: 56),
-                                _StopField(
-                                  label: l10n.tripTo,
-                                  placeholder: l10n.tripChooseTo,
-                                  icon: Icons.place,
-                                  stop: state.to,
-                                  isHere:
-                                      state.to != null &&
-                                      state.to == state.here,
-                                  onTap: () async {
-                                    final stop = await pickStop(
-                                      context,
-                                      title: l10n.tripChooseTo,
-                                    );
-                                    if (stop != null) cubit.setTo(stop);
-                                  },
-                                ),
-                              ],
+                                null => null,
+                              },
+                              to: _StopField(
+                                label: l10n.tripTo,
+                                placeholder: l10n.tripChooseTo,
+                                icon: Icons.place,
+                                stop: state.to,
+                                isHere:
+                                    state.to != null && state.to == state.here,
+                                onTap: () async {
+                                  final stop = await pickStop(
+                                    context,
+                                    title: l10n.tripChooseTo,
+                                  );
+                                  if (stop != null) cubit.setTo(stop);
+                                },
+                              ),
+                              addVia: IconButton(
+                                icon: const Icon(Icons.add_circle_outline),
+                                tooltip: l10n.tripAddVia,
+                                onPressed: () => _pickVia(context),
+                              ),
                             ),
                           ),
                           IconButton(
@@ -184,11 +215,13 @@ class TripFormView extends StatelessWidget {
                     const SizedBox(height: 16),
                     _TimeChooser(state.time),
                     const SizedBox(height: 16),
-                    if (state.isSameStop)
+                    if (state.isSameStop || state.isViaAnEnd)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Text(
-                          l10n.tripSameStop,
+                          state.isSameStop
+                              ? l10n.tripSameStop
+                              : l10n.tripViaIsEnd,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.error,
@@ -297,6 +330,82 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Start, an optional stop on the way, and destination, each on its own
+/// line. Without a stop on the way, [addVia] floats on the line between
+/// start and destination and adds no height; the stop on the way slides in
+/// and out.
+class _StopFields extends StatefulWidget {
+  const _StopFields({
+    required this.from,
+    required this.to,
+    required this.addVia,
+    this.via,
+  });
+
+  final Widget from;
+  final Widget? via;
+  final Widget to;
+  final Widget addVia;
+
+  @override
+  State<_StopFields> createState() => _StopFieldsState();
+}
+
+class _StopFieldsState extends State<_StopFields> {
+  /// Ties [_StopFields.addVia] to the line under the start.
+  final _line = LayerLink();
+
+  static const _divider = Divider(height: 1, thickness: 1, indent: 56);
+
+  @override
+  Widget build(BuildContext context) {
+    final via = widget.via;
+    // Centred on the line, in the column of the stop icons.
+    final start = AlignmentDirectional.centerStart.resolve(
+      Directionality.of(context),
+    );
+    return Stack(
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            widget.from,
+            CompositedTransformTarget(link: _line, child: _divider),
+            AnimatedSize(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
+              curve: Curves.easeInOutCubic,
+              alignment: Alignment.topCenter,
+              child: KeyedSubtree(
+                key: const ValueKey('via_row'),
+                child: via == null
+                    ? const SizedBox(width: double.infinity)
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [via, _divider],
+                      ),
+              ),
+            ),
+            widget.to,
+          ],
+        ),
+        // A follower, not a row of its own: it is painted and tapped on
+        // the line but takes no room, so closing the stop on the way leaves
+        // no gap.
+        if (via == null)
+          CompositedTransformFollower(
+            link: _line,
+            targetAnchor: start,
+            followerAnchor: start,
+            offset: Offset(start.x < 0 ? 4 : -4, 0),
+            child: widget.addVia,
+          ),
       ],
     );
   }

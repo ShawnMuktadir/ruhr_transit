@@ -247,6 +247,7 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
       context,
       from: query?.from.fullName ?? journey.legs.first.origin.name,
       to: query?.to.fullName ?? journey.legs.last.destination.name,
+      via: query?.via?.fullName,
       bottom: withMap
           ? TabBar(
               controller: _tabs,
@@ -263,7 +264,8 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
           onPressed: () =>
               JourneyShareSheet.show(context, journey, query: query),
         ),
-        if (query case final query?)
+        // Saved journeys have no stop on the way yet.
+        if (query case final query? when query.via == null)
           FavouriteJourneyButton(from: query.from, to: query.to),
       ],
     );

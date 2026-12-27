@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
@@ -40,6 +41,31 @@ class ExcludedMeansCubit extends SettingCubit<Set<TripMeans>> {
 
   /// Every means on again, as on a new phone.
   Future<void> reset() => set(const {});
+
+  /// Only trains are on.
+  bool get isTrainsOnly => setEquals(state, TripMeans.notTrains);
+
+  /// Only trains, or every means again.
+  Future<void> trainsOnly({required bool on}) =>
+      set(on ? TripMeans.notTrains : const {});
+}
+
+/// "Trains only" with one tap, and every means again with another. VRR
+/// returns its few best trips, often by tram or bus; this asks for train
+/// routes instead.
+class TrainsOnlyChip extends StatelessWidget {
+  const TrainsOnlyChip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.watch<ExcludedMeansCubit>();
+    return FilterChip(
+      avatar: const Icon(Icons.train),
+      label: Text(AppLocalizations.of(context).tripTrainsOnly),
+      selected: cubit.isTrainsOnly,
+      onSelected: (on) => unawaited(cubit.trainsOnly(on: on)),
+    );
+  }
 }
 
 /// The name of [means] on its tile and in "Without …".

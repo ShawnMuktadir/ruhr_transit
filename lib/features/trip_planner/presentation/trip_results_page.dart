@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -92,6 +93,7 @@ class TripResultsView extends StatelessWidget {
         context,
         from: query.from.fullName,
         to: query.to.fullName,
+        via: query.via?.fullName,
         // Back to the planner with this search, to change it.
         onTitleTap: changeSearch == null ? null : () => changeSearch(query),
         titleTapHint: changeSearch == null ? null : l10n.titleTapChangeSearch,
@@ -102,7 +104,9 @@ class TripResultsView extends StatelessWidget {
               tooltip: l10n.tripMeansFilter,
               onPressed: () => TripMeansSheet.show(context),
             ),
-          FavouriteJourneyButton(from: query.from, to: query.to),
+          // Saved journeys have no stop on the way yet.
+          if (query.via == null)
+            FavouriteJourneyButton(from: query.from, to: query.to),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: l10n.refresh,
@@ -599,13 +603,24 @@ class _WithMeansNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (excluded.isEmpty) return child;
+    final means = context.maybeRead<ExcludedMeansCubit>();
+    if (means == null && excluded.isEmpty) return child;
+    // With "trains only" on, the chip says it; the list of what is off
+    // would be long.
+    final trainsOnly = setEquals(excluded, TripMeans.notTrains);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: TripMeansNote(excluded),
-        ),
+        if (means != null)
+          const Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
+            child: TrainsOnlyChip(),
+          ),
+        if (excluded.isNotEmpty && !trainsOnly)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TripMeansNote(excluded),
+          ),
         Expanded(child: child),
       ],
     );
