@@ -104,9 +104,11 @@ class TripResultsView extends StatelessWidget {
               tooltip: l10n.tripMeansFilter,
               onPressed: () => TripMeansSheet.show(context),
             ),
-          // Saved journeys have no stop on the way yet.
-          if (query.via == null)
-            FavouriteJourneyButton(from: query.from, to: query.to),
+          FavouriteJourneyButton(
+            from: query.from,
+            to: query.to,
+            via: query.via,
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: l10n.refresh,

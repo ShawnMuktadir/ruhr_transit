@@ -48,17 +48,17 @@ class FakeFavouriteJourneysRepository implements FavouriteJourneysRepository {
   Future<void> save(FavouriteJourney journey) async {
     saved = [
       for (final j in saved)
-        if (!j.connects(journey.from, journey.to)) j,
+        if (!j.connects(journey.from, journey.to, via: journey.via)) j,
       journey,
     ];
     _changes.add(null);
   }
 
   @override
-  Future<void> remove(Stop from, Stop to) async {
+  Future<void> remove(Stop from, Stop to, {Stop? via}) async {
     saved = [
       for (final j in saved)
-        if (!j.connects(from, to)) j,
+        if (!j.connects(from, to, via: via)) j,
     ];
     _changes.add(null);
   }

@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruhr_transit/core/database/app_database.dart';
@@ -66,6 +66,28 @@ void main() {
 
     final saved = await repository.watchAll().first;
     expect(saved.single.from, dortmundHbf);
+  });
+
+  test('a stop on the way is its own journey, saved and removed', () async {
+    final viaHerne = FavouriteJourney(
+      from: bochumHbf,
+      to: dortmundHbf,
+      via: kortumstr10,
+      savedAt: DateTime.utc(2026, 11, 1, 9),
+      label: 'Shopping',
+    );
+    await repository.save(there);
+    await repository.save(viaHerne);
+
+    final saved = await repository.watchAll().first;
+    expect(saved, hasLength(2));
+    expect(saved.last.via?.fullName, kortumstr10.fullName);
+    expect(saved.last.label, 'Shopping');
+    expect(saved.first.via, isNull);
+
+    await repository.remove(bochumHbf, dortmundHbf, via: kortumstr10);
+    final left = await repository.watchAll().first;
+    expect(left.single.via, isNull);
   });
 
   test('watchers see every change', () async {

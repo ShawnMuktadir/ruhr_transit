@@ -55,7 +55,9 @@ class _JourneyTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final label = journey.label;
     return Dismissible(
-      key: ValueKey('${journey.from.id}>${journey.to.id}'),
+      key: ValueKey(
+        '${journey.from.id}>${journey.via?.id ?? ''}>${journey.to.id}',
+      ),
       direction: DismissDirection.endToStart,
       background: const DismissBackground(),
       onDismissed: (_) => _removeWithUndo(context),
@@ -71,12 +73,15 @@ class _JourneyTile extends StatelessWidget {
           child: ListTile(
             leading: const Icon(Icons.bookmark),
             title: Text(
-              '${journey.from.fullName.isolatedIn(context)} '
-              '${routeArrow(context)} '
-              '${journey.to.fullName.isolatedIn(context)}',
+              [
+                journey.from.fullName.isolatedIn(context),
+                if (journey.via case final via?)
+                  l10n.tripViaStop(via.fullName.isolatedIn(context)),
+                journey.to.fullName.isolatedIn(context),
+              ].join(' ${routeArrow(context)} '),
               semanticsLabel: l10n.journeyRoute(
                 journey.from.fullName,
-                journey.to.fullName,
+                _toVia(l10n, journey),
               ),
             ),
             subtitle: label == null ? null : Text(label),
@@ -108,7 +113,7 @@ class _JourneyTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<FavouriteJourneysCubit>()..remove(journey);
     ScaffoldMessenger.of(context).showMessage(
-      l10n.journeyRemoved(journey.from.fullName, journey.to.fullName),
+      l10n.journeyRemoved(journey.from.fullName, _toVia(l10n, journey)),
       action: SnackBarAction(
         label: l10n.undo,
         onPressed: () => cubit.restore(journey),
@@ -174,3 +179,11 @@ class _LabelDialogState extends State<_LabelDialog> {
     );
   }
 }
+
+/// The destination, with the stop on the way when there is one: "Essen,
+/// Hbf, via Gelsenkirchen, Hbf", for sentences like "From … to …".
+String _toVia(AppLocalizations l10n, FavouriteJourney journey) =>
+    switch (journey.via) {
+      final via? => '${journey.to.fullName}, ${l10n.tripViaStop(via.fullName)}',
+      null => journey.to.fullName,
+    };

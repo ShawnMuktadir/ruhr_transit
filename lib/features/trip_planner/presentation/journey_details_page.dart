@@ -264,9 +264,12 @@ class _JourneyDetailsPageState extends State<JourneyDetailsPage>
           onPressed: () =>
               JourneyShareSheet.show(context, journey, query: query),
         ),
-        // Saved journeys have no stop on the way yet.
-        if (query case final query? when query.via == null)
-          FavouriteJourneyButton(from: query.from, to: query.to),
+        if (query case final query?)
+          FavouriteJourneyButton(
+            from: query.from,
+            to: query.to,
+            via: query.via,
+          ),
       ],
     );
     final details = ListView(

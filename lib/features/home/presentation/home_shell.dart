@@ -159,10 +159,16 @@ class HomeShellState extends State<HomeShell> {
 
   /// Fills the planner with [journey] and searches from now.
   void planJourney(FavouriteJourney journey) {
-    _tripForm
-      ..setFrom(journey.from)
-      ..setTo(journey.to)
-      ..leaveNow();
+    // The whole search, so a stop on the way left in the form from before
+    // is not kept, and the journey's own one is.
+    _tripForm.edit(
+      TripQuery(
+        from: journey.from,
+        to: journey.to,
+        via: journey.via,
+        time: const LeaveNow(),
+      ),
+    );
     final query = _tripForm.state.query;
     if (query == null) return;
     _inTab(

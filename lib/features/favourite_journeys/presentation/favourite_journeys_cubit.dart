@@ -62,23 +62,28 @@ class FavouriteJourneysCubit extends Cubit<FavouriteJourneysState> {
     _watch();
   }
 
-  /// The saved journey from [from] to [to], or null.
-  FavouriteJourney? find(Stop from, Stop to) => switch (state) {
+  /// The saved journey from [from] to [to] through [via], or null.
+  FavouriteJourney? find(Stop from, Stop to, {Stop? via}) => switch (state) {
     FavouriteJourneysLoaded(:final journeys) =>
-      journeys.where((journey) => journey.connects(from, to)).firstOrNull,
+      journeys
+          .where((journey) => journey.connects(from, to, via: via))
+          .firstOrNull,
     _ => null,
   };
 
-  /// Saves the journey from [from] to [to], or removes it if it is saved.
-  Future<void> toggle(Stop from, Stop to) {
-    if (find(from, to) case final saved?) return remove(saved);
+  /// Saves the journey from [from] to [to] through [via], or removes it if
+  /// it is saved.
+  Future<void> toggle(Stop from, Stop to, {Stop? via}) {
+    if (find(from, to, via: via) case final saved?) return remove(saved);
     return _write(
-      _repository.save(FavouriteJourney(from: from, to: to, savedAt: _now())),
+      _repository.save(
+        FavouriteJourney(from: from, to: to, via: via, savedAt: _now()),
+      ),
     );
   }
 
   Future<void> remove(FavouriteJourney journey) =>
-      _write(_repository.remove(journey.from, journey.to));
+      _write(_repository.remove(journey.from, journey.to, via: journey.via));
 
   /// Undoes [remove]; the journey returns to its old place in the list.
   Future<void> restore(FavouriteJourney journey) =>

@@ -58,6 +58,28 @@ void main() {
     await journeysCubit.close();
   });
 
+  test('with and without a stop on the way are two journeys', () async {
+    final journeysCubit = cubit();
+    await pumpEventQueue();
+
+    await journeysCubit.toggle(bochumHbf, dortmundHbf, via: kortumstr10);
+    await pumpEventQueue();
+    expect(
+      journeysCubit.find(bochumHbf, dortmundHbf, via: kortumstr10),
+      isNotNull,
+    );
+    expect(journeysCubit.find(bochumHbf, dortmundHbf), isNull);
+
+    await journeysCubit.toggle(bochumHbf, dortmundHbf);
+    await pumpEventQueue();
+    expect(journeys(journeysCubit), hasLength(2));
+
+    await journeysCubit.toggle(bochumHbf, dortmundHbf, via: kortumstr10);
+    await pumpEventQueue();
+    expect(journeys(journeysCubit).single.via, isNull);
+    await journeysCubit.close();
+  });
+
   test('restore puts a removed journey back in its place', () async {
     final first = FavouriteJourney(
       from: bochumHbf,
