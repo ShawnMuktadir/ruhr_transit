@@ -66,7 +66,6 @@
   "tripRemoveVia": "Ara durağı kaldır",
   "tripViaIsEnd": "Ara durak başlangıç veya varış noktası olamaz.",
   "tripViaStop": "{stop} üzerinden",
-  "tripTrainsOnly": "Sadece trenler",
   "tripReplacementBus": "Tren yerine otobüs",
   "tripReplacementBusDetail": "Tren yerine otobüs: bu bölümde tren çalışmıyor.",
   "tripResultsEmpty": "Bu duraklar arasında sefer bulunamadı.",

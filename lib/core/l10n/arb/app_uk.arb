@@ -66,7 +66,6 @@
   "tripRemoveVia": "Прибрати проміжну зупинку",
   "tripViaIsEnd": "Проміжна зупинка не може бути початком чи пунктом призначення.",
   "tripViaStop": "через {stop}",
-  "tripTrainsOnly": "Лише поїзди",
   "tripReplacementBus": "Замінний автобус",
   "tripReplacementBusDetail": "Замінний автобус: на цій ділянці поїзд не курсує.",
   "tripResultsEmpty": "Між цими зупинками поїздок не знайдено.",
