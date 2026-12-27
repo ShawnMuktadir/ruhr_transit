@@ -169,6 +169,7 @@ String journeySummary(BuildContext context, Journey journey) {
     if (journey.platformChanges case final changes when changes.isNotEmpty)
       l10n.tripPlatformChanges(changes.length),
     if (journey.hasChangedRun) l10n.changedRun,
+    if (journey.hasReplacement) l10n.tripReplacementBus,
     if (journey.isTimetableOnly) l10n.tripTimetableOnly,
   ].join(', ');
   return l10n.tripSummary(
@@ -209,4 +210,65 @@ class PlatformChangeNote extends StatelessWidget {
       ],
     );
   }
+}
+
+/// "Replacement bus" as a small tonal tag: noticed before choosing a trip,
+/// without changing the card's layout.
+class ReplacementBusTag extends StatelessWidget {
+  const ReplacementBusTag({this.detail = false, super.key});
+
+  /// The longer "no train runs on this part", for a ride in the details.
+  final bool detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final style = Theme.of(
+      context,
+    ).textTheme.labelMedium?.copyWith(color: colors.onTertiaryContainer);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.tertiaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.directions_bus,
+              size: 16,
+              color: colors.onTertiaryContainer,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                detail
+                    ? l10n.tripReplacementBusDetail
+                    : l10n.tripReplacementBus,
+                style: style,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The card's outline in the tag's colour when a ride is a replacement
+/// bus; the theme's own otherwise.
+ShapeBorder? replacementOutline(BuildContext context, Journey journey) {
+  if (!journey.hasReplacement) return null;
+  final theme = Theme.of(context);
+  final shape = theme.cardTheme.shape;
+  final side = BorderSide(color: theme.colorScheme.tertiary, width: 1.5);
+  return shape is RoundedRectangleBorder
+      ? shape.copyWith(side: side)
+      : RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: side,
+        );
 }

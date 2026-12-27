@@ -43,6 +43,14 @@ TransportMode? readEfaMode(Map<String, Object?> transportation) =>
       _ => null,
     };
 
+/// Rail replacement ("Ersatzverkehr", e.g. "SEV RE 42"): a bus where the
+/// timetable has a train, in EFA's own product class 17.
+bool readEfaReplacement(Map<String, Object?> transportation) =>
+    switch (transportation['product']) {
+      {'class': 17} => true,
+      _ => false,
+    };
+
 /// EFA sends UTC timestamps like `2026-10-25T17:13:00Z`.
 DateTime? readEfaTime(Object? value) =>
     value is String ? DateTime.parse(value) : null;

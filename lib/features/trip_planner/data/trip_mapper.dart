@@ -117,6 +117,7 @@ Leg _mapLeg(Object? json) {
       _ => json['isRealtimeControlled'] == true,
     },
     isChangedRun: readEfaChangedRun(json['realtimeStatus']),
+    isReplacement: readEfaReplacement(transportation),
     path: readGeoPath(json['coords']),
     transferSteps: _mapWalkSteps(json['pathDescriptions']),
     transferPaths: _mapStationPaths(json['footPathInfo']),

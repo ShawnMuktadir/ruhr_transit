@@ -421,6 +421,7 @@ class _JourneyCard extends StatelessWidget {
       child: Card(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         clipBehavior: Clip.antiAlias,
+        shape: replacementOutline(context, journey),
         child: InkWell(
           onTap: () => unawaited(_open(context)),
           onLongPress: () =>
@@ -491,6 +492,7 @@ class _JourneyCard extends StatelessWidget {
                           style: theme.textTheme.bodySmall,
                         ),
                         PlatformChangeNote(journey),
+                        if (journey.hasReplacement) const ReplacementBusTag(),
                         if (journey.hasChangedRun)
                           Text(
                             l10n.changedRun,

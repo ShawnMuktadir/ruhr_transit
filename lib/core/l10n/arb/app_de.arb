@@ -352,7 +352,15 @@
   },  "tripTrainsOnly": "Nur Züge",
   "@tripTrainsOnly": {
     "description": "Chip on the trip results that turns off everything but trains."
+  },  "tripReplacementBus": "Ersatzbus",
+  "@tripReplacementBus": {
+    "description": "Tag on a trip with a rail replacement bus."
   },
+  "tripReplacementBusDetail": "Ersatzbus: Auf diesem Abschnitt fährt kein Zug.",
+  "@tripReplacementBusDetail": {
+    "description": "Under a replacement bus ride in the trip details."
+  },
+
 
   "tripResultsEmpty": "Keine Verbindungen zwischen diesen Haltestellen gefunden.",
   "@tripResultsEmpty": {

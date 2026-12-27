@@ -67,6 +67,8 @@
   "tripViaIsEnd": "The stop on the way can't be the start or destination.",
   "tripViaStop": "via {stop}",
   "tripTrainsOnly": "Trains only",
+  "tripReplacementBus": "Replacement bus",
+  "tripReplacementBusDetail": "Replacement bus: no train runs on this part.",
   "tripResultsEmpty": "No trips found between these stops.",
   "tripResultsEmptyOnly": "No trips using only {means}. A trip uses only the means of transport that are on, also to get to the station.",
   "tripResultsEmptyWithout": "No trips without {means}. A trip uses only the means of transport that are on, also to get to the station.",

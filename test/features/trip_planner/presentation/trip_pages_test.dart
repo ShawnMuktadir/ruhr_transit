@@ -324,6 +324,38 @@ void main() {
       await tester.pump();
     }
 
+    testWidgets('a replacement bus is tagged and outlined', (tester) async {
+      repository.replies = [
+        Ok([replacementBus, directS1]),
+      ];
+      await pumpResults(tester);
+
+      expect(find.text('Replacement bus'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('SEV RE 42, Replacement bus')),
+        findsOneWidget,
+      );
+      final cards = tester.widgetList<Card>(find.byType(Card)).toList();
+      final tertiary = Theme.of(
+        tester.element(find.byType(TripResultsView)),
+      ).colorScheme.tertiary;
+      expect(
+        (cards.first.shape! as RoundedRectangleBorder).side.color,
+        tertiary,
+      );
+      expect(cards.last.shape, isNull);
+    });
+
+    testWidgets('trip details say no train runs there', (tester) async {
+      await tester.pumpWidget(app(JourneyDetailsPage(journey: replacementBus)));
+      await tester.pump();
+
+      expect(
+        find.text('Replacement bus: no train runs on this part.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a stop on the way shows in the title', (tester) async {
       const via = TripQuery(
         from: bochumHbf,

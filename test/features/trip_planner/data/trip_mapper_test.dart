@@ -252,6 +252,37 @@ void main() {
     );
   });
 
+  test('marks a rail replacement bus, product class 17', () {
+    final journeys = mapTripResponse({
+      'journeys': [
+        {
+          'legs': [
+            {
+              ...ride(
+                'SEV RE 42',
+                '2026-12-27T14:38:00Z',
+                '2026-12-27T14:58:00Z',
+              ),
+              'transportation': {
+                'disassembledName': 'SEV RE 42',
+                'product': {'class': 17},
+                'destination': {'name': 'Essen Hbf'},
+              },
+            },
+          ],
+        },
+        {
+          'legs': [ride('302', '2026-12-27T15:01:00Z', '2026-12-27T15:31:00Z')],
+        },
+      ],
+    });
+
+    expect([for (final j in journeys) j.hasReplacement], [true, false]);
+    final ride0 = journeys.first.legs.single as TransitLeg;
+    expect(ride0.isReplacement, isTrue);
+    expect(ride0.mode, TransportMode.bus);
+  });
+
   test('marks a ride on a run that differs from the timetable', () {
     final journeys = mapTripResponse({
       'journeys': [
