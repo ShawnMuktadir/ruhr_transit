@@ -16,6 +16,7 @@ import 'package:ruhr_transit/features/departures/presentation/departures_page.da
 import 'package:ruhr_transit/features/favourite_journeys/domain/favourite_journey.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/favourites/presentation/favourites_cubit.dart';
+import 'package:ruhr_transit/features/home/presentation/departures_tab.dart';
 import 'package:ruhr_transit/features/home/presentation/favourites_tab.dart';
 import 'package:ruhr_transit/features/home/presentation/home_shell.dart';
 import 'package:ruhr_transit/features/language/presentation/locale_cubit.dart';
@@ -195,9 +196,9 @@ void main() {
     child: const OnboardingPage(),
   );
 
-  Widget favouritesTab(FavouritesSegment segment) => FavouritesTab(
-    segment: ValueNotifier(segment),
-    onOpenJourney: (_) {},
+  Widget favouritesTab() => FavouritesTab(onOpenJourney: (_) {});
+
+  Widget departuresTab() => DeparturesTab(
     stops: BlocProvider(
       create: (_) => StopSearchCubit(FakeStopRepository()),
       child: const StopSearchBody(),
@@ -490,11 +491,9 @@ void main() {
             ..start(),
       child: const NearbyStopsView(),
     ),
-    'favourites, no saved journeys': () =>
-        favouritesTab(FavouritesSegment.journeys),
-    'favourites, saved journeys': () =>
-        favouritesTab(FavouritesSegment.journeys),
-    'favourites, stops': () => favouritesTab(FavouritesSegment.stops),
+    'favourites, no saved journeys': favouritesTab,
+    'favourites, saved journeys': favouritesTab,
+    'departures, favourite stops': departuresTab,
     'settings': () =>
         settings(const SettingsPage(packageInfo: fakePackageInfo)),
     'profile': () => settings(const ProfilePage()),

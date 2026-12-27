@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/error/result.dart';
+import 'package:ruhr_transit/core/widgets/floating_dock.dart';
 import 'package:ruhr_transit/features/favourite_journeys/domain/favourite_journey.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
 import 'package:ruhr_transit/features/favourites/presentation/favourites_cubit.dart';
@@ -108,8 +109,8 @@ void main() {
   Future<void> openTab(WidgetTester tester, String label) async {
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text(label),
+        of: find.byType(FloatingDock<HomeTab>),
+        matching: find.byTooltip(label),
       ),
     );
     await tester.pumpAndSettle();
@@ -124,8 +125,7 @@ void main() {
     tester,
   ) async {
     await pumpShell(tester);
-    await tester.tap(find.text('Stops near me'));
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Stops near me');
     final shell = tester.state<HomeShellState>(find.byType(HomeShell));
 
     shell.planFrom(bochumHbf);
@@ -168,13 +168,12 @@ void main() {
     await pumpShell(tester);
 
     expect(find.text('Where to today?'), findsOneWidget);
-    expect(find.byIcon(Icons.directions), findsOneWidget);
-    expect(find.byIcon(Icons.directions_outlined), findsNothing);
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.settings), findsNothing);
 
     await openTab(tester, 'Settings');
     expect(find.byIcon(Icons.settings), findsOneWidget);
-    expect(find.byIcon(Icons.directions_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.settings_outlined), findsNothing);
   });
 
   testWidgets('stops near me starts only when its tab is opened', (
@@ -192,13 +191,11 @@ void main() {
 
   testWidgets('each tab keeps its state', (tester) async {
     await pumpShell(tester);
-    await openTab(tester, 'Favourites');
-    await tester.tap(find.text('Stops'));
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Departures');
     await tester.enterText(find.byType(TextField), 'Boch');
 
     await openTab(tester, 'Settings');
-    await openTab(tester, 'Favourites');
+    await openTab(tester, 'Departures');
 
     expect(find.widgetWithText(TextField, 'Boch'), findsOneWidget);
   });

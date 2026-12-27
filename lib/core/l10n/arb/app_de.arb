@@ -8,6 +8,10 @@
   "@dataAttribution": {
     "description": "Source credit required by the VRR open data API usage agreement."
   },
+  "vrrLinkFailed": "vrr.de konnte nicht geöffnet werden.",
+  "@vrrLinkFailed": {
+    "description": "Shown when tapping the VRR credit could not open vrr.de."
+  },
   "stopSearchHint": "Haltestelle suchen",
   "@stopSearchHint": {
     "description": "Placeholder text in the stop search field."
@@ -545,6 +549,14 @@
   "navFavourites": "Favoriten",
   "@navFavourites": {
     "description": "Bottom navigation tab: saved journeys and stops."
+  },
+  "navDepartures": "Abfahrten",
+  "@navDepartures": {
+    "description": "Bottom navigation tab and page title: favourite stops and their departures."
+  },
+  "navNearbyShort": "In der Nähe",
+  "@navNearbyShort": {
+    "description": "Short name of the nearby stops tab, shown in the bottom dock where space is tight."
   },
   "navSettings": "Einstellungen",
   "@navSettings": {

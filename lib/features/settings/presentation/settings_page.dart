@@ -8,6 +8,7 @@ import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/platform/system_settings.dart';
 import 'package:ruhr_transit/core/widgets/cards.dart';
 import 'package:ruhr_transit/core/widgets/choice_tile.dart';
+import 'package:ruhr_transit/core/widgets/floating_dock.dart';
 import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/core/widgets/page_title.dart';
 import 'package:ruhr_transit/features/language/presentation/locale_cubit.dart';
@@ -50,7 +51,7 @@ class SettingsPage extends StatelessWidget {
     return Scaffold(
       appBar: PageTitle.appBar(context, title: l10n.navSettings),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: 16).clearOfDock(context),
         children: [
           _SectionHeader(l10n.settingsGeneral),
           GroupCard(

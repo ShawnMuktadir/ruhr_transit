@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ruhr_transit/core/widgets/floating_dock.dart';
 
 /// The few Markdown elements the legal texts use. Written here instead of
 /// adding a package: flutter_markdown is discontinued, and this is all the
@@ -107,7 +108,7 @@ class MarkdownView extends StatelessWidget {
     final text = theme.textTheme;
     final blocks = parseMarkdown(source);
     final page = ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32).clearOfDock(context),
       children: [
         for (final block in blocks)
           switch (block) {

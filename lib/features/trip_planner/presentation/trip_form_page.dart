@@ -8,6 +8,7 @@ import 'package:ruhr_transit/core/widgets/app_loader.dart';
 import 'package:ruhr_transit/core/widgets/back_to_top.dart';
 import 'package:ruhr_transit/core/widgets/clock_time.dart';
 import 'package:ruhr_transit/core/widgets/data_attribution.dart';
+import 'package:ruhr_transit/core/widgets/floating_dock.dart';
 import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/core/widgets/optional_provider.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
@@ -113,7 +114,9 @@ class TripFormView extends StatelessWidget {
         builder: (context, state) => BackToTop(
           tooltip: l10n.backToTop,
           child: ListView(
-            padding: const EdgeInsets.only(bottom: BackToTop.space),
+            padding: const EdgeInsets.only(
+              bottom: BackToTop.space,
+            ).clearOfDock(context),
             children: [
               _Header(look: look, showWeather: showWeather, now: now),
               Padding(
@@ -219,6 +222,7 @@ class TripFormView extends StatelessWidget {
                       const SizedBox(height: 8),
                       const TripMeansGrid(),
                     ],
+                    const DataAttribution.inline(),
                   ],
                 ),
               ),
@@ -226,7 +230,6 @@ class TripFormView extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: const DataAttribution(),
     );
   }
 }
