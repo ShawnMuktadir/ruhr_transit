@@ -2,6 +2,7 @@
   "@@locale": "tr",
   "appTitle": "RuhrTransit",
   "dataAttribution": "Sefer bilgileri Verkehrsverbund Rhein-Ruhr (VRR, www.vrr.de) tarafından sağlanmaktadır. Tüm bilgiler garanti verilmeksizin sunulur.",
+  "vrrLinkFailed": "vrr.de açılamadı.",
   "stopSearchHint": "Durak ara",
   "stopSearchClear": "Aramayı temizle",
   "stopSearchIdle": "Bir durak adının en az iki harfini yazın, ör. \"Bochum Hbf\".",

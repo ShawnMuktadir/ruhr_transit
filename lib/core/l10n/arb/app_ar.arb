@@ -2,6 +2,7 @@
   "@@locale": "ar",
   "appTitle": "RuhrTransit",
   "dataAttribution": "معلومات المواعيد مقدمة من ⁨Verkehrsverbund Rhein-Ruhr (VRR, www.vrr.de)⁩. جميع المعلومات دون ضمان.",
+  "vrrLinkFailed": "تعذّر فتح vrr.de.",
   "stopSearchHint": "ابحث عن محطة",
   "stopSearchClear": "مسح البحث",
   "stopSearchIdle": "اكتب حرفين على الأقل من اسم المحطة، مثل «Bochum Hbf».",

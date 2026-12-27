@@ -8,6 +8,10 @@
   "@dataAttribution": {
     "description": "Source credit required by the VRR open data API usage agreement."
   },
+  "vrrLinkFailed": "vrr.de konnte nicht geöffnet werden.",
+  "@vrrLinkFailed": {
+    "description": "Shown when tapping the VRR credit could not open vrr.de."
+  },
   "stopSearchHint": "Haltestelle suchen",
   "@stopSearchHint": {
     "description": "Placeholder text in the stop search field."

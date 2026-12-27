@@ -2,6 +2,7 @@
   "@@locale": "uk",
   "appTitle": "RuhrTransit",
   "dataAttribution": "Розклад надано Verkehrsverbund Rhein-Ruhr (VRR, www.vrr.de). Уся інформація без гарантії.",
+  "vrrLinkFailed": "Не вдалося відкрити vrr.de.",
   "stopSearchHint": "Пошук зупинки",
   "stopSearchClear": "Очистити пошук",
   "stopSearchIdle": "Введіть щонайменше дві літери назви зупинки, напр. «Bochum Hbf».",
