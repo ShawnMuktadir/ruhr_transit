@@ -2004,5 +2004,21 @@
   },
   "@whatsNewDone": {
     "description": "Schließt die Übersicht der Neuerungen"
+  },
+  "updateAvailable": "Eine neue Version ist in Ihrem App Store verfügbar.",
+  "@updateAvailable": {
+    "description": "Banner on the home screen when the store has a newer version"
+  },
+  "updateAction": "Aktualisieren",
+  "@updateAction": {
+    "description": "Button that opens the app store page"
+  },
+  "updateLater": "Später",
+  "@updateLater": {
+    "description": "Closes the update banner until the next version"
+  },
+  "updateRequired": "Diese Version von RuhrTransit funktioniert nicht mehr. Bitte installieren Sie die neueste Version aus Ihrem App Store.",
+  "@updateRequired": {
+    "description": "Shown instead of the app when this version no longer works"
   }
 }

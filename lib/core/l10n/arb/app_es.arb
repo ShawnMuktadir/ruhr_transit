@@ -355,5 +355,9 @@
   "titleTapChangeSearch": "cambiar la búsqueda",
   "whatsNewTitle": "Novedades",
   "whatsNewVersion": "Versión {version}",
-  "whatsNewDone": "Entendido"
+  "whatsNewDone": "Entendido",
+  "updateAvailable": "Hay una nueva versión disponible en tu tienda de aplicaciones.",
+  "updateAction": "Actualizar",
+  "updateLater": "Más tarde",
+  "updateRequired": "Esta versión de RuhrTransit ya no funciona. Instala la versión más reciente desde tu tienda de aplicaciones."
 }

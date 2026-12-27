@@ -355,5 +355,9 @@
   "titleTapChangeSearch": "змінити пошук",
   "whatsNewTitle": "Що нового",
   "whatsNewVersion": "Версія {version}",
-  "whatsNewDone": "Зрозуміло"
+  "whatsNewDone": "Зрозуміло",
+  "updateAvailable": "У вашому магазині застосунків є нова версія.",
+  "updateAction": "Оновити",
+  "updateLater": "Пізніше",
+  "updateRequired": "Ця версія RuhrTransit більше не працює. Установіть найновішу версію з магазину застосунків."
 }

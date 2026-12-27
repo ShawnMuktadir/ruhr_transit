@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:ruhr_transit/core/version/app_version.dart';
 import 'package:ruhr_transit/features/whats_new/data/whats_new_store.dart';
-import 'package:ruhr_transit/features/whats_new/domain/app_version.dart';
 import 'package:ruhr_transit/features/whats_new/domain/release_notes.dart';
 import 'package:ruhr_transit/features/whats_new/presentation/whats_new.dart';
 import 'package:shared_preferences/shared_preferences.dart';

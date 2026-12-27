@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
+import 'package:ruhr_transit/core/version/app_version.dart';
 import 'package:ruhr_transit/core/widgets/app_sheet.dart';
 import 'package:ruhr_transit/features/whats_new/data/whats_new_store.dart';
-import 'package:ruhr_transit/features/whats_new/domain/app_version.dart';
 import 'package:ruhr_transit/features/whats_new/domain/release_notes.dart';
 
 /// The sheet listing [notes], newest first.

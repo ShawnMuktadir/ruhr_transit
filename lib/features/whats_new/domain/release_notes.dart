@@ -1,5 +1,5 @@
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
-import 'package:ruhr_transit/features/whats_new/domain/app_version.dart';
+import 'package:ruhr_transit/core/version/app_version.dart';
 
 /// What changed in one version, in the user's words: a few short lines,
 /// each its own text in the ARB files.

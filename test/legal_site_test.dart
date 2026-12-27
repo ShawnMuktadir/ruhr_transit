@@ -29,7 +29,7 @@ void main() {
       expect(
         RegExp(
           r'(src|href)="https?://(?!www\.bkg\.bund\.de|sgx\.geodatenzentrum\.de|'
-          r'brightsky\.dev|'
+          r'brightsky\.dev|docs\.github\.com|'
           r'policies\.google\.com)',
         ).hasMatch(text),
         isFalse,

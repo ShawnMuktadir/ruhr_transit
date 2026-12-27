@@ -17,6 +17,19 @@ abstract final class AppConfig {
     defaultValue: 'https://api.brightsky.dev',
   );
 
+  /// Latest and lowest working version per platform, kept on the project's
+  /// website (docs/version.json, see docs-notes/releasing.md).
+  static const String versionInfoUrl = String.fromEnvironment(
+    'VERSION_INFO_URL',
+    defaultValue: 'https://shawnmuktadir.github.io/ruhr_transit/version.json',
+  );
+
+  /// The app's store pages. Empty hides the update button: the App Store
+  /// page only exists once the app is created in App Store Connect.
+  static const String playStoreUrl =
+      'https://play.google.com/store/apps/details?id=de.muktadir.ruhrtransit';
+  static const String appStoreUrl = String.fromEnvironment('APP_STORE_URL');
+
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 15);
 

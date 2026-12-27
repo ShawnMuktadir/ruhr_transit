@@ -355,5 +355,9 @@
   "titleTapChangeSearch": "aramayı değiştir",
   "whatsNewTitle": "Yenilikler",
   "whatsNewVersion": "Sürüm {version}",
-  "whatsNewDone": "Anladım"
+  "whatsNewDone": "Anladım",
+  "updateAvailable": "Uygulama mağazanızda yeni bir sürüm var.",
+  "updateAction": "Güncelle",
+  "updateLater": "Sonra",
+  "updateRequired": "RuhrTransit'in bu sürümü artık çalışmıyor. Lütfen uygulama mağazanızdan en yeni sürümü yükleyin."
 }

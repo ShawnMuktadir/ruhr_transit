@@ -30,6 +30,7 @@ class AppVersion implements Comparable<AppVersion> {
       };
 
   bool operator >(AppVersion other) => compareTo(other) > 0;
+  bool operator <(AppVersion other) => compareTo(other) < 0;
   bool operator <=(AppVersion other) => compareTo(other) <= 0;
 
   @override
