@@ -67,6 +67,8 @@
   "tripViaIsEnd": "La parada intermedia no puede ser el origen ni el destino.",
   "tripViaStop": "pasando por {stop}",
   "tripTrainsOnly": "Solo trenes",
+  "tripReplacementBus": "Autobús sustitutorio",
+  "tripReplacementBusDetail": "Autobús sustitutorio: en este tramo no circula el tren.",
   "tripResultsEmpty": "No se encontraron viajes entre estas paradas.",
   "tripResultsEmptyOnly": "No hay viajes usando solo {means}. Un viaje usa solo los medios de transporte activados, también para llegar a la estación.",
   "tripResultsEmptyWithout": "No hay viajes sin {means}. Un viaje usa solo los medios de transporte activados, también para llegar a la estación.",

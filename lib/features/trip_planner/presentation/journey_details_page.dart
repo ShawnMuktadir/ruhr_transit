@@ -416,6 +416,11 @@ class _RideTile extends StatelessWidget {
               ),
             ],
           ),
+          if (leg.isReplacement)
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: ReplacementBusTag(detail: true),
+            ),
           if (leg.isChangedRun)
             Padding(
               padding: const EdgeInsets.only(top: 4),

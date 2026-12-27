@@ -68,6 +68,18 @@ final directS1 = Journey([
   ),
 ]);
 
+/// A rail replacement bus where the RE 42 does not run.
+final replacementBus = Journey([
+  TransitLeg(
+    line: 'SEV RE 42',
+    mode: TransportMode.bus,
+    direction: 'Essen Hbf',
+    origin: TripStop(name: 'Gelsenkirchen Hbf', plannedTime: _utc(7, 38)),
+    destination: TripStop(name: 'Essen Hbf', plannedTime: _utc(7, 58)),
+    isReplacement: true,
+  ),
+]);
+
 /// U35, a 4-minute walk, then a bus leaving right after the walk: no time
 /// to spare.
 final withWalk = Journey([

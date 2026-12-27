@@ -43,6 +43,10 @@ class Journey {
     return rides.isNotEmpty && rides.every((ride) => !ride.isRealtime);
   }
 
+  /// Whether a ride is a rail replacement bus.
+  bool get hasReplacement =>
+      legs.whereType<TransitLeg>().any((ride) => ride.isReplacement);
+
   /// Whether a ride is not the timetable's run, e.g. a replacement train.
   bool get hasChangedRun =>
       legs.whereType<TransitLeg>().any((ride) => ride.isChangedRun);
@@ -140,6 +144,7 @@ final class TransitLeg extends Leg {
     this.destinationId,
     this.isRealtime = false,
     this.isChangedRun = false,
+    this.isReplacement = false,
     this.transferSteps = const [],
     this.transferPaths = const [],
     super.notices,
@@ -172,6 +177,9 @@ final class TransitLeg extends Leg {
   /// Not the timetable's run, e.g. a replacement train; see
   /// `readEfaChangedRun`.
   final bool isChangedRun;
+
+  /// A rail replacement bus: the train does not run on this part.
+  final bool isReplacement;
 
   /// The way from getting off to boarding the next ride when no walk leg
   /// lies in between: EFA puts a change inside a station on the ride
