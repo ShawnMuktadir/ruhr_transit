@@ -38,6 +38,27 @@ void main() {
     expect(opened, ['https://www.vrr.de']);
   });
 
+  testWidgets('the address looks like a link', (tester) async {
+    await pump(tester, const DataAttribution.inline());
+    final rich = tester.widget<RichText>(
+      find.descendant(
+        of: find.byType(DataAttribution),
+        matching: find.byType(RichText),
+      ),
+    );
+    final spans = <TextSpan>[];
+    rich.text.visitChildren((span) {
+      if (span is TextSpan && span.text == 'www.vrr.de') spans.add(span);
+      return true;
+    });
+    final link = spans.single.style!;
+    final primary = Theme.of(
+      tester.element(find.byType(DataAttribution)),
+    ).colorScheme.primary;
+    expect(link.color, primary);
+    expect(link.decoration, TextDecoration.underline);
+  });
+
   testWidgets('says so when vrr.de cannot be opened', (tester) async {
     opens = false;
     await pump(tester, const DataAttribution.inline());

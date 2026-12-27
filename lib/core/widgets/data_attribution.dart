@@ -23,30 +23,69 @@ class DataAttribution extends StatelessWidget {
     if (!await openLink(vrr)) messenger.showMessage(failed);
   }
 
+  /// The part of the credit shown as a link; it is in every language.
+  static const linkText = 'www.vrr.de';
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final text = AppLocalizations.of(context).dataAttribution;
+    final style = theme.textTheme.bodySmall?.copyWith(
+      height: 1.2,
+      color: scheme.onSurfaceVariant,
+    );
+    // The address looks like a link: the app's colour, underlined.
+    final at = text.indexOf(linkText);
+    final content = at < 0
+        ? Text(text, style: style, textAlign: TextAlign.center)
+        : Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: text.substring(0, at)),
+                TextSpan(
+                  text: linkText,
+                  style: TextStyle(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                    decorationColor: scheme.primary,
+                  ),
+                ),
+                TextSpan(text: text.substring(at + linkText.length)),
+              ],
+            ),
+            style: style,
+            textAlign: TextAlign.center,
+          );
     final credit = Semantics(
       link: true,
       child: InkWell(
         onTap: () => _open(context),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         // Compact: it sits under every data screen, and on a small phone
         // its three lines took about a tenth of the height. The wording is
         // VRR's and stays whole; only the space around it shrinks.
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, inline ? 24 : 6, 16, inline ? 8 : 6),
-          child: Text(
-            AppLocalizations.of(context).dataAttribution,
-            style: theme.textTheme.bodySmall?.copyWith(
-              height: 1.2,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: inline ? 12 : 6,
           ),
+          child: content,
         ),
       ),
     );
-    return inline ? credit : SafeArea(child: credit);
+    if (!inline) return SafeArea(child: credit);
+    // At the end of a page a quiet tonal box sets it apart from the content
+    // above, so it is noticed and reads as something to tap.
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      child: Material(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: credit,
+      ),
+    );
   }
 }
