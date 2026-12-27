@@ -14,6 +14,7 @@ Uri vrrTripLink({
   required Stop to,
   required DateTime departure,
   required String languageCode,
+  Stop? via,
 }) {
   final local = departure.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');
@@ -22,6 +23,7 @@ Uri vrrTripLink({
     'sessionID': '0',
     ..._place('origin', from),
     ..._place('destination', to),
+    if (via != null) ..._place('via', via),
     'itdDate': '${local.year}${two(local.month)}${two(local.day)}',
     'itdTime': '${two(local.hour)}${two(local.minute)}',
     'itdTripDateTimeDepArr': 'dep',

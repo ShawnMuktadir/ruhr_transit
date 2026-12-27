@@ -320,6 +320,40 @@
   "@tripSameStop": {
     "description": "Shown when both stops are the same."
   },
+  "tripVia": "Über",
+  "@tripVia": {
+    "description": "Label of the optional stop on the way in the trip form."
+  },
+  "tripAddVia": "Zwischenhalt hinzufügen",
+  "@tripAddVia": {
+    "description": "Tooltip of the plus button that adds a stop on the way."
+  },
+  "tripChooseVia": "Zwischenhalt wählen",
+  "@tripChooseVia": {
+    "description": "Title of the stop search for the stop on the way."
+  },
+  "tripRemoveVia": "Zwischenhalt entfernen",
+  "@tripRemoveVia": {
+    "description": "Tooltip of the button that removes the stop on the way."
+  },
+  "tripViaIsEnd": "Der Zwischenhalt darf nicht Start oder Ziel sein.",
+  "@tripViaIsEnd": {
+    "description": "Shown when the stop on the way is the start or the destination."
+  },
+  "tripViaStop": "über {stop}",
+  "@tripViaStop": {
+    "description": "The stop on the way, in a route title and shared trips.",
+    "placeholders": {
+      "stop": {
+        "type": "String",
+        "example": "Gelsenkirchen, Hbf"
+      }
+    }
+  },  "tripTrainsOnly": "Nur Züge",
+  "@tripTrainsOnly": {
+    "description": "Chip on the trip results that turns off everything but trains."
+  },
+
   "tripResultsEmpty": "Keine Verbindungen zwischen diesen Haltestellen gefunden.",
   "@tripResultsEmpty": {
     "description": "No journeys were found."

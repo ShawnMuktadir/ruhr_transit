@@ -85,6 +85,18 @@ void main() {
     });
   });
 
+  test('vrrTripLink: a stop on the way', () {
+    final link = vrrTripLink(
+      from: bochumHbf,
+      to: dortmundHbf,
+      via: passauHbf,
+      departure: DateTime(2026, 11, 11, 9),
+      languageCode: 'en',
+    );
+    expect(link.queryParameters['type_via'], 'stop');
+    expect(link.queryParameters['name_via'], passauHbf.id);
+  });
+
   group('journeyShareText', () {
     Future<String> textOf(
       WidgetTester tester,
@@ -131,6 +143,27 @@ void main() {
         _clock(ride.origin.plannedTime).replaceAll(':', ''),
       );
       expect(lines.last, 'Shared from RuhrTransit');
+    });
+
+    testWidgets('names the stop on the way', (tester) async {
+      final text = await textOf(
+        tester,
+        directS1,
+        query: const TripQuery(
+          from: bochumHbf,
+          to: dortmundHbf,
+          via: kortumstr10,
+          time: LeaveNow(),
+        ),
+      );
+      expect(
+        text.split('\n').first,
+        'Bochum, Hbf → via ${kortumstr10.fullName} → Dortmund, Hbf',
+      );
+      final link = Uri.parse(
+        text.split('\n').firstWhere((line) => line.startsWith('https://')),
+      );
+      expect(link.queryParameters['type_via'], 'coord');
     });
 
     testWidgets('rides, a walk and a change, in German', (tester) async {

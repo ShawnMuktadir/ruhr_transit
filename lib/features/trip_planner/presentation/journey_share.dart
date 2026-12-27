@@ -52,8 +52,7 @@ String journeyShareText(
   final transfers = journey.transfers;
   final day = DateUtils.dateOnly(journey.departure.time.toLocal());
   return [
-    '${query?.from.fullName ?? journey.departure.name} → '
-        '${query?.to.fullName ?? journey.arrival.name}',
+    _route(l10n, journey, query),
     [
       MaterialLocalizations.of(context).formatMediumDate(day),
       '${clock(journey.departure)} → ${clock(journey.arrival)}',
@@ -96,6 +95,7 @@ String journeyShareText(
       vrrTripLink(
         from: query.from,
         to: query.to,
+        via: query.via,
         departure: journey.departure.plannedTime,
         languageCode: Localizations.localeOf(context).languageCode,
       ).toString(),
@@ -115,9 +115,7 @@ abstract final class JourneyShareSheet {
   }) {
     final l10n = AppLocalizations.of(context);
     final text = journeyShareText(context, journey, query: query);
-    final subject =
-        '${query?.from.fullName ?? journey.departure.name} → '
-        '${query?.to.fullName ?? journey.arrival.name}';
+    final subject = _route(l10n, journey, query);
     final messenger = ScaffoldMessenger.of(context);
     return AppSheet.show<void>(
       context,
@@ -149,3 +147,11 @@ abstract final class JourneyShareSheet {
     );
   }
 }
+
+/// "Bochum, Hbf → via Gelsenkirchen, Hbf → Essen, Hbf"; the trip's own ends
+/// without the search.
+String _route(AppLocalizations l10n, Journey journey, TripQuery? query) => [
+  query?.from.fullName ?? journey.departure.name,
+  if (query?.via case final via?) l10n.tripViaStop(via.fullName),
+  query?.to.fullName ?? journey.arrival.name,
+].join(' → ');
