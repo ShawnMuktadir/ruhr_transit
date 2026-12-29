@@ -352,5 +352,12 @@
   "getOffListTitle": "{line}: {stop} durağında inin",
   "getOffAlertInexact": "Uyarı açık, ancak birkaç dakika geç gelebilir, belki durağınızdan sonra.",
   "titleTapToTop": "en üste kaydır",
-  "titleTapChangeSearch": "aramayı değiştir"
+  "titleTapChangeSearch": "aramayı değiştir",
+  "whatsNewTitle": "Yenilikler",
+  "whatsNewVersion": "Sürüm {version}",
+  "whatsNewDone": "Anladım",
+  "updateAvailable": "Uygulama mağazanızda yeni bir sürüm var.",
+  "updateAction": "Güncelle",
+  "updateLater": "Sonra",
+  "updateRequired": "RuhrTransit'in bu sürümü artık çalışmıyor. Lütfen uygulama mağazanızdan en yeni sürümü yükleyin."
 }

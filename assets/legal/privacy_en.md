@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 22 November 2026
+Last updated: 27 December 2026
 
 ## Who is responsible
 
@@ -39,13 +39,17 @@ If you have allowed location access, the app shows the weather where you are. It
 
 When a map is shown, the app loads the map images for the area on screen from basemap.de and, near and across the borders, from TopPlusOpen. Both are services of the Federal Agency for Cartography and Geodesy (BKG, sgx.geodatenzentrum.de). BKG learns which area is shown. On the "Stops near me" map, this is roughly where you are. Privacy policy of BKG: https://www.bkg.bund.de/datenschutz
 
+### GitHub (update check)
+
+Once a day at most, when you open the app, it loads a small file from the app's website (shawnmuktadir.github.io), which says which version is the newest. The app sends nothing about you. The website is hosted by GitHub, Inc., USA, which may process data outside the EU. Privacy statement of GitHub: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+
 ### Google Translate (only when you tap)
 
 Notices and delay reasons from VRR are in German. If the app is in another language and you tap "Translate", the app opens the text in Google Translate, in the Google Translate app or in your browser. Google receives the VRR text, which contains nothing about you. Google may process data outside the EU. Privacy policy of Google: https://policies.google.com/privacy
 
 ### Your IP address
 
-Like any internet connection, every request shows your **IP address** to the service you contact: VRR, Bright Sky, BKG, and Google for "Translate". The app cannot prevent this.
+Like any internet connection, every request shows your **IP address** to the service you contact: VRR, Bright Sky, BKG, GitHub, and Google for "Translate". The app cannot prevent this.
 
 <!-- android -->
 ### Location on Android
@@ -55,7 +59,7 @@ On Android, the app gets your location from Google Play services on your phone. 
 
 ## Who decides about the data at these services
 
-VRR, Bright Sky, BKG and Google process the data they receive under their own responsibility. They are not acting on my behalf. Their own privacy policies apply.
+VRR, Bright Sky, BKG, GitHub and Google process the data they receive under their own responsibility. They are not acting on my behalf. Their own privacy policies apply.
 
 ## Data stored on your device
 
@@ -67,6 +71,7 @@ The app stores the following **only on your device**:
 - **Saved departures**: the last departures of up to 10 stops, so they stay visible without internet, and the data of the home-screen widget.
 - **Map images** you have viewed, up to 100 MB, so maps load faster. They show which areas you looked at.
 - **Settings**: language, appearance, means of transport, and your display name if you enter one.
+- **App versions**: the version whose "What's new" you have seen, the last answer of the update check and when it was loaded, and the update you closed with "Later".
 
 The app does not store your coordinates. It does not read your location in the background.
 
@@ -78,13 +83,14 @@ On Android, this data can be part of your Google account's backup if you have tu
 
 - Sending searches, stops and times to VRR, and loading maps: this is needed to give you the information you ask for in the app (Art. 6(1)(b) GDPR).
 - Using your location: you decide by allowing location access in your phone's settings (consent, Art. 6(1)(a) GDPR). You can withdraw it at any time in the settings. Without it, all features work except those that need your location.
+- Checking for updates: so you learn about new versions, and the app does not keep running a version that no longer works (legitimate interest, Art. 6(1)(f) GDPR).
 - If you email me: I use your message only to answer you (Art. 6(1)(b) or (f) GDPR).
 
 ## How long data is kept
 
 - I, the developer, receive no data from the app, so I keep none. Emails are deleted when they are no longer needed.
 - Data on your device stays until you delete it in the app, clear the app's storage, or uninstall the app.
-- How long VRR, Bright Sky, BKG and Google keep data is described in their own policies.
+- How long VRR, Bright Sky, BKG, GitHub and Google keep data is described in their own policies.
 
 ## How to delete your data
 
@@ -101,7 +107,7 @@ On Android, this data can be part of your Google account's backup if you have tu
 
 Under the GDPR you have the right to access, correction, deletion, restriction of processing, data portability, and to object. You can withdraw a consent at any time. You can also complain to a data protection supervisory authority, for example the one where you live.
 
-Please note that I hold no data about you from the app. For data that VRR, Bright Sky, BKG or Google have received, please contact them.
+Please note that I hold no data about you from the app. For data that VRR, Bright Sky, BKG, GitHub or Google have received, please contact them.
 
 Contact: mmuktadir778@gmail.com
 

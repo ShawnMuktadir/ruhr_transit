@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Stand: 22. November 2026
+Stand: 27. Dezember 2026
 
 ## Verantwortlicher
 
@@ -39,13 +39,17 @@ Wenn Sie den Standortzugriff erlaubt haben, zeigt die App das Wetter an Ihrem Or
 
 Wenn eine Karte angezeigt wird, lädt die App die Kartenbilder für den sichtbaren Bereich von basemap.de und, an und hinter den Grenzen, von TopPlusOpen. Beides sind Dienste des Bundesamts für Kartographie und Geodäsie (BKG, sgx.geodatenzentrum.de). Das BKG erfährt, welcher Bereich angezeigt wird. Bei der Karte "Haltestellen in der Nähe" ist das ungefähr Ihr Standort. Datenschutzerklärung des BKG: https://www.bkg.bund.de/datenschutz
 
+### GitHub (Suche nach Updates)
+
+Höchstens einmal am Tag, wenn Sie die App öffnen, lädt sie eine kleine Datei von der Website der App (shawnmuktadir.github.io), in der steht, welche Version die neueste ist. Die App sendet dabei nichts über Sie. Die Website liegt bei GitHub, Inc., USA, das Daten möglicherweise auch außerhalb der EU verarbeitet. Datenschutzerklärung von GitHub: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+
 ### Google Übersetzer (nur wenn Sie tippen)
 
 Hinweise und Gründe für Verspätungen kommen vom VRR auf Deutsch. Wenn die App in einer anderen Sprache läuft und Sie auf "Übersetzen" tippen, öffnet die App den Text in Google Übersetzer, in der App Google Übersetzer oder in Ihrem Browser. Google erhält den Text des VRR, der nichts über Sie enthält. Google verarbeitet Daten möglicherweise auch außerhalb der EU. Datenschutzerklärung von Google: https://policies.google.com/privacy
 
 ### Ihre IP-Adresse
 
-Wie bei jeder Internetverbindung sieht der Dienst, mit dem die App sich verbindet, Ihre **IP-Adresse**: der VRR, Bright Sky, das BKG und bei "Übersetzen" Google. Das kann die App nicht verhindern.
+Wie bei jeder Internetverbindung sieht der Dienst, mit dem die App sich verbindet, Ihre **IP-Adresse**: der VRR, Bright Sky, das BKG, GitHub und bei "Übersetzen" Google. Das kann die App nicht verhindern.
 
 <!-- android -->
 ### Standort unter Android
@@ -55,7 +59,7 @@ Unter Android erhält die App Ihren Standort von den Google Play-Diensten auf Ih
 
 ## Wer bei diesen Diensten über die Daten entscheidet
 
-Der VRR, Bright Sky, das BKG und Google verarbeiten die Daten, die sie erhalten, in eigener Verantwortung. Sie handeln nicht in meinem Auftrag. Es gelten ihre eigenen Datenschutzerklärungen.
+Der VRR, Bright Sky, das BKG, GitHub und Google verarbeiten die Daten, die sie erhalten, in eigener Verantwortung. Sie handeln nicht in meinem Auftrag. Es gelten ihre eigenen Datenschutzerklärungen.
 
 ## Daten auf Ihrem Gerät
 
@@ -67,6 +71,7 @@ Die App speichert Folgendes **nur auf Ihrem Gerät**:
 - **Gespeicherte Abfahrten**: die letzten Abfahrten von bis zu 10 Haltestellen, damit sie ohne Internet sichtbar bleiben, und die Daten des Startbildschirm-Widgets.
 - **Kartenbilder**, die Sie angesehen haben, bis zu 100 MB, damit Karten schneller laden. Sie zeigen, welche Gegenden Sie angesehen haben.
 - **Einstellungen**: Sprache, Darstellung, Verkehrsmittel und Ihr Anzeigename, wenn Sie einen eingeben.
+- **App-Versionen**: die Version, deren "Neu in der App" Sie gesehen haben, die letzte Antwort der Suche nach Updates und wann sie geladen wurde, und das Update, das Sie mit "Später" geschlossen haben.
 
 Die App speichert Ihre Koordinaten nicht. Sie liest Ihren Standort nicht im Hintergrund.
 
@@ -78,13 +83,14 @@ Unter Android können diese Daten Teil der Sicherung Ihres Google-Kontos sein, w
 
 - Suchen, Haltestellen und Zeiten an den VRR senden und Karten laden: Das ist nötig, um Ihnen die Auskunft zu geben, die Sie in der App anfragen (Art. 6 Abs. 1 lit. b DSGVO).
 - Ihren Standort verwenden: Sie entscheiden darüber, indem Sie den Standortzugriff in den Einstellungen Ihres Telefons erlauben (Einwilligung, Art. 6 Abs. 1 lit. a DSGVO). Sie können sie jederzeit in den Einstellungen widerrufen. Ohne sie funktionieren alle Funktionen außer denen, die Ihren Standort brauchen.
+- Nach Updates suchen: damit Sie von neuen Versionen erfahren und die App keine Version weiter nutzt, die nicht mehr funktioniert (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).
 - Wenn Sie mir eine E-Mail schreiben: Ich verwende Ihre Nachricht nur, um Ihnen zu antworten (Art. 6 Abs. 1 lit. b oder f DSGVO).
 
 ## Wie lange Daten gespeichert werden
 
 - Ich als Entwickler erhalte keine Daten aus der App und speichere daher keine. E-Mails lösche ich, wenn ich sie nicht mehr brauche.
 - Daten auf Ihrem Gerät bleiben, bis Sie sie in der App löschen, den Speicher der App leeren oder die App deinstallieren.
-- Wie lange der VRR, Bright Sky, das BKG und Google Daten speichern, steht in ihren eigenen Datenschutzerklärungen.
+- Wie lange der VRR, Bright Sky, das BKG, GitHub und Google Daten speichern, steht in ihren eigenen Datenschutzerklärungen.
 
 ## So löschen Sie Ihre Daten
 
@@ -101,7 +107,7 @@ Unter Android können diese Daten Teil der Sicherung Ihres Google-Kontos sein, w
 
 Nach der DSGVO haben Sie das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Eine Einwilligung können Sie jederzeit widerrufen. Sie können sich auch bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel an Ihrem Wohnort.
 
-Bitte beachten Sie: Ich habe aus der App keine Daten über Sie. Zu Daten, die der VRR, Bright Sky, das BKG oder Google erhalten haben, wenden Sie sich bitte an diese.
+Bitte beachten Sie: Ich habe aus der App keine Daten über Sie. Zu Daten, die der VRR, Bright Sky, das BKG, GitHub oder Google erhalten haben, wenden Sie sich bitte an diese.
 
 Kontakt: mmuktadir778@gmail.com
 

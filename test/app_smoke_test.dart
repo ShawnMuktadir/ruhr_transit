@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -20,7 +21,9 @@ import 'package:ruhr_transit/features/reminders/domain/reminder.dart';
 import 'package:ruhr_transit/features/reminders/domain/reminder_repository.dart';
 import 'package:ruhr_transit/features/settings/domain/theme_repository.dart';
 import 'package:ruhr_transit/features/stop_search/domain/stop_repository.dart';
+import 'package:ruhr_transit/features/update_check/data/update_checker.dart';
 import 'package:ruhr_transit/features/weather/domain/weather_repository.dart';
+import 'package:ruhr_transit/features/whats_new/data/whats_new_store.dart';
 import 'package:ruhr_transit/features/widget_sync/domain/widget_sync.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -62,6 +65,8 @@ void main() {
       )
       ..registerSingleton<FavouritesRepository>(FakeFavouritesRepository())
       ..registerSingleton<WidgetSync>(widgetSync)
+      ..registerSingleton(WhatsNewStore(SharedPreferencesAsync()))
+      ..registerSingleton<UpdateChecker>(_NoUpdateCheck())
       ..registerSingleton<LanguageRepository>(language)
       ..registerSingleton<OnboardingRepository>(onboarding)
       ..registerSingleton<FavouriteJourneysRepository>(
@@ -324,4 +329,12 @@ void main() {
       expect(find.text('Where to today?'), findsOneWidget);
     });
   });
+}
+
+/// No network in these tests: the update check finds nothing.
+class _NoUpdateCheck extends UpdateChecker {
+  _NoUpdateCheck() : super(Dio(), SharedPreferencesAsync());
+
+  @override
+  Future<String?> versionInfo() async => null;
 }

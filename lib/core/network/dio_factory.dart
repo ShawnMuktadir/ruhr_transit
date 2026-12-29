@@ -22,10 +22,14 @@ Dio createEfaDio({String baseUrl = AppConfig.efaBaseUrl}) {
 
 /// Creates the [Dio] instance for the weather (Bright Sky). Plain text
 /// like EFA, decoded by the remote source.
-Dio createBrightSkyDio({String baseUrl = AppConfig.brightSkyBaseUrl}) {
+Dio createBrightSkyDio({String baseUrl = AppConfig.brightSkyBaseUrl}) =>
+    createPlainDio(baseUrl: baseUrl);
+
+/// A [Dio] that reads responses as plain text, with the app's timeouts.
+Dio createPlainDio({String baseUrl = ''}) {
   return Dio(
     BaseOptions(
-      baseUrl: baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
+      baseUrl: baseUrl.isEmpty || baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
       connectTimeout: AppConfig.connectTimeout,
       receiveTimeout: AppConfig.receiveTimeout,
       responseType: ResponseType.plain,

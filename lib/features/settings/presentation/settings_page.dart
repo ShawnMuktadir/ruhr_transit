@@ -19,6 +19,7 @@ import 'package:ruhr_transit/features/profile/presentation/profile_page.dart';
 import 'package:ruhr_transit/features/reminders/presentation/reminders_page.dart';
 import 'package:ruhr_transit/features/settings/presentation/accessibility_section.dart';
 import 'package:ruhr_transit/features/settings/presentation/theme_cubit.dart';
+import 'package:ruhr_transit/features/whats_new/presentation/whats_new.dart';
 
 /// General (appearance and language, as dropdown rows), accessibility,
 /// personal (profile and reminders), legal texts and about.
@@ -128,7 +129,12 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
           _SectionHeader(l10n.settingsAbout),
-          GroupCard(children: [_About(packageInfo: packageInfo)]),
+          GroupCard(
+            children: [
+              WhatsNewTile(packageInfo: packageInfo),
+              _About(packageInfo: packageInfo),
+            ],
+          ),
         ],
       ),
     );

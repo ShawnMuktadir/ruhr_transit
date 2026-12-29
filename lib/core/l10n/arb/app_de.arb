@@ -349,9 +349,8 @@
         "example": "Gelsenkirchen, Hbf"
       }
     }
-  },  "@tripTrainsOnly": {
-    "description": "Chip on the trip results that turns off everything but trains."
-  },  "tripReplacementBus": "Ersatzbus",
+  },
+  "tripReplacementBus": "Ersatzbus",
   "@tripReplacementBus": {
     "description": "Tag on a trip with a rail replacement bus."
   },
@@ -359,8 +358,6 @@
   "@tripReplacementBusDetail": {
     "description": "Under a replacement bus ride in the trip details."
   },
-
-
   "tripResultsEmpty": "Keine Verbindungen zwischen diesen Haltestellen gefunden.",
   "@tripResultsEmpty": {
     "description": "No journeys were found."
@@ -1377,11 +1374,11 @@
   "meansOther": "Andere",
   "@meansOther": {
     "description": "Means-of-transport tile: the Wuppertal Schwebebahn, TaxiBus, cable cars and the rest."
-  },  "meansOtherDetail": "Schwebebahn, TaxiBus",
+  },
+  "meansOtherDetail": "Schwebebahn, TaxiBus",
   "@meansOtherDetail": {
     "description": "Small line under the Others tile: what it mainly covers. Names, the same in every language."
   },
-
   "tripMeansShowAll": "Alle Verkehrsmittel zeigen",
   "@tripMeansShowAll": {
     "description": "Tooltip and TalkBack label of the arrow beside the means of transport heading; scrolls down to all tiles."
@@ -1414,8 +1411,12 @@
   "@tripMeansSomeOn": {
     "description": "Under the means of transport heading while some are off, e.g. 8 of 11 selected.",
     "placeholders": {
-      "on": {"type": "int"},
-      "all": {"type": "int"}
+      "on": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
     }
   },
   "tripMeansFilter": "Verkehrsmittel wählen",
@@ -1985,5 +1986,39 @@
   "titleTapChangeSearch": "die Suche ändern",
   "@titleTapChangeSearch": {
     "description": "Screen reader hint for tapping the route in the results' app bar: \"double-tap to …\". Opens the planner with this search."
+  },
+  "whatsNewTitle": "Neu in der App",
+  "whatsNewVersion": "Version {version}",
+  "whatsNewDone": "Verstanden",
+  "@whatsNewTitle": {
+    "description": "Titel der Übersicht, was sich nach einem Update geändert hat, und des Eintrags in den Einstellungen"
+  },
+  "@whatsNewVersion": {
+    "description": "Überschrift für die Änderungen einer Version",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.1.0"
+      }
+    }
+  },
+  "@whatsNewDone": {
+    "description": "Schließt die Übersicht der Neuerungen"
+  },
+  "updateAvailable": "Eine neue Version ist in Ihrem App Store verfügbar.",
+  "@updateAvailable": {
+    "description": "Banner on the home screen when the store has a newer version"
+  },
+  "updateAction": "Aktualisieren",
+  "@updateAction": {
+    "description": "Button that opens the app store page"
+  },
+  "updateLater": "Später",
+  "@updateLater": {
+    "description": "Closes the update banner until the next version"
+  },
+  "updateRequired": "Diese Version von RuhrTransit funktioniert nicht mehr. Bitte installieren Sie die neueste Version aus Ihrem App Store.",
+  "@updateRequired": {
+    "description": "Shown instead of the app when this version no longer works"
   }
 }

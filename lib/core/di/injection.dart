@@ -43,9 +43,11 @@ import 'package:ruhr_transit/features/trip_planner/data/trip_repository_impl.dar
 import 'package:ruhr_transit/features/trip_planner/data/vehicle_run_repository_impl.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/trip_repository.dart';
 import 'package:ruhr_transit/features/trip_planner/domain/vehicle_run_repository.dart';
+import 'package:ruhr_transit/features/update_check/data/update_checker.dart';
 import 'package:ruhr_transit/features/weather/data/bright_sky_remote_source.dart';
 import 'package:ruhr_transit/features/weather/data/weather_repository_impl.dart';
 import 'package:ruhr_transit/features/weather/domain/weather_repository.dart';
+import 'package:ruhr_transit/features/whats_new/data/whats_new_store.dart';
 import 'package:ruhr_transit/features/widget_sync/data/home_widget_sync.dart';
 import 'package:ruhr_transit/features/widget_sync/data/no_widget_sync.dart';
 import 'package:ruhr_transit/features/widget_sync/domain/widget_sync.dart';
@@ -106,6 +108,8 @@ void configureDependencies() {
     )
     ..registerLazySingleton<ReminderNotifier>(LocalReminderNotifier.new)
     ..registerLazySingleton(SharedPreferencesAsync.new)
+    ..registerLazySingleton(() => WhatsNewStore(getIt()))
+    ..registerLazySingleton(() => UpdateChecker(createPlainDio(), getIt()))
     // A singleton, because it queues its own writes: two instances could
     // overwrite each other's boards.
     ..registerLazySingleton(() => DepartureCache(getIt()))
