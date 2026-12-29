@@ -35,8 +35,12 @@ jobs:
     # Builds the iPhone app, then starts it on the simulator and takes
     # screenshots with Apple's simctl. They are attached to the run as
     # "ios-screenshots". (flutter drive hung on the runner's simulator.)
-    runs-on: macos-15
-    timeout-minutes: 45
+    # Intel (x64) macOS 15: GitHub's Apple silicon runners (macos-15)
+    # often had no free machine, and the job was cancelled after 15
+    # minutes without starting. Same macOS and Xcode; the iPhone build
+    # is still arm64, the simulator runs x64. Slower, so more time.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       APP_ID: de.muktadir.ruhrtransit
       SHOTS: build/screenshots
