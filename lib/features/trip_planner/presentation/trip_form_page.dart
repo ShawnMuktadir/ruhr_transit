@@ -13,6 +13,7 @@ import 'package:ruhr_transit/core/widgets/open_page.dart';
 import 'package:ruhr_transit/core/widgets/optional_provider.dart';
 import 'package:ruhr_transit/core/widgets/place_name.dart';
 import 'package:ruhr_transit/core/widgets/scroll_more_hint.dart';
+import 'package:ruhr_transit/core/widgets/show_message.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journey_button.dart';
 import 'package:ruhr_transit/features/profile/presentation/profile_cubit.dart';
 import 'package:ruhr_transit/features/stop_search/domain/stop.dart';
@@ -52,6 +53,44 @@ class TripFormView extends StatelessWidget {
 
   /// The clock the greeting is for.
   final DateTime Function() now;
+
+  /// Lets the user pick the start.
+  Future<void> _pickFrom(BuildContext context) async {
+    final cubit = context.read<TripFormCubit>();
+    final stop = await pickStop(
+      context,
+      title: AppLocalizations.of(context).tripChooseFrom,
+    );
+    if (stop != null) cubit.setFrom(stop);
+  }
+
+  /// Lets the user pick the destination.
+  Future<void> _pickTo(BuildContext context) async {
+    final cubit = context.read<TripFormCubit>();
+    final stop = await pickStop(
+      context,
+      title: AppLocalizations.of(context).tripChooseTo,
+    );
+    if (stop != null) cubit.setTo(stop);
+  }
+
+  /// Search tapped with a stop missing: says which, with a button that
+  /// opens its search (the start first).
+  void _askForMissingStop(BuildContext context, TripFormState state) {
+    final l10n = AppLocalizations.of(context);
+    final noFrom = state.from == null;
+    ScaffoldMessenger.of(context).showMessage(
+      switch ((noFrom, state.to == null)) {
+        (true, true) => l10n.tripNeedBoth,
+        (true, false) => l10n.tripNeedFrom,
+        _ => l10n.tripNeedTo,
+      },
+      action: SnackBarAction(
+        label: l10n.tripChooseAction,
+        onPressed: () => noFrom ? _pickFrom(context) : _pickTo(context),
+      ),
+    );
+  }
 
   /// Lets the user pick the stop on the way.
   Future<void> _pickVia(BuildContext context) async {
@@ -155,13 +194,7 @@ class TripFormView extends StatelessWidget {
                                   final here? => _HereButton(here),
                                   null => null,
                                 },
-                                onTap: () async {
-                                  final stop = await pickStop(
-                                    context,
-                                    title: l10n.tripChooseFrom,
-                                  );
-                                  if (stop != null) cubit.setFrom(stop);
-                                },
+                                onTap: () => _pickFrom(context),
                               ),
                               via: switch (state.via) {
                                 final via? => _StopField(
@@ -188,13 +221,7 @@ class TripFormView extends StatelessWidget {
                                 stop: state.to,
                                 isHere:
                                     state.to != null && state.to == state.here,
-                                onTap: () async {
-                                  final stop = await pickStop(
-                                    context,
-                                    title: l10n.tripChooseTo,
-                                  );
-                                  if (stop != null) cubit.setTo(stop);
-                                },
+                                onTap: () => _pickTo(context),
                               ),
                               addVia: IconButton(
                                 icon: const Icon(Icons.add_circle_outline),
@@ -231,10 +258,22 @@ class TripFormView extends StatelessWidget {
                       ),
                     // Right after what it searches for, so it is on screen
                     // without scrolling; the filter below is optional.
+                    // With a stop missing it is grey but can be tapped, to
+                    // say which stop is missing (readable grey: it is a
+                    // working button). Off for the same stop twice:
+                    // the text above says why.
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         textStyle: Theme.of(context).textTheme.titleMedium,
+                        backgroundColor: state.query == null
+                            ? Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHighest
+                            : null,
+                        foregroundColor: state.query == null
+                            ? Theme.of(context).colorScheme.onSurfaceVariant
+                            : null,
                       ),
                       icon: const Icon(Icons.search),
                       label: Text(l10n.tripSearch),
@@ -242,6 +281,8 @@ class TripFormView extends StatelessWidget {
                         final query? => () => context.openPage(
                           TripResultsPage(query: query),
                         ),
+                        null when state.from == null || state.to == null =>
+                          () => _askForMissingStop(context, state),
                         null => null,
                       },
                     ),
