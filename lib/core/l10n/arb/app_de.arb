@@ -316,6 +316,22 @@
   "@tripSearch": {
     "description": "Button that searches trips."
   },
+  "tripNeedFrom": "Wähle zuerst einen Start.",
+  "@tripNeedFrom": {
+    "description": "Snack bar when Search is tapped without a start."
+  },
+  "tripNeedTo": "Wähle zuerst ein Ziel.",
+  "@tripNeedTo": {
+    "description": "Snack bar when Search is tapped without a destination."
+  },
+  "tripNeedBoth": "Wähle Start und Ziel.",
+  "@tripNeedBoth": {
+    "description": "Snack bar when Search is tapped without start and destination."
+  },
+  "tripChooseAction": "Wählen",
+  "@tripChooseAction": {
+    "description": "Snack bar button that opens the search for the missing stop."
+  },
   "tripSameStop": "Start und Ziel sind gleich.",
   "@tripSameStop": {
     "description": "Shown when both stops are the same."

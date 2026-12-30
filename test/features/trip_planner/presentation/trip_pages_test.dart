@@ -128,7 +128,6 @@ void main() {
     testWidgets('picks both stops, swaps them and searches', (tester) async {
       picks = [bochumHbf, dortmundHbf];
       await pumpForm(tester);
-      expect(searchButton(tester).onPressed, isNull);
 
       await tester.tap(find.text('Choose start'));
       await tester.pumpAndSettle();
@@ -270,6 +269,48 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Choose start'), findsOneWidget);
+    });
+
+    testWidgets('search without stops says what is missing and opens it', (
+      tester,
+    ) async {
+      picks = [bochumHbf, dortmundHbf];
+      await pumpForm(tester);
+
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a start and destination.'), findsOneWidget);
+      expect(find.byType(TripResultsPage), findsNothing);
+
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Choose'));
+      await tester.pumpAndSettle();
+      expect(pickerTitles, ['Choose start']);
+      expect(find.text('Bochum, Hbf'), findsOneWidget);
+
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a destination first.'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Choose'));
+      await tester.pumpAndSettle();
+      expect(pickerTitles, ['Choose start', 'Choose destination']);
+      expect(find.text('Dortmund, Hbf'), findsOneWidget);
+      expect(find.byType(TripResultsPage), findsNothing);
+    });
+
+    testWidgets('search without a start asks for the start', (tester) async {
+      picks = [dortmundHbf, bochumHbf];
+      await pumpForm(tester);
+      await tester.tap(find.text('Choose destination'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a start first.'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Choose'));
+      await tester.pumpAndSettle();
+      expect(pickerTitles.last, 'Choose start');
     });
 
     testWidgets('the same stop twice explains why search is off', (
