@@ -30,7 +30,8 @@ Widget _withStatusBar(BuildContext context, Widget child) =>
       child: child,
     );
 
-/// Checks for a newer version when the app starts. Shows a banner above
+/// Checks for a newer version when the app starts and when it comes back
+/// to the front. Shows a banner above
 /// [child] that the user can close, or, below the lowest working version,
 /// a page asking to update instead of [child].
 class UpdateGate extends StatefulWidget {
@@ -65,13 +66,29 @@ class _UpdateGateState extends State<UpdateGate> {
 
   Uri? get _storeLink => (widget.storeLink ?? () => storeLinkFor(_platform))();
 
+  /// Checks again when the app comes back to the front: Android keeps
+  /// apps open for days. The checker still asks the website once a day.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () => unawaited(_check()),
+  );
+  bool _checking = false;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle;
     unawaited(_check());
   }
 
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   Future<void> _check() async {
+    if (_checking) return;
+    _checking = true;
     try {
       final current = AppVersion.tryParse((await widget.packageInfo()).version);
       if (current == null) return;
@@ -95,6 +112,8 @@ class _UpdateGateState extends State<UpdateGate> {
     } on Object catch (e) {
       // Only a nicety: the app works the same without it.
       debugPrint('Could not check for updates: $e');
+    } finally {
+      _checking = false;
     }
   }
 

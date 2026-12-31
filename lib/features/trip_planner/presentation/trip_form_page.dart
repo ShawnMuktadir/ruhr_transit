@@ -32,6 +32,15 @@ import 'package:ruhr_transit/features/weather/presentation/weather_cubit.dart';
 
 /// The planner. Its [TripFormCubit] comes from the home shell, which can
 /// fill it in from a saved journey.
+/// The "choose a start first" message while it shows. Closed when a stop
+/// search opens, so it does not stay on top of it.
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _missingStopMessage;
+
+void _closeMissingStopMessage() {
+  _missingStopMessage?.close();
+  _missingStopMessage = null;
+}
+
 class TripFormView extends StatelessWidget {
   const TripFormView({
     this.pickStop = StopPicker.pick,
@@ -56,6 +65,7 @@ class TripFormView extends StatelessWidget {
 
   /// Lets the user pick the start.
   Future<void> _pickFrom(BuildContext context) async {
+    _closeMissingStopMessage();
     final cubit = context.read<TripFormCubit>();
     final stop = await pickStop(
       context,
@@ -66,6 +76,7 @@ class TripFormView extends StatelessWidget {
 
   /// Lets the user pick the destination.
   Future<void> _pickTo(BuildContext context) async {
+    _closeMissingStopMessage();
     final cubit = context.read<TripFormCubit>();
     final stop = await pickStop(
       context,
@@ -75,25 +86,45 @@ class TripFormView extends StatelessWidget {
   }
 
   /// Search tapped with a stop missing: says which, with a button that
-  /// opens its search (the start first).
+  /// opens its search (the start first). The button looks again when it is
+  /// tapped, as a stop may have been chosen in the meantime.
   void _askForMissingStop(BuildContext context, TripFormState state) {
     final l10n = AppLocalizations.of(context);
-    final noFrom = state.from == null;
-    ScaffoldMessenger.of(context).showMessage(
-      switch ((noFrom, state.to == null)) {
+    final cubit = context.read<TripFormCubit>();
+    final message = ScaffoldMessenger.of(context).showMessage(
+      switch ((state.from == null, state.to == null)) {
         (true, true) => l10n.tripNeedBoth,
         (true, false) => l10n.tripNeedFrom,
         _ => l10n.tripNeedTo,
       },
       action: SnackBarAction(
         label: l10n.tripChooseAction,
-        onPressed: () => noFrom ? _pickFrom(context) : _pickTo(context),
+        onPressed: () {
+          // The button closes the message itself.
+          _missingStopMessage = null;
+          if (!context.mounted) return;
+          final now = cubit.state;
+          if (now.from == null) {
+            unawaited(_pickFrom(context));
+          } else if (now.to == null) {
+            unawaited(_pickTo(context));
+          }
+        },
       ),
+    );
+    _missingStopMessage = message;
+    unawaited(
+      message.closed.then((_) {
+        if (identical(_missingStopMessage, message)) {
+          _missingStopMessage = null;
+        }
+      }),
     );
   }
 
   /// Lets the user pick the stop on the way.
   Future<void> _pickVia(BuildContext context) async {
+    _closeMissingStopMessage();
     final cubit = context.read<TripFormCubit>();
     final stop = await pickStop(
       context,
