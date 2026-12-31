@@ -14,22 +14,25 @@ extension ShowMessage on ScaffoldMessengerState {
   static const duration = Duration(seconds: 4);
   static const durationWithAction = Duration(seconds: 8);
 
-  void showMessage(String text, {SnackBarAction? action}) {
+  /// Returns the snack bar's controller, e.g. to close it again.
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showMessage(
+    String text, {
+    SnackBarAction? action,
+  }) {
     // Flutter keeps snack bars with an action until dismissed. They close
     // by themselves here, except with TalkBack or VoiceOver on: finding the
     // button by swiping takes longer.
     final screenReader =
         MediaQuery.maybeAccessibleNavigationOf(context) ?? false;
-    this
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(text),
-          action: action,
-          duration: action == null ? duration : durationWithAction,
-          persist: action != null && screenReader,
-        ),
-      );
+    hideCurrentSnackBar();
+    return showSnackBar(
+      SnackBar(
+        content: Text(text),
+        action: action,
+        duration: action == null ? duration : durationWithAction,
+        persist: action != null && screenReader,
+      ),
+    );
   }
 
   /// A [failure], in words.

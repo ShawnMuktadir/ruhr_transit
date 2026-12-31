@@ -298,6 +298,55 @@ void main() {
       expect(find.byType(TripResultsPage), findsNothing);
     });
 
+    testWidgets('Choose opens what is still missing when it is tapped', (
+      tester,
+    ) async {
+      picks = [bochumHbf, dortmundHbf];
+      await pumpForm(tester);
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a start and destination.'), findsOneWidget);
+
+      // The start is chosen in the field while the message shows.
+      await tester.tap(find.text('Choose start'));
+      await tester.pumpAndSettle();
+      // Opening a stop search closed the message.
+      expect(find.text('Choose a start and destination.'), findsNothing);
+
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Choose'));
+      await tester.pumpAndSettle();
+
+      expect(pickerTitles, ['Choose start', 'Choose destination']);
+      expect(find.text('Bochum, Hbf'), findsOneWidget);
+      expect(find.text('Dortmund, Hbf'), findsOneWidget);
+    });
+
+    testWidgets('a stale Choose does nothing once both stops are set', (
+      tester,
+    ) async {
+      picks = [bochumHbf, dortmundHbf];
+      await pumpForm(tester);
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      final choose = tester.widget<SnackBarAction>(
+        find.widgetWithText(SnackBarAction, 'Choose'),
+      );
+      final cubit = BlocProvider.of<TripFormCubit>(
+        tester.element(find.byType(TripFormView)),
+      );
+      cubit
+        ..setFrom(bochumHbf)
+        ..setTo(dortmundHbf);
+      await tester.pump();
+
+      choose.onPressed();
+      await tester.pumpAndSettle();
+
+      expect(pickerTitles, isEmpty);
+    });
+
     testWidgets('search without a start asks for the start', (tester) async {
       picks = [dortmundHbf, bochumHbf];
       await pumpForm(tester);

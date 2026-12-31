@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ruhr_transit/core/config/app_config.dart';
+import 'package:ruhr_transit/features/update_check/domain/update_info.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Reads docs/version.json from the website, at most once a day. The last
-/// answer is kept on the phone, so a required update still shows offline.
+/// valid answer is kept on the phone, so a required update still shows
+/// offline.
 class UpdateChecker {
   UpdateChecker(
     this._dio,
@@ -38,7 +40,9 @@ class UpdateChecker {
     try {
       final response = await _dio.get<String>(url);
       final body = response.data;
-      if (body == null) return kept;
+      // A Wi-Fi login page instead of the file must not replace the kept
+      // answer (and with it a required update).
+      if (body == null || !isValid(body)) return kept;
       await _preferences.setString(answerKey, body);
       await _preferences.setInt(checkedAtKey, now.millisecondsSinceEpoch);
       return body;
@@ -47,6 +51,11 @@ class UpdateChecker {
       return kept;
     }
   }
+
+  /// Whether [body] is a version file with an entry for a platform.
+  static bool isValid(String body) =>
+      UpdateInfo.tryParse(body, 'android') != null ||
+      UpdateInfo.tryParse(body, 'ios') != null;
 
   /// The version whose banner the user closed.
   Future<String?> dismissed() => _preferences.getString(dismissedKey);

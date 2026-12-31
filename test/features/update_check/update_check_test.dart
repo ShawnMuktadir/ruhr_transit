@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:ruhr_transit/core/config/app_config.dart';
 import 'package:ruhr_transit/core/version/app_version.dart';
 import 'package:ruhr_transit/features/update_check/data/update_checker.dart';
 import 'package:ruhr_transit/features/update_check/domain/update_info.dart';
@@ -20,6 +21,27 @@ const _json = '''
   "android": { "latest": "1.2.0", "minimum": "1.0.0" },
   "ios": { "latest": "1.1.0", "minimum": "1.1.0" }
 }''';
+
+const _upToDate =
+    '{"android": {"latest": "1.0.0", "minimum": "1.0.0"}, '
+    '"ios": {"latest": "1.0.0", "minimum": "1.0.0"}}';
+const _newer =
+    '{"android": {"latest": "1.1.0", "minimum": "1.0.0"}, '
+    '"ios": {"latest": "1.1.0", "minimum": "1.0.0"}}';
+
+/// Answers with [answer], which a test can change, and counts the checks.
+class _ChangingChecker extends UpdateChecker {
+  _ChangingChecker(this.answer) : super(Dio(), SharedPreferencesAsync());
+
+  String answer;
+  int calls = 0;
+
+  @override
+  Future<String?> versionInfo() async {
+    calls++;
+    return answer;
+  }
+}
 
 Future<PackageInfo> Function() _version(String version) =>
     () async => PackageInfo(
@@ -110,12 +132,25 @@ void main() {
     test('loads at most once a day', () async {
       expect(await checker.versionInfo(), _json);
       now = now.add(const Duration(hours: 23));
-      body = '{}';
+      body = _newer;
       expect(await checker.versionInfo(), _json);
       expect(adapter.requests, hasLength(1));
       now = now.add(const Duration(hours: 1));
-      expect(await checker.versionInfo(), '{}');
+      expect(await checker.versionInfo(), _newer);
       expect(adapter.requests, hasLength(2));
+    });
+
+    test('a page that is not the file keeps the last answer', () async {
+      expect(await checker.versionInfo(), _json);
+      now = now.add(const Duration(days: 2));
+      // E.g. the login page of a hotel's Wi-Fi.
+      body = '<html><body>Please log in</body></html>';
+      expect(await checker.versionInfo(), _json);
+      body = '{"android": {"latest": "soon"}}';
+      expect(await checker.versionInfo(), _json);
+      // Not kept as checked: the next start asks again.
+      body = _newer;
+      expect(await checker.versionInfo(), _newer);
     });
 
     test('offline, keeps the last answer', () async {
@@ -219,6 +254,27 @@ void main() {
       expect(find.text('Later'), findsNothing);
     });
 
+    testWidgets('checks again when the app comes back', (tester) async {
+      final checker = _ChangingChecker(_upToDate);
+      await tester.pumpWidget(gate(checker, '1.0.0'));
+      await tester.pumpAndSettle();
+      expect(find.text('Later'), findsNothing);
+
+      checker.answer = _newer;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(find.text('Later'), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Later'), findsOneWidget);
+      expect(checker.calls, 2);
+    });
+
     testWidgets('a broken file changes nothing', (tester) async {
       await tester.pumpWidget(gate(await checkerWith('<html>'), '1.0.0'));
       await tester.pumpAndSettle();
@@ -233,6 +289,22 @@ void main() {
       final info = UpdateInfo.tryParse(json, platform);
       expect(info, isNotNull, reason: platform);
       expect(info!.minimum <= info.latest, isTrue, reason: platform);
+    }
+  });
+
+  test('iOS needs the App Store link before "minimum" is raised', () {
+    // Without the link the update page has no button on iPhone, and users
+    // below "minimum" could not get past it (docs-notes/releasing.md).
+    final json = File('docs/version.json').readAsStringSync();
+    final ios = UpdateInfo.tryParse(json, 'ios')!;
+    if (AppConfig.appStoreUrl.isEmpty) {
+      expect(
+        ios.minimum,
+        const AppVersion(1, 0, 0),
+        reason:
+            'Set AppConfig.appStoreUrl in app_config.dart before raising '
+            'the iOS minimum.',
+      );
     }
   });
 }
