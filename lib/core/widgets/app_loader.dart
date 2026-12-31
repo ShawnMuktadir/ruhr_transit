@@ -1,12 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-/// The app's loading indicator: the tram from the app icon fills up from the
-/// bottom, then fades, over and over. It shows that something is loading, not
-/// how far along it is. A full, still tram when animations are removed.
+/// The app's loading indicator: the app icon (the white tram on a round tile)
+/// with a ring turning around it. It shows that something is loading, not how
+/// far along it is. The icon in a still, closed ring when animations are
+/// removed.
 class AppLoader extends StatefulWidget {
   /// Centered in the space it gets, for a page or section that is loading,
   /// with [message] below it.
-  const AppLoader({this.message, super.key}) : _size = 56;
+  const AppLoader({this.message, super.key}) : _size = 64;
 
   /// Icon-sized, for a row or a button.
   const AppLoader.small({super.key}) : _size = 24, message = null;
@@ -31,7 +34,7 @@ class _AppLoaderState extends State<AppLoader>
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller
         ..stop()
-        ..value = _TramPainter.filled;
+        ..value = 0;
     } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
@@ -45,12 +48,16 @@ class _AppLoaderState extends State<AppLoader>
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final tram = RepaintBoundary(
       child: CustomPaint(
         size: Size.square(widget._size),
-        painter: _TramPainter(
+        painter: _IconRingPainter(
           _controller,
-          Theme.of(context).colorScheme.primary,
+          ring: colors.primary,
+          tile: colors.primary,
+          tram: colors.onPrimary,
+          still: MediaQuery.disableAnimationsOf(context),
         ),
       ),
     );
@@ -92,21 +99,24 @@ class _AppLoaderState extends State<AppLoader>
   }
 }
 
-class _TramPainter extends CustomPainter {
-  _TramPainter(this.progress, this.color) : super(repaint: progress);
+class _IconRingPainter extends CustomPainter {
+  _IconRingPainter(
+    this.progress, {
+    required this.ring,
+    required this.tile,
+    required this.tram,
+    required this.still,
+  }) : super(repaint: progress);
 
   final Animation<double> progress;
-  final Color color;
+  final Color ring;
+  final Color tile;
+  final Color tram;
+  final bool still;
 
-  /// Parts of the loop: filling up, then full, then fading.
-  static const _fillEnd = 0.6;
-  static const filled = 0.7;
-  static const _fadeStart = 0.75;
-
-  /// The tram's box in the icon's coordinates.
-  static const _box = Rect.fromLTRB(24, 19.5, 84, 79.5);
-  static const _top = 21.0;
-  static const _bottom = 78.0;
+  /// The tram's centre and height in the icon's coordinates.
+  static const _tramCentre = Offset(54, 49.5);
+  static const _tramHeight = 57.0;
 
   /// The shapes of res/drawable/ic_launcher_foreground.xml.
   static final _tram = Path()
@@ -130,26 +140,49 @@ class _TramPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = progress.value;
-    final fill = Curves.easeInOut.transform((t / _fillEnd).clamp(0, 1));
-    final fade = ((t - _fadeStart) / (1 - _fadeStart)).clamp(0.0, 1.0);
+    final centre = size.center(Offset.zero);
+    final stroke = size.width * 0.07;
+    final ringRadius = size.width / 2 - stroke / 2;
+    final tileRadius = size.width / 2 - stroke * 2;
+    final ringPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
 
+    // The ring: a faint track, and an arc that turns and grows and shrinks
+    // once a loop; the same length at the start and end, so it never jumps.
+    canvas.drawCircle(
+      centre,
+      ringRadius,
+      ringPaint..color = ring.withValues(alpha: still ? 1 : 0.2),
+    );
+    if (!still) {
+      final t = progress.value;
+      final grow = math.sin(math.pi * t);
+      canvas.drawArc(
+        Rect.fromCircle(center: centre, radius: ringRadius),
+        -math.pi / 2 + 2 * math.pi * t,
+        2 * math.pi * (0.15 + 0.5 * grow * grow),
+        false,
+        ringPaint..color = ring,
+      );
+    }
+
+    // The icon: the tram on its round tile, as on the home screen.
+    canvas.drawCircle(centre, tileRadius, Paint()..color = tile);
+    final scale = tileRadius * 2 * 0.62 / _tramHeight;
     canvas
-      ..scale(size.width / _box.width)
-      ..translate(-_box.left, -_box.top)
-      ..drawPath(_tram, Paint()..color = color.withValues(alpha: 0.2))
-      ..clipRect(
-        Rect.fromLTRB(
-          _box.left,
-          _bottom - (_bottom - _top) * fill,
-          _box.right,
-          _box.bottom,
-        ),
-      )
-      ..drawPath(_tram, Paint()..color = color.withValues(alpha: 1 - fade));
+      ..translate(centre.dx, centre.dy)
+      ..scale(scale)
+      ..translate(-_tramCentre.dx, -_tramCentre.dy)
+      ..drawPath(_tram, Paint()..color = tram);
   }
 
   @override
-  bool shouldRepaint(_TramPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.color != color;
+  bool shouldRepaint(_IconRingPainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.ring != ring ||
+      oldDelegate.tile != tile ||
+      oldDelegate.tram != tram ||
+      oldDelegate.still != still;
 }
