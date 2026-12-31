@@ -28,7 +28,7 @@ void main() {
   testWidgets('the default size is centered in its space', (tester) async {
     await pump(tester, const AppLoader());
     final area = tester.getSize(find.byType(Scaffold));
-    expect(tester.getSize(paint(AppLoader)), const Size.square(56));
+    expect(tester.getSize(paint(AppLoader)), const Size.square(64));
     expect(tester.getCenter(paint(AppLoader)), area.center(Offset.zero));
   });
 
@@ -37,7 +37,7 @@ void main() {
     expect(tester.getSize(find.byType(AppLoader)), const Size.square(24));
   });
 
-  testWidgets('shows a message below the tram, for TalkBack too', (
+  testWidgets('shows a message below the icon, for TalkBack too', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
