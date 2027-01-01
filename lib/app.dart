@@ -8,6 +8,7 @@ import 'package:ruhr_transit/core/di/injection.dart';
 import 'package:ruhr_transit/core/l10n/app_language.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/theme/app_theme.dart';
+import 'package:ruhr_transit/core/widgets/splash_handoff.dart';
 import 'package:ruhr_transit/features/departures/presentation/show_cancelled_cubit.dart';
 import 'package:ruhr_transit/features/favourite_journeys/domain/favourite_journeys_repository.dart';
 import 'package:ruhr_transit/features/favourite_journeys/presentation/favourite_journeys_cubit.dart';
@@ -214,8 +215,10 @@ class _RuhrTransitAppState extends State<RuhrTransitApp>
             for (final language in AppLanguages.all) language.locale,
           ],
           debugShowCheckedModeBanner: false,
-          // Above every page and dialog route.
-          builder: (context, child) => OfflineBanner(child: child!),
+          // Above every page and dialog route; the splash hand-off above
+          // everything, for the first half second.
+          builder: (context, child) =>
+              SplashHandoff(child: OfflineBanner(child: child!)),
           home: BlocBuilder<OnboardingCubit, bool>(
             builder: (context, completed) => completed
                 ? WhatsNewGate(

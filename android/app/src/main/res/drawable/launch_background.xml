@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launch screen before Android 12: the app's background colour, light or
-     dark, until Flutter draws its first frame. -->
+<!-- Launch screen before Android 12: the app icon on the app's background
+     colour, light or dark, until Flutter draws its first frame. Sized like
+     Android 12's own splash (a 160 dp tile, the foreground at 240 dp) and
+     like the iPhone launch screen, so every device starts the same way and
+     the app's hand-off (SplashHandoff) picks up from the same spot. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/launch_background" />
+    <item
+        android:width="160dp"
+        android:height="160dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/ic_launcher_background" />
+        </shape>
+    </item>
+    <item
+        android:width="240dp"
+        android:height="240dp"
+        android:drawable="@drawable/ic_launcher_foreground"
+        android:gravity="center" />
 </layer-list>
