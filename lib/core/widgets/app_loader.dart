@@ -3,9 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// The app's loading indicator: the app icon (the white tram on a round tile)
-/// with a ring turning around it. It shows that something is loading, not how
-/// far along it is. The icon in a still, closed ring when animations are
-/// removed.
+/// in a ring, moving as one. The ring fills clockwise like a progress bar
+/// while the tram fills from the bottom, in step. When both are full the icon
+/// gives a small pop and a shine passes over it. Then the fill flows on: the
+/// ring's tail follows its head round and the tram empties from the bottom,
+/// so the loop starts again without a pause. It shows that something is
+/// loading, not how far along it is. A full tram in a closed ring, standing
+/// still, when animations are removed.
 class AppLoader extends StatefulWidget {
   /// Centered in the space it gets, for a page or section that is loading,
   /// with [message] below it.
@@ -25,7 +29,7 @@ class _AppLoaderState extends State<AppLoader>
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1600),
+    duration: const Duration(milliseconds: 2400),
   );
 
   @override
@@ -34,7 +38,7 @@ class _AppLoaderState extends State<AppLoader>
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller
         ..stop()
-        ..value = 0;
+        ..value = _IconRingPainter.full;
     } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
@@ -138,44 +142,109 @@ class _IconRingPainter extends CustomPainter {
     double radius,
   ) => RRect.fromLTRBR(left, top, right, bottom, Radius.circular(radius));
 
+  /// Parts of the loop: filling, full (pop and shine), emptying.
+  static const _fillEnd = 0.42;
+  static const full = 0.5;
+  static const _emptyStart = 0.62;
+
+  /// The tram's top and bottom in the icon's coordinates.
+  static const _tramTop = 21.0;
+  static const _tramBottom = 78.0;
+
   @override
   void paint(Canvas canvas, Size size) {
+    final t = still ? full : progress.value;
+    // How far the head (leading edge) and the tail have gone, 0 to 1. Both
+    // move forward only, so the fill flows round and through the tram.
+    final head = Curves.easeInOutCubic.transform(
+      (t / _fillEnd).clamp(0.0, 1.0),
+    );
+    final tail = Curves.easeInOutCubic.transform(
+      ((t - _emptyStart) / (1 - _emptyStart)).clamp(0.0, 1.0),
+    );
+    // A small pop while full: up and back, over the full part of the loop.
+    final popT = ((t - _fillEnd) / (_emptyStart - _fillEnd)).clamp(0.0, 1.0);
+    final pop = still ? 0.0 : math.sin(math.pi * popT) * 0.06;
+
     final centre = size.center(Offset.zero);
     final stroke = size.width * 0.07;
     final ringRadius = size.width / 2 - stroke / 2;
-    final tileRadius = size.width / 2 - stroke * 2;
+    final tileRadius = (size.width / 2 - stroke * 2) * (1 + pop);
     final ringPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
 
-    // The ring: a faint track, and an arc that turns and grows and shrinks
-    // once a loop; the same length at the start and end, so it never jumps.
+    // The ring: a faint track, and the arc from the tail to the head,
+    // clockwise from the top.
     canvas.drawCircle(
       centre,
       ringRadius,
-      ringPaint..color = ring.withValues(alpha: still ? 1 : 0.2),
+      ringPaint..color = ring.withValues(alpha: 0.2),
     );
-    if (!still) {
-      final t = progress.value;
-      final grow = math.sin(math.pi * t);
+    if (head > tail) {
       canvas.drawArc(
         Rect.fromCircle(center: centre, radius: ringRadius),
-        -math.pi / 2 + 2 * math.pi * t,
-        2 * math.pi * (0.15 + 0.5 * grow * grow),
+        -math.pi / 2 + 2 * math.pi * tail,
+        2 * math.pi * (head - tail),
         false,
         ringPaint..color = ring,
       );
     }
 
-    // The icon: the tram on its round tile, as on the home screen.
+    // The tile.
+    final tileRect = Rect.fromCircle(center: centre, radius: tileRadius);
     canvas.drawCircle(centre, tileRadius, Paint()..color = tile);
+
+    // The tram: faint, and solid between the tail and the head, which rise
+    // from the bottom in step with the ring.
     final scale = tileRadius * 2 * 0.62 / _tramHeight;
+    double level(double v) => _tramBottom - (_tramBottom - _tramTop) * v;
     canvas
+      ..save()
       ..translate(centre.dx, centre.dy)
       ..scale(scale)
       ..translate(-_tramCentre.dx, -_tramCentre.dy)
-      ..drawPath(_tram, Paint()..color = tram);
+      ..drawPath(_tram, Paint()..color = tram.withValues(alpha: 0.35));
+    if (head > tail) {
+      canvas
+        ..save()
+        ..clipRect(
+          Rect.fromLTRB(0, level(head), 108, tail == 0 ? 108 : level(tail)),
+        )
+        ..drawPath(_tram, Paint()..color = tram)
+        ..restore();
+    }
+    canvas.restore();
+
+    // The shine: a soft diagonal band of light across the tile while full.
+    if (!still && popT > 0 && popT < 1) {
+      final x = tileRect.left - tileRect.width + popT * tileRect.width * 3;
+      final band = Rect.fromLTWH(
+        x - tileRect.width * 0.35,
+        tileRect.top,
+        tileRect.width * 0.7,
+        tileRect.height,
+      );
+      final light = tram.withValues(alpha: 0.5);
+      canvas
+        ..save()
+        ..clipPath(Path()..addOval(tileRect))
+        ..drawRect(
+          tileRect,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                light.withValues(alpha: 0),
+                light,
+                light.withValues(alpha: 0),
+              ],
+            ).createShader(band),
+        )
+        ..restore();
+    }
   }
 
   @override
