@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -10,19 +11,26 @@ import 'package:ruhr_transit/core/widgets/tram_icon.dart';
 /// round the icon, the icon pops with a shine, and it shrinks and fades
 /// while the app fades in (1.5 s, starting with a short still moment while
 /// the system takes its launch screen away). Just a quick fade when
-/// animations are removed. Taps go through to the app at once.
+/// animations are removed, or when the app opens for a page ([quick], e.g.
+/// from a notification). Taps go through to the app at once.
+///
+/// Always light, like the launch screens: they show before the app runs,
+/// so they can't know the theme chosen in the app.
 ///
 /// Must match res/drawable/launch_background.xml, Android 12's splash
 /// (res/values-v31/styles.xml) and ios/Runner/Base.lproj/LaunchScreen.storyboard.
 class SplashHandoff extends StatefulWidget {
-  const SplashHandoff({required this.child, super.key});
+  const SplashHandoff({required this.child, this.quick = false, super.key});
 
   final Widget child;
 
-  /// The launch screen's background, as res/values(-night)/app_colors.xml
-  /// and the LaunchBackground colour on iPhone.
-  static const lightBackground = Color(0xFFF9F9FF);
-  static const darkBackground = Color(0xFF111318);
+  /// Just a quick fade, for when the app opens for a page (a notification
+  /// or the home-screen widget) and should show it at once.
+  final bool quick;
+
+  /// The launch screen's background, as res/values/app_colors.xml and the
+  /// LaunchBackground colour on iPhone.
+  static const background = Color(0xFFF9F9FF);
 
   /// The icon's tile colour (ic_launcher_background) and size: a 160 dp
   /// circle, with the icon's 108 units drawn at 240 dp.
@@ -34,16 +42,35 @@ class SplashHandoff extends StatefulWidget {
   @visibleForTesting
   static const overlayKey = ValueKey('splash-handoff');
 
+  /// Completes when the hand-off below [context] has finished, at once
+  /// when there is none. Sheets and notices shown at start wait for it, so
+  /// they aren't opened unseen under the splash.
+  static Future<void> finished(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_SplashScope>()?.finished ??
+      Future.value();
+
   @override
   State<SplashHandoff> createState() => _SplashHandoffState();
+}
+
+class _SplashScope extends InheritedWidget {
+  const _SplashScope({required this.finished, required super.child});
+
+  final Future<void> finished;
+
+  @override
+  bool updateShouldNotify(_SplashScope oldWidget) => false;
 }
 
 class _SplashHandoffState extends State<SplashHandoff>
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(vsync: this)
     ..addStatusListener((status) {
-      if (status == AnimationStatus.completed) setState(() => _done = true);
+      if (status != AnimationStatus.completed) return;
+      setState(() => _done = true);
+      _finished.complete();
     });
+  final _finished = Completer<void>();
   var _done = false;
   var _started = false;
   var _still = false;
@@ -53,7 +80,7 @@ class _SplashHandoffState extends State<SplashHandoff>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    _still = MediaQuery.disableAnimationsOf(context);
+    _still = widget.quick || MediaQuery.disableAnimationsOf(context);
     _controller.duration = Duration(milliseconds: _still ? 150 : 1500);
     // Start once the first frame is on screen: the app's first frames are
     // slow, and the ring would be drawn while they are still being built.
@@ -69,10 +96,11 @@ class _SplashHandoffState extends State<SplashHandoff>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      _SplashScope(finished: _finished.future, child: _build());
+
+  Widget _build() {
     if (_done) return widget.child;
-    // The launch screen follows the phone's setting, not the app's theme.
-    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     // A still moment first (0.2 s of 1.5 s), then the icon's part.
     final lead = _still ? 0.0 : 0.2 / 1.5;
     double after(double v) => lead + v * (1 - lead);
@@ -94,11 +122,9 @@ class _SplashHandoffState extends State<SplashHandoff>
             child: AnimatedBuilder(
               animation: _controller,
               builder: (context, _) => ColoredBox(
-                color:
-                    (dark
-                            ? SplashHandoff.darkBackground
-                            : SplashHandoff.lightBackground)
-                        .withValues(alpha: 1 - background.value),
+                color: SplashHandoff.background.withValues(
+                  alpha: 1 - background.value,
+                ),
                 child: Center(
                   child: Opacity(
                     opacity: 1 - icon.value,
