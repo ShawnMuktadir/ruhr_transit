@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:ruhr_transit/core/widgets/tram_icon.dart';
+
 /// The app's loading indicator: the app icon (the white tram on a round tile)
 /// in a ring, moving as one. The ring fills clockwise like a progress bar
 /// while the tram fills from the bottom, in step. When both are full the icon
@@ -118,38 +120,10 @@ class _IconRingPainter extends CustomPainter {
   final Color tram;
   final bool still;
 
-  /// The tram's centre and height in the icon's coordinates.
-  static const _tramCentre = Offset(54, 49.5);
-  static const _tramHeight = 57.0;
-
-  /// The shapes of res/drawable/ic_launcher_foreground.xml.
-  static final _tram = Path()
-    ..fillType = PathFillType.evenOdd
-    ..addRRect(_rounded(36, 30, 72, 74, 4))
-    ..addRRect(_rounded(40, 36, 68, 52, 2))
-    ..addOval(Rect.fromCircle(center: const Offset(45, 63), radius: 3))
-    ..addOval(Rect.fromCircle(center: const Offset(63, 63), radius: 3))
-    ..addRect(const Rect.fromLTRB(53, 23.5, 55, 30))
-    ..addRect(const Rect.fromLTRB(46, 21, 62, 23.5))
-    ..addRect(const Rect.fromLTRB(41, 74, 47, 78))
-    ..addRect(const Rect.fromLTRB(61, 74, 67, 78));
-
-  static RRect _rounded(
-    double left,
-    double top,
-    double right,
-    double bottom,
-    double radius,
-  ) => RRect.fromLTRBR(left, top, right, bottom, Radius.circular(radius));
-
   /// Parts of the loop: filling, full (pop and shine), emptying.
   static const _fillEnd = 0.42;
   static const full = 0.5;
   static const _emptyStart = 0.62;
-
-  /// The tram's top and bottom in the icon's coordinates.
-  static const _tramTop = 21.0;
-  static const _tramBottom = 78.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -198,21 +172,22 @@ class _IconRingPainter extends CustomPainter {
 
     // The tram: faint, and solid between the tail and the head, which rise
     // from the bottom in step with the ring.
-    final scale = tileRadius * 2 * 0.62 / _tramHeight;
-    double level(double v) => _tramBottom - (_tramBottom - _tramTop) * v;
+    final scale = tileRadius * 2 * 0.62 / TramIcon.height;
+    double level(double v) =>
+        TramIcon.bottom - (TramIcon.bottom - TramIcon.top) * v;
     canvas
       ..save()
       ..translate(centre.dx, centre.dy)
       ..scale(scale)
-      ..translate(-_tramCentre.dx, -_tramCentre.dy)
-      ..drawPath(_tram, Paint()..color = tram.withValues(alpha: 0.35));
+      ..translate(-TramIcon.centre.dx, -TramIcon.centre.dy)
+      ..drawPath(TramIcon.path, Paint()..color = tram.withValues(alpha: 0.35));
     if (head > tail) {
       canvas
         ..save()
         ..clipRect(
           Rect.fromLTRB(0, level(head), 108, tail == 0 ? 108 : level(tail)),
         )
-        ..drawPath(_tram, Paint()..color = tram)
+        ..drawPath(TramIcon.path, Paint()..color = tram)
         ..restore();
     }
     canvas.restore();

@@ -1,6 +1,6 @@
 // Renders the launcher icon PNGs for Android 7.1 and below, which cannot
 // show the adaptive icon (res/mipmap-anydpi-v26/ic_launcher.xml), and the
-// iPhone app icons.
+// iPhone app icons and launch image.
 //
 // Draws the same shapes as res/drawable/ic_launcher_foreground.xml, without
 // an image package: shapes are tested per pixel, supersampled for smooth
@@ -15,6 +15,11 @@ import 'dart:typed_data';
 
 const _resDir = 'android/app/src/main/res';
 const _iosIconDir = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
+const _iosLaunchDir = 'ios/Runner/Assets.xcassets/LaunchImage.imageset';
+
+/// The round icon on the launch screen, in points: the size of the tile on
+/// Android 12's splash, so all devices start the same way.
+const _launchSize = 160;
 
 /// Launcher icon sizes in pixels per density bucket (48 dp).
 const _sizes = {
@@ -43,6 +48,15 @@ void main() {
     final size = (double.parse(points.split('x').first) * int.parse(x[0]))
         .round();
     _write('$_iosIconDir/$name', size, round: false);
+  }
+  // The iPhone launch screen: the round icon, on its background colour
+  // (LaunchBackground, light or dark) from the storyboard.
+  for (final (scale, suffix) in [(1, ''), (2, '@2x'), (3, '@3x')]) {
+    _write(
+      '$_iosLaunchDir/LaunchImage$suffix.png',
+      _launchSize * scale,
+      round: true,
+    );
   }
 }
 
