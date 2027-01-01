@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/version/app_version.dart';
 import 'package:ruhr_transit/core/widgets/app_sheet.dart';
+import 'package:ruhr_transit/core/widgets/splash_handoff.dart';
 import 'package:ruhr_transit/features/whats_new/data/whats_new_store.dart';
 import 'package:ruhr_transit/features/whats_new/domain/release_notes.dart';
 
@@ -78,6 +79,8 @@ class _WhatsNewGateState extends State<WhatsNewGate> {
   }
 
   Future<void> _check() async {
+    // Not under the splash, where it would open unseen.
+    final splash = SplashHandoff.finished(context);
     try {
       final version = (await widget.packageInfo()).version;
       final current = AppVersion.tryParse(version);
@@ -88,7 +91,9 @@ class _WhatsNewGateState extends State<WhatsNewGate> {
       await widget.store.markSeen(version);
       if (seenVersion == null) return;
       final notes = notesAfter(seenVersion, current, widget.notes);
-      if (notes.isEmpty || !mounted) return;
+      if (notes.isEmpty) return;
+      await splash;
+      if (!mounted) return;
       await WhatsNewSheet.show(context, notes);
     } on Object catch (e) {
       // Only a nicety: the app works the same without it.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Launch screen before Android 12: the app icon on the app's background
-     colour, light or dark, until Flutter draws its first frame. Sized like
+     colour (always light), until Flutter draws its first frame. Sized like
      Android 12's own splash (a 160 dp tile, the foreground at 240 dp) and
      like the iPhone launch screen, so every device starts the same way and
      the app's hand-off (SplashHandoff) picks up from the same spot. -->

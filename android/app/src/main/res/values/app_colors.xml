@@ -2,7 +2,8 @@
 <resources>
     <!-- The app theme's seed colour (AppTheme._seed). -->
     <color name="ic_launcher_background">#FF1565C0</color>
-    <!-- Close to the Material 3 surface of the app, so the launch screen
-         does not flash a different colour before Flutter draws. -->
+    <!-- Close to the Material 3 surface of the app's light theme. The
+         launch screen is always light, in dark mode too: it can't know the
+         theme chosen in the app (no values-night copy). -->
     <color name="launch_background">#FFF9F9FF</color>
 </resources>

@@ -9,6 +9,7 @@ import 'package:ruhr_transit/core/l10n/gen/app_localizations.dart';
 import 'package:ruhr_transit/core/platform/open_link.dart';
 import 'package:ruhr_transit/core/version/app_version.dart';
 import 'package:ruhr_transit/core/widgets/centered_message.dart';
+import 'package:ruhr_transit/core/widgets/splash_handoff.dart';
 import 'package:ruhr_transit/features/update_check/data/update_checker.dart';
 import 'package:ruhr_transit/features/update_check/domain/update_info.dart';
 
@@ -89,6 +90,8 @@ class _UpdateGateState extends State<UpdateGate> {
   Future<void> _check() async {
     if (_checking) return;
     _checking = true;
+    // Not under the splash, where the notice would appear unseen.
+    final splash = SplashHandoff.finished(context);
     try {
       final current = AppVersion.tryParse((await widget.packageInfo()).version);
       if (current == null) return;
@@ -104,6 +107,7 @@ class _UpdateGateState extends State<UpdateGate> {
         info,
         dismissed: dismissed == null ? null : AppVersion.tryParse(dismissed),
       );
+      if (status != UpdateStatus.upToDate) await splash;
       if (!mounted) return;
       setState(() {
         _status = status;

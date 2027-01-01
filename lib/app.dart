@@ -217,8 +217,12 @@ class _RuhrTransitAppState extends State<RuhrTransitApp>
           debugShowCheckedModeBanner: false,
           // Above every page and dialog route; the splash hand-off above
           // everything, for the first half second.
-          builder: (context, child) =>
-              SplashHandoff(child: OfflineBanner(child: child!)),
+          builder: (context, child) => SplashHandoff(
+            // Opened from a notification or the widget: show it at once.
+            quick:
+                widget.launchedStop != null || widget.launchedReminder != null,
+            child: OfflineBanner(child: child!),
+          ),
           home: BlocBuilder<OnboardingCubit, bool>(
             builder: (context, completed) => completed
                 ? WhatsNewGate(
