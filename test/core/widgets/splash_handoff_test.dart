@@ -40,10 +40,12 @@ void main() {
     expect(overlay, findsOneWidget);
     expect(background(tester), SplashHandoff.lightBackground);
 
-    await tester.pump(const Duration(milliseconds: 250));
+    // It starts after the first frame.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1000));
     expect(overlay, findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 550));
     expect(overlay, findsNothing);
     expect(find.text('App'), findsOneWidget);
   });
@@ -73,6 +75,7 @@ void main() {
 
   testWidgets('is quicker when animations are removed', (tester) async {
     await pump(tester, disableAnimations: true);
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 160));
     expect(overlay, findsNothing);
   });
